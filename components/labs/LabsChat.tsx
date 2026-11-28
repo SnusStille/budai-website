@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -39,6 +39,10 @@ import MissingPieces from "./MissingPieces";
 import WhatsNew from "@/components/ui/WhatsNew";
 import BackToBudAI from "@/components/ui/BackToBudAI";
 import LabsFooter from "./LabsFooter";
+import ProjectDNA from "./ProjectDNA";
+import OpportunityChips from "./OpportunityChips";
+import ConceptWireframe from "./ConceptWireframe";
+import StarterPrompts from "./StarterPrompts";
 
 type Message = {
   id?: string;
@@ -337,17 +341,6 @@ export default function LabsChat() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Escape key closes modals/drawers
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (contactOpen && !contactSubmitted) { setContactOpen(false); return; }
-      if (historyOpen) { setHistoryOpen(false); return; }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [contactOpen, contactSubmitted, historyOpen]);
-
   // Ensure page starts at the very top on mount (not mid-page)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -472,6 +465,32 @@ export default function LabsChat() {
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
   };
+
+  // Global keyboard shortcuts: Esc closes modals, ⌘/Ctrl+K new chat, / focuses input
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Escape — close the topmost open panel
+      if (e.key === "Escape") {
+        if (contactOpen && !contactSubmitted) { setContactOpen(false); return; }
+        if (historyOpen) { setHistoryOpen(false); return; }
+        return;
+      }
+      // ⌘K / Ctrl+K — new chat
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        startNewChat();
+        return;
+      }
+      // "/" when not in input — focus the composer
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && document.activeElement?.tagName !== "TEXTAREA" && document.activeElement?.tagName !== "INPUT") {
+        e.preventDefault();
+        textareaRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contactOpen, contactSubmitted, historyOpen]);
 
   const confirmBrief = async () => {
     if (submittingBrief || summarySubmitted || summaryConfirmed) return;
@@ -901,6 +920,50 @@ export default function LabsChat() {
     return sparks.slice(0, 4);
   }, [isChatActive, liveProfile, lang, journeyStage]);
 
+  /**
+   * Render assistant message content with support for ```wireframe / ```layout
+   * code fences, which become ConceptWireframe panels. Regular markdown
+   * passes through to renderMarkdown.
+   */
+  function renderAssistantContent(content: string, msgKey: string): JSX.Element {
+    // Fast path — no wireframe fences
+    if (!content.includes("```wireframe") && !content.includes("```layout")) {
+      return renderMarkdown(content);
+    }
+    const blocks: JSX.Element[] = [];
+    const regex = /```(wireframe|layout)(?:\s+([^\n]*))?\n([\s\S]*?)```/g;
+    let lastEnd = 0;
+    let m: RegExpExecArray | null;
+    let idx = 0;
+    while ((m = regex.exec(content)) !== null) {
+      // Text before this block
+      if (m.index > lastEnd) {
+        const before = content.slice(lastEnd, m.index);
+        if (before.trim()) {
+          blocks.push(<Fragment key={`${msgKey}-md-${idx}`}>{renderMarkdown(before)}</Fragment>);
+        }
+      }
+      blocks.push(
+        <ConceptWireframe
+          key={`${msgKey}-wf-${idx}`}
+          code={m[3].replace(/\n$/, "")}
+          lang={lang}
+          title={m[2]?.trim()}
+        />
+      );
+      lastEnd = m.index + m[0].length;
+      idx++;
+    }
+    // Remaining text after last fence
+    if (lastEnd < content.length) {
+      const after = content.slice(lastEnd);
+      if (after.trim()) {
+        blocks.push(<Fragment key={`${msgKey}-md-end`}>{renderMarkdown(after)}</Fragment>);
+      }
+    }
+    return <>{blocks}</>;
+  }
+
   return (
     <div ref={rootRef} className="labs-container">
       {/* 3D animated background — perspective grid + floating orbs */}
@@ -956,14 +1019,28 @@ export default function LabsChat() {
         {errorMsg && (
           <div className="labs-error" role="alert">
             <span>{errorMsg}</span>
-            <button
-              type="button"
-              onClick={() => setErrorMsg("")}
-              className="labs-error-dismiss"
-              aria-label={isSv ? "Stäng felmeddelande" : "Dismiss error"}
-            >
-              ×
-            </button>
+            <div className="labs-error-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg("");
+                  // Retry: send last user message if available
+                  const lastUser = [...messages].reverse().find(m => m.role === "user");
+                  if (lastUser) void sendMessage(lastUser.content);
+                }}
+                className="labs-error-retry"
+              >
+                {isSv ? "Försök igen" : "Retry"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setErrorMsg("")}
+                className="labs-error-dismiss"
+                aria-label={isSv ? "Stäng felmeddelande" : "Dismiss error"}
+              >
+                ×
+              </button>
+            </div>
           </div>
         )}
 
@@ -1005,6 +1082,14 @@ export default function LabsChat() {
                   );
                 })}
               </div>
+
+              {/* Starter prompt cards — concrete examples to get the user writing */}
+              <StarterPrompts
+                lang={lang}
+                onPick={(text) => {
+                  void sendMessage(text);
+                }}
+              />
             </motion.div>
           </div>
         ) : (
@@ -1056,6 +1141,11 @@ export default function LabsChat() {
               )}
             </AnimatePresence>
 
+            {/* Project DNA — compact persistent identity card */}
+            {isChatActive && liveProfile && (
+              <ProjectDNA profile={liveProfile} lang={lang} />
+            )}
+
             {/* Live Project Brief Card — shows the project taking shape */}
             {isChatActive && liveProfile && (
               <ProjectBriefCard data={liveProfile} lang={lang} isStreaming={isStreaming} />
@@ -1095,8 +1185,12 @@ export default function LabsChat() {
                     </div>
                     <div className="labs-message-content">
                       {msg.role === "assistant" && msg.content.length === 0 && isStreaming && i === messages.length - 1 ? (
-                        <TypingIndicator lang={lang} />
-                      ) : msg.role === "assistant" ? renderMarkdown(msg.content) : msg.content}
+                        <TypingIndicator
+                          lang={lang}
+                          turnCount={Math.floor(messages.length / 2)}
+                          stage={journeyStage}
+                        />
+                      ) : msg.role === "assistant" ? renderAssistantContent(msg.content, `msg-${i}`) : msg.content}
                       {streamingCursor && i === messages.length - 1 && msg.role === "assistant" && msg.content.length > 0 && (
                         <span className="labs-streaming-cursor" aria-hidden />
                       )}
@@ -1112,6 +1206,68 @@ export default function LabsChat() {
                         stage={journeyStage}
                         onPick={(text) => { setInput(text); setTimeout(() => textareaRef.current?.focus(), 30); }}
                       />
+                    )}
+                    {/* Opportunity chips — after last assistant message when we have suggestions */}
+                    {i === messages.length - 1 && msg.role === "assistant" && !isStreaming && liveProfile && (
+                      (liveProfile.suggested_features?.length > 0 || liveProfile.red_flags?.length > 0) && (
+                        <OpportunityChips
+                          opportunities={liveProfile.opportunities || []}
+                          suggestedFeatures={liveProfile.suggested_features || []}
+                          redFlags={liveProfile.red_flags || []}
+                          lang={lang}
+                          onPick={(text) => { setInput(text); setTimeout(() => textareaRef.current?.focus(), 30); }}
+                        />
+                      )
+                    )}
+                    {/* Quick actions: copy + helpful/not — on assistant messages once done streaming */}
+                    {msg.role === "assistant" && !isStreaming && msg.content.length > 0 && (
+                      <div className="labs-message-reactions" role="group" aria-label={isSv ? "Meddandealternativ" : "Message actions"}>
+                        <button
+                          type="button"
+                          className="labs-react-btn"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(msg.content).catch(() => {});
+                          }}
+                          title={isSv ? "Kopiera svar" : "Copy response"}
+                          aria-label={isSv ? "Kopiera svar" : "Copy response"}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="labs-react-btn"
+                          title={isSv ? "Bra svar" : "Good response"}
+                          aria-label={isSv ? "Bra svar" : "Good response"}
+                          onClick={(e) => {
+                            const btn = e.currentTarget;
+                            btn.classList.add("active");
+                            fetch("/api/labs/feedback", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ kind: "reaction", rating: 5, message: "helpful", messageIndex: i, conversationId }),
+                            }).catch(() => {});
+                          }}
+                        >
+                          👍
+                        </button>
+                        <button
+                          type="button"
+                          className="labs-react-btn"
+                          title={isSv ? "Kan förbättras" : "Could be better"}
+                          aria-label={isSv ? "Kan förbättras" : "Could be better"}
+                          onClick={(e) => {
+                            const btn = e.currentTarget;
+                            btn.classList.add("active-negative");
+                            fetch("/api/labs/feedback", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ kind: "reaction", rating: 1, message: "not_helpful", messageIndex: i, conversationId }),
+                            }).catch(() => {});
+                          }}
+                        >
+                          👎
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1259,12 +1415,28 @@ export default function LabsChat() {
             />
             <button
               type="button"
-              onClick={() => void sendMessage()}
-              disabled={!input.trim() || isStreaming}
-              className="labs-send-btn"
-              aria-label={t.chat.send}
+              onClick={() => {
+                if (isStreaming) {
+                  abortRef.current?.abort();
+                  setIsStreaming(false);
+                  isStreamingRef.current = false;
+                  setStreamingCursor(false);
+                } else {
+                  void sendMessage();
+                }
+              }}
+              disabled={!isStreaming && !input.trim()}
+              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""}`}
+              aria-label={isStreaming ? (isSv ? "Stoppa" : "Stop generating") : t.chat.send}
+              title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : t.chat.send}
             >
-              <Send size={16} />
+              {isStreaming ? (
+                <span className="labs-stop-icon" aria-hidden>
+                  <span className="labs-stop-square" />
+                </span>
+              ) : (
+                <Send size={16} />
+              )}
             </button>
           </div>
           <div className="labs-input-footer">
@@ -1330,6 +1502,20 @@ export default function LabsChat() {
           <LabsFooter journeyStage={journeyStage} />
         </div>
       </main>
+
+      {/* ⌘K shortcut hint — appears after interaction, hides when chat is active */}
+      {isChatActive && (
+        <div className="labs-cmd-hint" aria-hidden>
+          <kbd>⌘</kbd><kbd>K</kbd>
+          <span>{isSv ? "Ny chat" : "New chat"}</span>
+          <span style={{ opacity: 0.3 }}>·</span>
+          <kbd>/</kbd>
+          <span>{isSv ? "Fokus" : "Focus"}</span>
+          <span style={{ opacity: 0.3 }}>·</span>
+          <kbd>Esc</kbd>
+          <span>{isSv ? "Stäng" : "Close"}</span>
+        </div>
+      )}
 
       {/* Feedback FAB */}
       <FeedbackButton />
@@ -1397,17 +1583,41 @@ export default function LabsChat() {
                 <p className="labs-history-empty">{t.history.empty}</p>
               ) : (
                 <ul className="labs-history-list">
-                  {conversations.map((c) => (
-                    <li key={c.id}>
-                      <button
-                        type="button"
-                        onClick={() => void openConversation(c.id)}
-                        className={`labs-history-item ${conversationId === c.id ? "active" : ""}`}
-                      >
-                        {c.title || (isSv ? "Ny konversation" : "New conversation")}
-                      </button>
-                    </li>
-                  ))}
+                  {conversations.map((c) => {
+                    const score = c.priority_score ?? 0;
+                    const scoreClass = score >= 70 ? "hot" : score >= 40 ? "warm" : "cool";
+                    const timeAgo = (() => {
+                      const diff = Date.now() - new Date(c.updated_at).getTime();
+                      const mins = Math.floor(diff / 60000);
+                      if (mins < 1) return isSv ? "nu" : "now";
+                      if (mins < 60) return `${mins}m`;
+                      const hours = Math.floor(mins / 60);
+                      if (hours < 24) return `${hours}h`;
+                      const days = Math.floor(hours / 24);
+                      return `${days}d`;
+                    })();
+                    return (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => void openConversation(c.id)}
+                          className={`labs-history-item ${conversationId === c.id ? "active" : ""}`}
+                        >
+                          <span className="labs-history-item-title">
+                            {c.title || (isSv ? "Ny konversation" : "New conversation")}
+                          </span>
+                          <span className="labs-history-item-meta">
+                            <span className={`labs-history-score-dot ${scoreClass}`} title={isSv ? `Lead-poäng ${score}` : `Lead score ${score}`} />
+                            {c.project_category && (
+                              <span className="labs-history-stage-tag">{c.project_category}</span>
+                            )}
+                            <span>{c.message_count} msg</span>
+                            <span style={{ marginLeft: "auto" }}>{timeAgo}</span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
               <div className="labs-history-footer">
