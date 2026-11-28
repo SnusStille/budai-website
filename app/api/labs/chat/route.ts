@@ -334,9 +334,12 @@ export async function POST(req: NextRequest) {
             project_category: newProfile.project_category,
           };
 
-          // Update conversation stage
-          if (parsedProfile?.conversation_stage) {
-            // status stays tracked via profile; if stage is assessment+ and no project exists, consider it needs review
+          // Auto-name the conversation once we have a project title (but don't overwrite user titles)
+          if (parsedProfile?.project_title && newMessageCount >= 2) {
+            profileUpdate.title = parsedProfile.project_title.slice(0, 120);
+          } else if (newProfile.project_category && !currentProfile.project_category && newMessageCount >= 2) {
+            // Fallback: use category as a soft title until project_title emerges
+            profileUpdate.title = newProfile.project_category.slice(0, 120);
           }
 
           await sb.from("labs_conversations").update(profileUpdate).eq("id", conversationId);

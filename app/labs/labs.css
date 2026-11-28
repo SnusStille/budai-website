@@ -1055,6 +1055,37 @@ body:has([data-labs-root]) {
   border-radius: 4px;
   color: var(--labs-accent);
 }
+.labs-md-code {
+  margin: 12px 0;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(0,229,255,0.04), rgba(0,0,0,0.2));
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.8);
+  overflow-x: auto;
+  white-space: pre;
+  position: relative;
+}
+.labs-md-code::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 6px; right: 10px;
+  font-size: 9.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.2);
+}
+.labs-md-code:not([data-lang])::before { display: none; }
+.labs-md-code-wireframe {
+  background: linear-gradient(180deg, #0a0a12, #06060a);
+  border-color: rgba(0,229,255,0.12);
+  color: #8edee9;
+  text-shadow: 0 0 8px rgba(0,229,255,0.1);
+}
 .labs-md-link {
   color: var(--labs-accent);
   text-decoration: none;
@@ -2177,6 +2208,29 @@ body:has([data-labs-root]) {
   font-size: 13px;
   margin-bottom: 12px;
   animation: labs-fade-up 0.3s ease;
+}
+.labs-error-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.labs-error-retry {
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,80,80,0.3);
+  background: rgba(255,80,80,0.12);
+  color: #ffb0b0;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.labs-error-retry:hover {
+  background: rgba(255,80,80,0.22);
+  border-color: rgba(255,80,80,0.5);
+  color: #fff;
 }
 
 .labs-error-dismiss {
@@ -4958,4 +5012,616 @@ body:has([data-labs-root]) {
   border: 1px solid rgba(0,229,255,0.15);
   border-radius: 100px;
   margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   v∞.3 — Project DNA, Opportunity Chips, Concept Wireframes, Command palette
+   ========================================================================== */
+
+/* ── Project DNA card ── */
+.project-dna {
+  position: relative;
+  margin: 0 0 20px;
+  background: linear-gradient(135deg,
+    rgba(0,229,255,0.05) 0%,
+    rgba(124,92,255,0.03) 100%);
+  border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+}
+.project-dna-accent-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.04);
+  overflow: hidden;
+}
+.project-dna-accent-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--labs-accent), #7c5cff, var(--labs-accent));
+  background-size: 200% 100%;
+  animation: accent-shimmer 4s ease-in-out infinite;
+  transition: width 0.8s cubic-bezier(.22,1,.36,1);
+}
+@keyframes accent-shimmer {
+  0%,100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+.project-dna-inner { padding: 14px 16px 12px; }
+.project-dna-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.project-dna-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(124,92,255,0.15));
+  border: 1px solid rgba(0,229,255,0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--labs-accent);
+  flex-shrink: 0;
+}
+.project-dna-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-dna-stage-pill {
+  font-size: 10px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 100px;
+  background: rgba(0,229,255,0.1);
+  border: 1px solid rgba(0,229,255,0.18);
+  color: var(--labs-accent);
+  white-space: nowrap;
+}
+.project-dna-mvp {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.5;
+  font-style: italic;
+}
+.project-dna-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.project-dna-meter-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.project-dna-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--labs-accent), #34d399);
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+.project-dna-meter-label {
+  font-size: 10px;
+  font-family: var(--labs-mono);
+  color: rgba(255,255,255,0.4);
+  min-width: 28px;
+  text-align: right;
+}
+.project-dna-category {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ── Opportunity chips ── */
+.opp-chips-wrap {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(250,200,60,0.04), rgba(0,229,255,0.03));
+  border: 1px solid rgba(250,200,60,0.1);
+  border-radius: 14px;
+}
+.opp-section + .opp-section { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.05); }
+.opp-section-red {
+  background: rgba(255,80,80,0.04);
+  border-color: rgba(255,80,80,0.15);
+}
+.opp-section-red .opp-chip {
+  border-color: rgba(255,120,80,0.2);
+  background: rgba(255,120,80,0.05);
+  color: #fca5a5;
+}
+.opp-section-red .opp-chip:hover {
+  background: rgba(255,120,80,0.1);
+  border-color: rgba(255,120,80,0.35);
+  color: #fff;
+}
+.opp-section-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(250,200,60,0.7);
+  margin-bottom: 6px;
+}
+.opp-section-red .opp-section-head { color: rgba(255,120,80,0.7); }
+.opp-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.opp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: rgba(250,200,60,0.08);
+  border: 1px solid rgba(250,200,60,0.18);
+  border-radius: 100px;
+  color: #fde68a;
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(.22,1,.36,1);
+  line-height: 1.3;
+  position: relative;
+  overflow: hidden;
+}
+.opp-chip:hover {
+  background: rgba(250,200,60,0.15);
+  border-color: rgba(250,200,60,0.35);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(250,200,60,0.1);
+}
+
+/* ── Concept wireframe panel ── */
+.wireframe-panel {
+  margin: 14px 0;
+  background: linear-gradient(180deg, #0a0a12 0%, #06060a 100%);
+  border: 1px solid rgba(0,229,255,0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.wireframe-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.wireframe-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wireframe-dots {
+  display: flex;
+  gap: 5px;
+}
+.wireframe-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.wireframe-dot-red    { background: #ff5f57; box-shadow: 0 0 4px rgba(255,95,87,0.3); }
+.wireframe-dot-yellow { background: #febc2e; box-shadow: 0 0 4px rgba(254,188,46,0.3); }
+.wireframe-dot-green  { background: #28c840; box-shadow: 0 0 4px rgba(40,200,64,0.3); }
+.wireframe-icon { color: var(--labs-accent); opacity: 0.8; }
+.wireframe-title {
+  font-size: 11px;
+  font-family: var(--labs-mono);
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.02em;
+}
+.wireframe-header-actions { display: flex; gap: 4px; }
+.wireframe-action {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.wireframe-action:hover {
+  background: rgba(0,229,255,0.1);
+  color: var(--labs-accent);
+}
+.wireframe-body {
+  position: relative;
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+.wireframe-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0,229,255,0.015) 2px,
+    rgba(0,229,255,0.015) 3px
+  );
+  pointer-events: none;
+}
+.wireframe-code {
+  margin: 0;
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8edee9;
+  white-space: pre;
+  text-shadow: 0 0 8px rgba(0,229,255,0.1);
+  position: relative;
+}
+.wireframe-footer {
+  padding: 6px 12px;
+  font-size: 10px;
+  font-style: italic;
+  color: rgba(255,255,255,0.3);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  background: rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+/* ── Command palette / shortcut hint (global) ── */
+.labs-cmd-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: rgba(7,7,14,0.9);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 100px;
+  backdrop-filter: blur(16px);
+  font-size: 11px;
+  font-family: var(--labs-mono);
+  color: rgba(255,255,255,0.4);
+  z-index: 42;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  pointer-events: none;
+  animation: cmd-hint-in 1s ease-out 4s both;
+}
+@keyframes cmd-hint-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.labs-cmd-hint kbd {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10px;
+  color: rgba(255,255,255,0.6);
+}
+@media (max-width: 640px) {
+  .labs-cmd-hint { display: none; }
+
+  .project-dna-inner { padding: 12px 12px 10px; }
+  .project-dna-title { font-size: 13px; }
+  .project-dna-stage-pill { font-size: 9.5px; padding: 2px 7px; }
+
+  .opp-chips-wrap { padding: 8px 10px; margin: 10px 0 4px; border-radius: 12px; }
+  .opp-chip { font-size: 11px; padding: 4px 9px; }
+
+  .wireframe-panel { border-radius: 10px; margin: 12px -4px; }
+  .wireframe-body { padding: 10px 8px; }
+  .wireframe-code { font-size: 10.5px; line-height: 1.4; }
+  .wireframe-header { padding: 6px 8px; }
+  .wireframe-title { font-size: 10px; }
+  .wireframe-footer { font-size: 9.5px; padding: 5px 10px; }
+  .wireframe-dot { width: 8px; height: 8px; }
+}
+
+/* ── Starter prompts (welcome screen) ── */
+.starter-prompts-wrap {
+  margin: 28px auto 0;
+  max-width: 700px;
+  padding: 0 4px;
+}
+.starter-prompts-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 11.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+}
+.starter-prompts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.starter-prompt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 14px 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background-color: rgba(255,255,255,0.02);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+  font-family: inherit;
+}
+.starter-prompt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03));
+  pointer-events: none;
+}
+.starter-prompt-card:hover {
+  border-color: rgba(255,255,255,0.16);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,229,255,0.08);
+}
+.starter-prompt-card:focus-visible {
+  outline: 2px solid var(--labs-accent);
+  outline-offset: 3px;
+}
+.starter-prompt-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 2px;
+}
+.starter-prompt-eyebrow {
+  font-size: 9.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+}
+.starter-prompt-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .starter-prompts-grid { grid-template-columns: 1fr; gap: 8px; }
+  .starter-prompt-card { padding: 12px 12px 11px; }
+  .starter-prompt-title { font-size: 13px; }
+  .starter-prompts-wrap { margin-top: 20px; padding: 0; }
+}
+
+/* ── Message quick reactions ── */
+.labs-message-reactions {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.labs-message.assistant:hover .labs-message-reactions,
+.labs-message.assistant:focus-within .labs-message-reactions {
+  opacity: 1;
+  transform: translateY(0);
+}
+.labs-react-btn {
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.35);
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.labs-react-btn:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+}
+.labs-react-btn.active {
+  background: rgba(0,229,255,0.12);
+  border-color: rgba(0,229,255,0.25);
+  color: var(--labs-accent);
+}
+.labs-react-btn.active-negative {
+  background: rgba(255,120,80,0.1);
+  border-color: rgba(255,120,80,0.25);
+  color: #fca5a5;
+}
+
+/* ── Enhanced typing indicator — brain wave ── */
+.ti-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ti-brainwave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+.ti-brainwave span {
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--labs-accent);
+  opacity: 0.5;
+  animation: brainwave 1.2s ease-in-out infinite;
+}
+.ti-brainwave span:nth-child(1) { animation-delay: 0s; }
+.ti-brainwave span:nth-child(2) { animation-delay: 0.1s; }
+.ti-brainwave span:nth-child(3) { animation-delay: 0.2s; }
+.ti-brainwave span:nth-child(4) { animation-delay: 0.3s; }
+.ti-brainwave span:nth-child(5) { animation-delay: 0.4s; }
+.ti-brainwave span:nth-child(6) { animation-delay: 0.3s; }
+.ti-brainwave span:nth-child(7) { animation-delay: 0.2s; }
+@keyframes brainwave {
+  0%, 100% { height: 4px; opacity: 0.3; }
+  50% { height: 14px; opacity: 0.8; }
+}
+
+/* ── History drawer richer items ── */
+.labs-history-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 10px;
+  font-family: var(--labs-mono);
+  color: rgba(255,255,255,0.3);
+}
+.labs-history-score-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.labs-history-score-dot.hot { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.5); }
+.labs-history-score-dot.warm { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+.labs-history-score-dot.cool { background: rgba(255,255,255,0.2); }
+.labs-history-stage-tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.06);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.labs-history-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  width: 100%;
+}
+.labs-history-item-title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.labs-history-item-meta {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+/* ── Stop generating button ── */
+.labs-send-btn-stop {
+  background: linear-gradient(135deg, rgba(255,80,80,0.8), rgba(255,60,60,0.6)) !important;
+  animation: stop-pulse 1.8s ease-in-out infinite;
+}
+@keyframes stop-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,80,80,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(255,80,80,0); }
+}
+.labs-send-btn-stop:hover {
+  background: linear-gradient(135deg, rgba(255,100,100,0.9), rgba(255,60,60,0.7)) !important;
+}
+.labs-stop-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.labs-stop-square {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* ── Subtle message divider between conversation turns ── */
+.labs-message-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  margin: 4px 0;
+  opacity: 0;
+  animation: fade-in-divider 0.5s ease 1s forwards;
+}
+.labs-message-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+}
+@keyframes fade-in-divider {
+  to { opacity: 1; }
+}
+
+/* ── Category pills (when customer picks category early) ── */
+.labs-category-hint {
+  margin: 16px 0 8px;
+  text-align: center;
+}
+.labs-category-hint-label {
+  display: block;
+  font-size: 11px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 8px;
 }
