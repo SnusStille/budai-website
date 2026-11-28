@@ -55,6 +55,10 @@ import BudgetBreakdown from "./BudgetBreakdown";
 import LeadScoreBar from "./LeadScoreBar";
 import FeaturePicker from "./FeaturePicker";
 import SolutionDemoCard from "./SolutionDemoCard";
+import ROICalculator from "./ROICalculator";
+import CareTiers from "./CareTiers";
+import ProjectShareBar from "./ProjectShareBar";
+import ProactiveInsights from "./ProactiveInsights";
 
 type Message = {
   id?: string;
@@ -1214,6 +1218,9 @@ export default function LabsChat() {
               {/* Interactive cost calculator — immediate value for curious visitors */}
               <CostCalculator lang={lang} />
 
+              {/* ROI calculator — shows payback period BEFORE starting chat */}
+              <ROICalculator lang={lang} />
+
               {/* Interactive concept demo — shows an example of what we build, CSS-only */}
               <div className="labs-demo-welcome">
                 <SolutionDemoCard
@@ -1320,6 +1327,20 @@ export default function LabsChat() {
               <IdeaCard profile={liveProfile} lang={lang} />
             )}
 
+            {/* Proactive Insights — strategic observations BudAI made */}
+            {isChatActive && liveProfile && !isStreaming && messages.filter((m) => m.role === "user").length >= 2 && (
+              <ProactiveInsights
+                profile={liveProfile}
+                lang={lang}
+                onDiscuss={(text) => { void sendMessage(text); }}
+              />
+            )}
+
+            {/* Care Tiers — retainer packages shown when blueprint is ready */}
+            {isChatActive && liveProfile && !isStreaming && blueprintShown && (
+              <CareTiers lang={lang} />
+            )}
+
             {/* Requirements Map — intelligent "you'll also need" detection */}
             {isChatActive && liveProfile && (
               <RequirementsMap data={liveProfile} lang={lang} />
@@ -1333,6 +1354,13 @@ export default function LabsChat() {
             {/* Live Understanding panel — discrete real-time "what we know" */}
             {isChatActive && liveProfile && (
               <LiveUnderstanding profile={liveProfile} lang={lang} labels={t.liveUnderstanding} stage={journeyStage} />
+            )}
+
+            {/* Share bar — copy project link / download brief, visible once saved */}
+            {isChatActive && conversationId && (
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <ProjectShareBar conversationId={conversationId} lang={lang} />
+              </div>
             )}
 
             <div ref={messagesContainerRef} className="labs-messages" role="log" aria-live="polite">
