@@ -227,6 +227,23 @@ export function renderMarkdown(content: string): JSX.Element {
       continue;
     }
 
+    // Blockquote: "> text" or "＞ text"
+    if (/^>\s?/.test(line)) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        quoteLines.push(lines[i].replace(/^>\s?/, ""));
+        i++;
+      }
+      blocks.push(
+        <blockquote key={blockIdx++} className="labs-md-quote">
+          {quoteLines.map((ql, j) => (
+            <p key={j}>{renderInline(ql, `q-${blockIdx}-${j}`)}</p>
+          ))}
+        </blockquote>
+      );
+      continue;
+    }
+
     // Fenced code block: ```language \n code \n ```  (rendered inline as preformatted code)
     const fenceMatch = line.match(/^```(\w*)/);
     if (fenceMatch) {
@@ -273,6 +290,7 @@ export function renderMarkdown(content: string): JSX.Element {
       lines[i].trim() !== "" &&
       !/^[-•*]\s+/.test(lines[i]) &&
       !/^\d+\.\s+/.test(lines[i]) &&
+      !/^>\s?/.test(lines[i]) &&
       !matchHeading(lines[i]) &&
       !/^\s*```/.test(lines[i]) &&
       !/^\s*([-*_])\1{2,}\s*$/.test(lines[i])

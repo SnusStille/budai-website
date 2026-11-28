@@ -5761,3 +5761,23 @@ body:has([data-labs-root]) {
 @media (prefers-reduced-motion: reduce) {
   .labs-live-indicator .pulse { animation: none; }
 }
+
+/* ── Markdown blockquotes ── */
+.labs-md-quote {
+  margin: 12px 0;
+  padding: 10px 14px 10px 16px;
+  border-left: 3px solid var(--labs-accent);
+  background: linear-gradient(90deg, rgba(0,229,255,0.05), transparent);
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: rgba(255,255,255,0.75);
+}
+.labs-md-quote p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.labs-md-quote p + p { margin-top: 6px; }
+@media (max-width: 640px) {
+  .labs-md-quote { padding: 8px 12px 8px 12px; font-size: 13.5px; }
+}
