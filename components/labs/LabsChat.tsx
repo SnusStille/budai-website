@@ -43,6 +43,7 @@ import ProjectDNA from "./ProjectDNA";
 import OpportunityChips from "./OpportunityChips";
 import ConceptWireframe from "./ConceptWireframe";
 import StarterPrompts from "./StarterPrompts";
+import RealityCheck from "./RealityCheck";
 
 type Message = {
   id?: string;
@@ -1149,6 +1150,11 @@ export default function LabsChat() {
             {/* Live Project Brief Card — shows the project taking shape */}
             {isChatActive && liveProfile && (
               <ProjectBriefCard data={liveProfile} lang={lang} isStreaming={isStreaming} />
+            )}
+
+            {/* Reality Check — surfaces budget/timeline/technical risk warnings inline */}
+            {isChatActive && liveProfile && !isStreaming && (
+              <RealityCheck data={liveProfile} lang={lang} />
             )}
 
             {/* Requirements Map — intelligent "you'll also need" detection */}
