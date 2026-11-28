@@ -25,6 +25,7 @@ export default function ContactForm() {
   const { lang } = useLang();
   const sv = lang === "sv";
   const [pending, setPending] = useState<PendingProject | null>(null);
+  const [carePlan, setCarePlan] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -32,6 +33,14 @@ export default function ContactForm() {
       if (raw) {
         const data = JSON.parse(raw) as PendingProject;
         setPending(data);
+      }
+    } catch { /* ignore */ }
+    // Read ?plan= from URL (from Care Tiers CTA)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const plan = params.get("plan");
+      if (plan && ["essentials", "growth", "partner"].includes(plan)) {
+        setCarePlan(plan);
       }
     } catch { /* ignore */ }
   }, []);
@@ -66,15 +75,21 @@ export default function ContactForm() {
 
   // Set message after mount so pending data is available
   useEffect(() => {
-    if (pending && !form.message) {
+    if ((pending || carePlan) && !form.message) {
+      const planLines: Record<string, { sv: string; en: string }> = {
+        essentials: { sv: "Jag är intresserad av BudAI Care Essentials (2 490 kr/mån).", en: "I'm interested in BudAI Care Essentials (€249/mo)." },
+        growth: { sv: "Jag är intresserad av BudAI Care Growth (7 900 kr/mån).", en: "I'm interested in BudAI Care Growth (€790/mo)." },
+        partner: { sv: "Jag är intresserad av BudAI Care Partner (från 19 000 kr/mån).", en: "I'm interested in BudAI Care Partner (from €1,900/mo)." },
+      };
+      const planLine = carePlan ? (sv ? planLines[carePlan]?.sv : planLines[carePlan]?.en) + "\n\n" : "";
       setForm((f) => ({
         ...f,
-        subject: sv ? "AI-utvecklingsprojekt" : "AI development project",
-        message: buildPrefilledMessage(),
+        subject: carePlan ? (sv ? "Care / månadsavtal" : "Care / retainer") : (sv ? "AI-utvecklingsprojekt" : "AI development project"),
+        message: planLine + buildPrefilledMessage(),
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending, sv]);
+  }, [pending, carePlan, sv]);
 
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState("");
@@ -114,9 +129,10 @@ export default function ContactForm() {
         body: JSON.stringify({
           ...form,
           // Let the API know this came from Labs with project context
-          source: pending ? "labs" : "contact_page",
+          source: pending ? "labs" : (carePlan ? "labs" : "contact_page"),
           project_title: pending?.title || undefined,
           project_score: pending?.score || undefined,
+          care_plan: carePlan || undefined,
         }),
       });
       const result = await response.json().catch(() => ({})) as { error?: string; dev?: boolean; stored?: boolean };
@@ -153,6 +169,21 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-6">
+      {carePlan && !pending && (
+        <div className="flex items-start gap-3 rounded-xl border border-[#fbbf24]/20 bg-[#fbbf24]/5 p-3 text-sm">
+          <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#fbbf24]" aria-hidden />
+          <div>
+            <p className="font-medium text-white">
+              {sv
+                ? `Intresserad av ${carePlan === "essentials" ? "Essentials" : carePlan === "growth" ? "Growth" : "Partner"}-paketet`
+                : `Interested in the ${carePlan === "essentials" ? "Essentials" : carePlan === "growth" ? "Growth" : "Partner"} plan`}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              {sv ? "Vi har förifyllt ämnet — berätta gärna mer om din verksamhet så återkommer vi med detaljer." : "We've pre-selected the subject — tell us about your business and we'll follow up with details."}
+            </p>
+          </div>
+        </div>
+      )}
       {pending && (
         <div className="flex items-start gap-3 rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-sm">
           <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-cyan" aria-hidden />
