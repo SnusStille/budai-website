@@ -61,6 +61,7 @@ import ProjectShareBar from "./ProjectShareBar";
 import ProactiveInsights from "./ProactiveInsights";
 import BriefProgress from "./BriefProgress";
 import SocialProof from "./SocialProof";
+import KeyboardHints from "./KeyboardHints";
 
 type Message = {
   id?: string;
@@ -1687,6 +1688,7 @@ export default function LabsChat() {
                 <kbd className="labs-kbd">⌘↑</kbd>
                 <span>{isSv ? "redigera" : "edit"}</span>
               </span>
+              <KeyboardHints lang={lang} />
             </div>
           </div>
         </div>
