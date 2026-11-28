@@ -59,6 +59,8 @@ import ROICalculator from "./ROICalculator";
 import CareTiers from "./CareTiers";
 import ProjectShareBar from "./ProjectShareBar";
 import ProactiveInsights from "./ProactiveInsights";
+import BriefProgress from "./BriefProgress";
+import SocialProof from "./SocialProof";
 
 type Message = {
   id?: string;
@@ -1221,6 +1223,9 @@ export default function LabsChat() {
               {/* ROI calculator — shows payback period BEFORE starting chat */}
               <ROICalculator lang={lang} />
 
+              {/* Social proof ticker — recent project examples */}
+              <SocialProof lang={lang} />
+
               {/* Interactive concept demo — shows an example of what we build, CSS-only */}
               <div className="labs-demo-welcome">
                 <SolutionDemoCard
@@ -1254,7 +1259,10 @@ export default function LabsChat() {
               </div>
             )}
 
-            <ProjectJourney stage={journeyStage} lang={lang} visible={isChatActive} />
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+              <ProjectJourney stage={journeyStage} lang={lang} visible={isChatActive} />
+              {isChatActive && liveProfile && <BriefProgress profile={liveProfile} lang={lang} />}
+            </div>
 
             {/* Compact dock — visible when scrolled, keeps key brief data in view */}
             <AnimatePresence>
