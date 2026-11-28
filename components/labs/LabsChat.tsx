@@ -521,6 +521,21 @@ export default function LabsChat() {
         e.preventDefault();
         textareaRef.current?.focus();
       }
+      // ⌘/Ctrl+↑ — edit last user message (only when not streaming, input empty)
+      if ((e.metaKey || e.ctrlKey) && e.key === "ArrowUp" && !isStreaming) {
+        e.preventDefault();
+        const lastUser = [...messages].reverse().find(m => m.role === "user");
+        if (lastUser && textareaRef.current) {
+          setInput(lastUser.content);
+          setTimeout(() => {
+            const ta = textareaRef.current;
+            if (ta) {
+              ta.focus();
+              ta.selectionStart = ta.selectionEnd = ta.value.length;
+            }
+          }, 30);
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -1113,6 +1128,41 @@ export default function LabsChat() {
 
         {isWelcome ? (
           <div className="labs-welcome-state">
+            {/* Welcome back banner — continue last conversation */}
+            {conversations.length > 0 && (() => {
+              const last = conversations[0];
+              const timeAgo = (() => {
+                const diff = Date.now() - new Date(last.updated_at).getTime();
+                const mins = Math.floor(diff / 60000);
+                if (mins < 1) return isSv ? "alldeles nyss" : "just now";
+                if (mins < 60) return isSv ? `${mins} min sedan` : `${mins} min ago`;
+                const hours = Math.floor(mins / 60);
+                if (hours < 24) return isSv ? `${hours} h sedan` : `${hours} h ago`;
+                const days = Math.floor(hours / 24);
+                return isSv ? `${days} dag${days !== 1 ? "ar" : ""} sedan` : `${days} day${days !== 1 ? "s" : ""} ago`;
+              })();
+              return (
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.15 }}
+                  className="labs-welcome-back"
+                  onClick={() => void openConversation(last.id)}
+                >
+                  <div className="labs-welcome-back-icon" aria-hidden>
+                    <MessageSquare size={14} />
+                  </div>
+                  <div className="labs-welcome-back-body">
+                    <div className="labs-welcome-back-label">{isSv ? "Fortsätt där du slutade" : "Continue where you left off"}</div>
+                    <div className="labs-welcome-back-title">{last.title || (isSv ? "Tidigare konversation" : "Previous conversation")}</div>
+                    <div className="labs-welcome-back-meta">{last.message_count} {isSv ? "meddelanden" : "messages"} · {timeAgo}</div>
+                  </div>
+                  <ChevronRight size={16} className="labs-welcome-back-arrow" aria-hidden />
+                </motion.button>
+              );
+            })()}
+
             {/* Hero section */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -1258,8 +1308,13 @@ export default function LabsChat() {
                           stage={journeyStage}
                         />
                       ) : msg.role === "assistant" ? renderAssistantContent(msg.content, `msg-${i}`) : msg.content}
-                      {streamingCursor && i === messages.length - 1 && msg.role === "assistant" && msg.content.length > 0 && (
-                        <span className="labs-streaming-cursor" aria-hidden />
+                      {streamingCursor && i === messages.length - 1 && msg.role === "assistant" && (
+                        <>
+                          <span className="labs-streaming-bar" aria-hidden>
+                            <span className="labs-streaming-bar-fill" />
+                          </span>
+                          {msg.content.length > 0 && <span className="labs-streaming-cursor" aria-hidden />}
+                        </>
                       )}
                     </div>
                     {msg.blueprint && (
@@ -1540,6 +1595,9 @@ export default function LabsChat() {
                 <span className="labs-kbd-sep">·</span>
                 <kbd className="labs-kbd">⇧⏎</kbd>
                 <span>{isSv ? "ny rad" : "new line"}</span>
+                <span className="labs-kbd-sep">·</span>
+                <kbd className="labs-kbd">⌘↑</kbd>
+                <span>{isSv ? "redigera" : "edit"}</span>
               </span>
             </div>
           </div>
