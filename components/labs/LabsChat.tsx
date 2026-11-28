@@ -47,6 +47,10 @@ import RealityCheck from "./RealityCheck";
 import Confetti from "./Confetti";
 import PhaseToast from "./PhaseToast";
 import QuickAnswerChips from "./QuickAnswerChips";
+import ProjectRoadmap from "./ProjectRoadmap";
+import SolutionComparison from "./SolutionComparison";
+import CostCalculator from "./CostCalculator";
+import IdeaCard from "./IdeaCard";
 
 type Message = {
   id?: string;
@@ -1202,6 +1206,9 @@ export default function LabsChat() {
                   void sendMessage(text);
                 }}
               />
+
+              {/* Interactive cost calculator — immediate value for curious visitors */}
+              <CostCalculator lang={lang} />
             </motion.div>
           </div>
         ) : (
@@ -1266,6 +1273,21 @@ export default function LabsChat() {
             {/* Reality Check — surfaces budget/timeline/technical risk warnings inline */}
             {isChatActive && liveProfile && !isStreaming && (
               <RealityCheck data={liveProfile} lang={lang} />
+            )}
+
+            {/* Solution Comparison — 2-3 side-by-side approach options */}
+            {isChatActive && liveProfile && !isStreaming && liveProfile.solution_options && liveProfile.solution_options.length >= 2 && (
+              <SolutionComparison options={liveProfile.solution_options} lang={lang} />
+            )}
+
+            {/* Project Roadmap — visual phased Gantt timeline */}
+            {isChatActive && liveProfile && !isStreaming && liveProfile.phases && liveProfile.phases.length >= 2 && (
+              <ProjectRoadmap phases={liveProfile.phases} lang={lang} />
+            )}
+
+            {/* Idea Card — polished shareable project brief at blueprint stage */}
+            {isChatActive && liveProfile && !isStreaming && blueprintShown && (liveProfile.executive_summary || liveProfile.recommended_mvp) && (
+              <IdeaCard profile={liveProfile} lang={lang} />
             )}
 
             {/* Requirements Map — intelligent "you'll also need" detection */}

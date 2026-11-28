@@ -90,6 +90,19 @@ export interface ScopePhase {
   description: string | null;
   features: string[];
   estimated_complexity: ComplexityLevel;
+  estimated_weeks?: { min?: number; max?: number } | null;
+}
+
+export interface SolutionOption {
+  name: string;
+  tagline: string;
+  approach: string; // short description
+  pros: string[];
+  cons: string[];
+  budget_range?: { min?: number; max?: number; currency?: string } | null;
+  timeline_weeks?: { min?: number; max?: number } | null;
+  best_for: string; // who this option is best for
+  is_recommended?: boolean;
 }
 
 export interface ConfidenceAssessment {
@@ -145,6 +158,8 @@ export interface ProjectProfile {
   success_criteria: string[];
   // Scope phasing
   phases: ScopePhase[];
+  // Solution options (2-3 alternative approaches to present to customer)
+  solution_options: SolutionOption[];
   // Technical Reality Check (internal — for Oliver's eyes)
   reality_check: RealityCheck;
   // Project Confidence (internal — how ready is this for Oliver to review?)
@@ -367,20 +382,77 @@ function safeRealityCheck(v: unknown): RealityCheck {
 
 function safePhases(v: unknown): ScopePhase[] {
   if (!Array.isArray(v)) return [];
-  return v.slice(0, 3).map((p, i) => {
+  const result: ScopePhase[] = [];
+  v.slice(0, 3).forEach((p, i) => {
     const phaseNames: ScopePhase["phase"][] = ["mvp", "v2", "v3"];
     if (!p || typeof p !== "object") {
-      return { phase: phaseNames[i] || "mvp", name: "", description: null, features: [], estimated_complexity: null };
+      result.push({ phase: phaseNames[i] || "mvp", name: "", description: null, features: [], estimated_complexity: null, estimated_weeks: null });
+      return;
     }
     const obj = p as Record<string, unknown>;
-    return {
+    const phase: ScopePhase = {
       phase: phaseNames[i] || "mvp",
       name: typeof obj.name === "string" ? obj.name.slice(0, 80) : (i === 0 ? "MVP" : `Version ${i + 1}`),
       description: safeString(obj.description, 500),
       features: safeArray(obj.features, 8, 200),
       estimated_complexity: safeComplexity(obj.estimated_complexity),
+      estimated_weeks: obj.estimated_weeks && typeof obj.estimated_weeks === "object"
+        ? {
+            min: typeof (obj.estimated_weeks as Record<string, unknown>).min === "number" ? (obj.estimated_weeks as Record<string, unknown>).min as number : undefined,
+            max: typeof (obj.estimated_weeks as Record<string, unknown>).max === "number" ? (obj.estimated_weeks as Record<string, unknown>).max as number : undefined,
+          }
+        : null,
     };
+    result.push(phase);
   });
+  return result;
+}
+
+function safeSolutionOptions(v: unknown): SolutionOption[] {
+  if (!Array.isArray(v)) return [];
+  const result: SolutionOption[] = [];
+  v.slice(0, 3).forEach((obj, i) => {
+    if (!obj || typeof obj !== "object") {
+      result.push({
+        name: i === 0 ? "Standard" : `Option ${i + 1}`,
+        tagline: "",
+        approach: "",
+        pros: [], cons: [],
+        budget_range: { currency: "SEK" },
+        timeline_weeks: {},
+        best_for: "",
+        is_recommended: i === 0,
+      });
+      return;
+    }
+    const o = obj as Record<string, unknown>;
+    const br = o.budget_range && typeof o.budget_range === "object"
+      ? {
+          min: typeof (o.budget_range as Record<string, unknown>).min === "number" ? (o.budget_range as Record<string, unknown>).min as number : undefined,
+          max: typeof (o.budget_range as Record<string, unknown>).max === "number" ? (o.budget_range as Record<string, unknown>).max as number : undefined,
+          currency: typeof (o.budget_range as Record<string, unknown>).currency === "string" ? ((o.budget_range as Record<string, unknown>).currency as string).slice(0,3) : "SEK",
+        }
+      : undefined;
+    const tl = o.timeline_weeks && typeof o.timeline_weeks === "object"
+      ? {
+          min: typeof (o.timeline_weeks as Record<string, unknown>).min === "number" ? (o.timeline_weeks as Record<string, unknown>).min as number : undefined,
+          max: typeof (o.timeline_weeks as Record<string, unknown>).max === "number" ? (o.timeline_weeks as Record<string, unknown>).max as number : undefined,
+        }
+      : undefined;
+    const option: SolutionOption = {
+      name: typeof o.name === "string" ? o.name.slice(0, 60) : `Option ${i + 1}`,
+      tagline: typeof o.tagline === "string" ? o.tagline.slice(0, 120) : "",
+      approach: typeof o.approach === "string" ? o.approach.slice(0, 600) : "",
+      pros: Array.isArray(o.pros) ? o.pros.slice(0,4).map((p:unknown) => typeof p === "string" ? p.slice(0,200) : "").filter(Boolean) : [],
+      cons: Array.isArray(o.cons) ? o.cons.slice(0,4).map((c:unknown) => typeof c === "string" ? c.slice(0,200) : "").filter(Boolean) : [],
+      budget_range: br,
+      timeline_weeks: tl,
+      best_for: typeof o.best_for === "string" ? o.best_for.slice(0,200) : "",
+      is_recommended: !!o.is_recommended,
+    };
+    result.push(option);
+  });
+  return result;
 }
 
 function safeConfidence(v: unknown): ConfidenceAssessment {
@@ -499,6 +571,7 @@ export function extractProfile(text: string): {
         executive_summary: safeString(parsed.executive_summary, 800),
         success_criteria: safeArray(parsed.success_criteria, 6, 200),
         phases: safePhases(parsed.phases),
+        solution_options: safeSolutionOptions(parsed.solution_options),
         reality_check: safeRealityCheck(parsed.reality_check),
         confidence: safeConfidence(parsed.confidence),
         conclusion: safeConclusion(parsed.conclusion),
@@ -573,6 +646,7 @@ export function extractSummary(text: string): {
         executive_summary: safeString(parsed.executive_summary, 800),
         success_criteria: safeArray(parsed.success_criteria, 6, 200),
         phases: safePhases(parsed.phases),
+        solution_options: safeSolutionOptions(parsed.solution_options),
         reality_check: safeRealityCheck(parsed.reality_check),
         confidence: safeConfidence(parsed.confidence),
         conclusion: safeConclusion(parsed.conclusion),
