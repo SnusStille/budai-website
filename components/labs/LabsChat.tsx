@@ -45,6 +45,7 @@ import ConceptWireframe from "./ConceptWireframe";
 import StarterPrompts from "./StarterPrompts";
 import RealityCheck from "./RealityCheck";
 import Confetti from "./Confetti";
+import PhaseToast from "./PhaseToast";
 
 type Message = {
   id?: string;
@@ -1049,6 +1050,11 @@ export default function LabsChat() {
       </div>
 
       <main ref={mainRef} className="labs-main">
+        {/* Phase toast — announces journey stage advances */}
+        {isChatActive && liveProfile?.conversation_stage && (
+          <PhaseToast stage={liveProfile.conversation_stage} lang={lang} />
+        )}
+
         {errorMsg && (
           <div className="labs-error" role="alert">
             <span>{errorMsg}</span>

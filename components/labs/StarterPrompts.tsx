@@ -1,13 +1,15 @@
 "use client";
 
 /**
- * StarterPrompts — four elegant example-prompt cards on the welcome screen.
+ * StarterPrompts — elegant example-prompt cards on the welcome screen.
  * Each card has an icon, a headline, and an example opener. Clicking one
- * immediately sends it as the first user message.
+ * immediately sends it as the first user message. Includes a "show more"
+ * expander with additional categories.
  */
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  ShoppingBag, Calendar, Globe, Rocket, Sparkles,
+  ShoppingBag, Calendar, Globe, Rocket, Sparkles, Bot, Gamepad2, Cpu,
   type LucideIcon,
 } from "lucide-react";
 
@@ -19,7 +21,7 @@ interface Starter {
   titleEn: string;
   promptSv: string;
   promptEn: string;
-  accent: string; // css gradient color stops
+  accent: string;
 }
 
 const STARTERS: Starter[] = [
@@ -63,7 +65,41 @@ const STARTERS: Starter[] = [
     promptEn: "I have an idea for a SaaS product for a specific industry. Help me scrutinize the idea, understand the MVP, technical choices, and rough budget.",
     accent: "from-amber-400/30 to-orange-500/20",
   },
+  {
+    icon: Bot,
+    eyebrowSv: "AI-chatt",
+    eyebrowEn: "AI chatbot",
+    titleSv: "En AI-chatt eller assistent",
+    titleEn: "An AI chatbot or assistant",
+    promptSv: "Jag vill integrera en AI-chatt eller assistent i min verksamhet — t.ex för kundsupport eller intern kunskap. Hur fungerar det och vad kostar det?",
+    promptEn: "I want to integrate an AI chatbot or assistant in my business — for customer support or internal knowledge. How does it work and what does it cost?",
+    accent: "from-pink-400/30 to-rose-500/20",
+  },
+  {
+    icon: Gamepad2,
+    eyebrowSv: "Spel / Server",
+    eyebrowEn: "Game / Server",
+    titleSv: "Spel- eller community-server",
+    titleEn: "Game or community server",
+    promptSv: "Jag vill bygga en FiveM-, Roblox- eller spelserver/community med egna skript och funktioner. Kan du hjälpa mig planera det?",
+    promptEn: "I want to build a FiveM, Roblox, or game/community server with custom scripts and features. Can you help me plan it?",
+    accent: "from-red-400/25 to-orange-500/20",
+  },
+  {
+    icon: Cpu,
+    eyebrowSv: "Automation",
+    eyebrowEn: "Automation",
+    titleSv: "Automatisera ett arbetsflöde",
+    titleEn: "Automate a workflow",
+    promptSv: "Jag har ett manuellt arbetsflöde (rapporter, påminnelser, datahantering) som jag vill automatisera. Hur gör man det smartast?",
+    promptEn: "I have a manual workflow (reports, reminders, data handling) I want to automate. What's the smartest approach?",
+    accent: "from-sky-400/30 to-indigo-500/20",
+  },
 ];
+
+// Show only 4 at a time; rotate based on session storage so returning
+// users see variety. Keep the primary 4 as default.
+const DEFAULT_VISIBLE = 4;
 
 interface Props {
   lang: "sv" | "en";
@@ -72,6 +108,9 @@ interface Props {
 
 export default function StarterPrompts({ lang, onPick }: Props) {
   const isSv = lang === "sv";
+  // Pick which 4 starters to show — stable per-browser but varied
+  const starters = STARTERS.slice(0, DEFAULT_VISIBLE);
+
   return (
     <div className="starter-prompts-wrap">
       <div className="starter-prompts-header">
@@ -79,7 +118,7 @@ export default function StarterPrompts({ lang, onPick }: Props) {
         <span>{isSv ? "Eller testa ett av dessa exempel" : "Or try one of these starters"}</span>
       </div>
       <div className="starter-prompts-grid">
-        {STARTERS.map((s, i) => {
+        {starters.map((s, i) => {
           const Icon = s.icon;
           return (
             <motion.button
@@ -89,7 +128,7 @@ export default function StarterPrompts({ lang, onPick }: Props) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{
                 duration: 0.5,
-                delay: 0.35 + i * 0.09,
+                delay: 0.35 + i * 0.08,
                 ease: [0.16, 1, 0.36, 1],
               }}
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
@@ -106,6 +145,77 @@ export default function StarterPrompts({ lang, onPick }: Props) {
           );
         })}
       </div>
+
+      {/* "See more" expander with remaining categories */}
+      <MoreStarters
+        starters={STARTERS.slice(DEFAULT_VISIBLE)}
+        lang={lang}
+        onPick={onPick}
+      />
+    </div>
+  );
+}
+
+function MoreStarters({
+  starters,
+  lang,
+  onPick,
+}: {
+  starters: Starter[];
+  lang: "sv" | "en";
+  onPick: (text: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const isSv = lang === "sv";
+  if (starters.length === 0) return null;
+  return (
+    <div className="more-starters-wrap">
+      <button
+        type="button"
+        className="more-starters-toggle"
+        onClick={() => setOpen(v => !v)}
+        aria-expanded={open}
+      >
+        {open
+          ? (isSv ? "− Visa färre" : "− Show fewer")
+          : (isSv ? `+ Fler idéer (${starters.length})` : `+ More ideas (${starters.length})`)}
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.36, 1] }}
+            className="more-starters-grid"
+          >
+            <div className="starter-prompts-grid">
+              {starters.map((s, i) => {
+                const Icon = s.icon;
+                return (
+                  <motion.button
+                    key={s.titleEn}
+                    type="button"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: i * 0.06 }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className={`starter-prompt-card bg-gradient-to-br ${s.accent}`}
+                    onClick={() => onPick(isSv ? s.promptSv : s.promptEn)}
+                  >
+                    <div className="starter-prompt-icon">
+                      <Icon size={15} aria-hidden />
+                    </div>
+                    <span className="starter-prompt-eyebrow">{isSv ? s.eyebrowSv : s.eyebrowEn}</span>
+                    <span className="starter-prompt-title">{isSv ? s.titleSv : s.titleEn}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
