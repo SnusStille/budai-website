@@ -46,6 +46,7 @@ import StarterPrompts from "./StarterPrompts";
 import RealityCheck from "./RealityCheck";
 import Confetti from "./Confetti";
 import PhaseToast from "./PhaseToast";
+import QuickAnswerChips from "./QuickAnswerChips";
 
 type Message = {
   id?: string;
@@ -954,6 +955,28 @@ export default function LabsChat() {
     return sparks.slice(0, 4);
   }, [isChatActive, liveProfile, lang, journeyStage]);
 
+  // Which quick-answer chip set to show (if any). Only one at a time, and only
+  // when we don't have that info yet but conversation is mature enough to ask.
+  const quickChipsKind = useMemo<"budget" | "timeline" | "platform" | "audience" | null>(() => {
+    if (!isChatActive || isStreaming || summaryShown) return null;
+    const p = liveProfile;
+    if (!p) return null;
+    const userMsgCount = messages.filter(m => m.role === "user").length;
+    if (userMsgCount < 2) return null;
+    const hasGoal = !!p.customer_goal || (p.key_features?.length ?? 0) >= 2 || !!p.project_title;
+    if (!hasGoal) return null;
+
+    const hasBudget = !!p.budget || (p.budget_assessment && p.budget_assessment !== "unknown");
+    const hasTimeline = !!p.timeline;
+    const hasAudience = !!p.target_audience;
+
+    // Show in priority order — budget first since it's the most useful signal
+    if (!hasBudget && userMsgCount >= 2) return "budget";
+    if (hasBudget && !hasTimeline) return "timeline";
+    if (hasBudget && hasTimeline && !hasAudience && userMsgCount >= 3) return "audience";
+    return null;
+  }, [isChatActive, liveProfile, messages, isStreaming, summaryShown]);
+
   /**
    * Render assistant message content with support for ```wireframe / ```layout
    * code fences, which become ConceptWireframe panels. Regular markdown
@@ -1262,6 +1285,17 @@ export default function LabsChat() {
                           onPick={(text) => { setInput(text); setTimeout(() => textareaRef.current?.focus(), 30); }}
                         />
                       )
+                    )}
+                    {/* Quick answer chips — after last assistant message, when we need a specific answer */}
+                    {i === messages.length - 1 && msg.role === "assistant" && !isStreaming && quickChipsKind && (
+                      <QuickAnswerChips
+                        kind={quickChipsKind}
+                        lang={lang}
+                        onPick={(text) => {
+                          setInput(text);
+                          setTimeout(() => void sendMessage(), 150);
+                        }}
+                      />
                     )}
                     {/* Quick actions: copy + helpful/not — on assistant messages once done streaming */}
                     {msg.role === "assistant" && !isStreaming && msg.content.length > 0 && (
