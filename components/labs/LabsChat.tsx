@@ -437,12 +437,43 @@ export default function LabsChat() {
       const res = await fetch(`/api/labs/conversations?id=${id}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        setMessages(data.messages || []);
+        // Strip profile/summary markers from messages (server already does this but be safe)
+        const cleanMessages = (data.messages || []).map((m: Message) => ({
+          ...m,
+          content: (m.content || "").replace(/\[\[(PROFILE|SUMMARY):[\s\S]*?\]\]/gi, "").trim(),
+        }));
+        setMessages(cleanMessages);
         setConversationId(id);
         setHistoryOpen(false);
-        setContactSubmitted(!!data.project?.contact_collected_at);
+        setErrorMsg("");
         setSelectedService(null);
-        const userMsgs = (data.messages || []).filter((m: Message) => m.role === "user");
+
+        // Restore project profile from conversation metadata
+        if (data.conversation?.project_profile) {
+          setLiveProfile(data.conversation.project_profile);
+        } else {
+          setLiveProfile(null);
+        }
+
+        // Restore submission state
+        const submitted =
+          !!data.project?.contact_collected_at ||
+          data.conversation?.status === "submitted" ||
+          data.conversation?.project_profile?.conversation_stage === "submitted";
+        setContactSubmitted(submitted);
+        setSummarySubmitted(submitted);
+        if (submitted) {
+          setSummaryShown(true);
+          setSummaryConfirmed(true);
+        } else {
+          setSummaryShown(false);
+          setSummaryConfirmed(false);
+        }
+
+        // Update URL to reflect loaded conversation
+        window.history.replaceState({}, "", `${isSv ? "/sv/labs/" : "/labs/"}${id}`);
+
+        const userMsgs = cleanMessages.filter((m: Message) => m.role === "user");
         setUserMessageCount(userMsgs.length);
       }
     } catch { /* silent */ }
