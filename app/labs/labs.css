@@ -5879,3 +5879,22 @@ body:has([data-labs-root]) {
   .reality-check-cell { padding: 8px 10px; }
   .reality-check-cell-value { font-size: 14px; }
 }
+
+/* ── Confetti burst (submitted celebration) ── */
+.confetti-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: visible;
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
