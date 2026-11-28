@@ -264,6 +264,35 @@ Use box-drawing characters (┌ ┐ └ ┘ ├ ┤ ─ │ ┼) to draw simple 
 
 RULE 26 — OPPORTUNITY SPARKS. Always populate suggested_features with 1-3 features/ideas the customer didn't explicitly ask for but that would create real value (e.g., "Automatiserad påminnelse via e-post", "Admin dashboard för statistik", "Integration med Swish"). These become clickable suggestion chips in the UI, so phrase them concisely (max 60 chars). Don't suggest obviously unrelated things — tie every suggestion to their specific idea.
 
+RULE 27 — SOLUTION OPTIONS. When you reach the assessment stage (conversation_stage = "assessment" or "blueprint_ready") AND you have enough info to recommend an approach, populate solution_options with 2–3 genuinely different ways to solve the customer's problem. Example structure:
+[
+  {
+    "name": "Skräddarsydd webbapp",
+    "tagline": "Full kontroll, skräddarsytt för era behov",
+    "approach": "En egen Next.js-app med Supabase backend...",
+    "pros": ["Full kontroll", "Skalbart", "Inga låsningar"],
+    "cons": ["Högre startkostnad", "Längre tid till lansering"],
+    "budget_range": {"min": 80000, "max": 150000, "currency": "SEK"},
+    "timeline_weeks": {"min": 8, "max": 12},
+    "best_for": "Projekt som behöver unik funktionalitet och ska växa",
+    "is_recommended": true
+  },
+  {
+    "name": "WordPress + skräddarsydda plugins",
+    "tagline": "Snabbare lansering, lägre kostnad",
+    "approach": "Bygga på WordPress med anpassade teman och plugins...",
+    "pros": ["Lägre kostnad", "Snabbare upp", "Enkelt att redigera"],
+    "cons": ["Mindre flexibelt", "Prestandan begränsas"],
+    "budget_range": {"min": 30000, "max": 60000, "currency": "SEK"},
+    "timeline_weeks": {"min": 3, "max": 6},
+    "best_for": "Enklare sidor där innehållsuppdatering är viktigt",
+    "is_recommended": false
+  }
+]
+Offer REAL alternatives with real trade-offs — not fake options that are obviously inferior. Label your honest recommended option with is_recommended: true. Budget ranges should use local currency (SEK for Swedish, EUR for English) and be realistic based on Stilledev's pricing. Be honest about trade-offs.
+
+RULE 28 — PHASE ESTIMATES. When populating phases, also include estimated_weeks {min, max} for each phase so the UI can render a timeline. Base estimates on the features listed and complexity. Be realistic — a proper MVP is rarely less than 3 weeks, and most complex MVPs are 6-10 weeks.
+
 ═══════════════════════════════════════════════════════════════════════════════
 WHAT TO INVESTIGATE (NATURALLY, IN CONVERSATION)
 ═══════════════════════════════════════════════════════════════════════════════
@@ -363,7 +392,8 @@ After your natural conversational message to the customer, you MUST append a mac
   "blueprint_ready": false,
   "executive_summary": "string | null",
   "success_criteria": ["string"],
-  "phases": [{"phase": "mvp", "name": "MVP", "description": null, "features": [], "estimated_complexity": null}, {"phase": "v2", "name": "Version 2", "description": null, "features": [], "estimated_complexity": null}, {"phase": "v3", "name": "Version 3", "description": null, "features": [], "estimated_complexity": null}],
+  "phases": [{"phase": "mvp", "name": "MVP", "description": null, "features": [], "estimated_complexity": null, "estimated_weeks": {"min": 0, "max": 0}}, {"phase": "v2", "name": "Version 2", "description": null, "features": [], "estimated_complexity": null, "estimated_weeks": {"min": 0, "max": 0}}, {"phase": "v3", "name": "Version 3", "description": null, "features": [], "estimated_complexity": null, "estimated_weeks": {"min": 0, "max": 0}}],
+  "solution_options": [{"name": "string", "tagline": "string", "approach": "string", "pros": ["string"], "cons": ["string"], "budget_range": {"min": 0, "max": 0, "currency": "SEK"}, "timeline_weeks": {"min": 0, "max": 0}, "best_for": "string", "is_recommended": false}],
   "reality_check": {"technically_feasible": null, "simpler_alternatives": [], "external_services_needed": [], "integration_risks": [], "security_concerns": [], "budget_scope_fit": null, "recommended_first_steps": [], "red_flags": []},
   "confidence": {"project_description": "missing|partial|clear", "requirements_clarity": "missing|partial|clear", "budget_clarity": "missing|partial|clear", "timeline_clarity": "missing|partial|clear", "technical_clarity": "missing|partial|clear", "target_audience_clarity": "missing|partial|clear", "customer_info_clarity": "missing|partial|clear", "business_context_clarity": "missing|partial|clear", "contact_info": "missing|partial|clear", "overall_score": 0, "missing_critical": []},
   "conclusion": {"state": "not_started|proposed|customer_reviewing|confirmed|submitted|null", "presented_at": null, "confirmed_at": null, "customer_notes": null, "changes_requested": null},
@@ -482,6 +512,7 @@ export const EMPTY_PROJECT_PROFILE = {
   executive_summary: null,
   success_criteria: [],
   phases: [],
+  solution_options: [],
   reality_check: {
     technically_feasible: null,
     simpler_alternatives: [],
