@@ -5657,6 +5657,32 @@ body:has([data-labs-root]) {
   width: 100%;
 }
 
+/* ── Streaming progress bar (top of generating message) ── */
+.labs-streaming-bar {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.labs-streaming-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--labs-accent), transparent);
+  background-size: 200% 100%;
+  animation: stream-slide 1.8s linear infinite;
+  transform-origin: left;
+}
+@keyframes stream-slide {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.labs-message.assistant { position: relative; }
+
 /* ── Stop generating button ── */
 .labs-send-btn-stop {
   background: linear-gradient(135deg, rgba(255,80,80,0.8), rgba(255,60,60,0.6)) !important;
@@ -6139,4 +6165,76 @@ body:has([data-labs-root]) {
 }
 @media (prefers-reduced-motion: reduce) {
   .labs-hero-mark::after { animation: none; opacity: 0.5; }
+}
+
+/* ── Welcome back banner for returning users ── */
+.labs-welcome-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 auto 14px;
+  max-width: 600px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.06), rgba(124,92,255,0.04));
+  border: 1px solid rgba(0,229,255,0.14);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+}
+.labs-welcome-back:hover {
+  border-color: rgba(0,229,255,0.3);
+  background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(124,92,255,0.07));
+  transform: translateY(-1px);
+}
+.labs-welcome-back-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(0,229,255,0.12);
+  border: 1px solid rgba(0,229,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--labs-accent);
+  flex-shrink: 0;
+}
+.labs-welcome-back-body { flex: 1; min-width: 0; }
+.labs-welcome-back-label {
+  font-size: 10px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(0,229,255,0.6);
+}
+.labs-welcome-back-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.labs-welcome-back-meta {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 1px;
+}
+.labs-welcome-back-arrow {
+  color: rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+/* ── Textarea focused glow ── */
+.labs-input-container:focus-within {
+  border-color: rgba(0,229,255,0.3) !important;
+  box-shadow:
+    0 0 0 3px rgba(0,229,255,0.06),
+    0 8px 32px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.labs-input-container:focus-within .labs-send-btn:not(:disabled) {
+  box-shadow: 0 4px 16px rgba(0,229,255,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
 }
