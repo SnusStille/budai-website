@@ -51,6 +51,10 @@ import ProjectRoadmap from "./ProjectRoadmap";
 import SolutionComparison from "./SolutionComparison";
 import CostCalculator from "./CostCalculator";
 import IdeaCard from "./IdeaCard";
+import BudgetBreakdown from "./BudgetBreakdown";
+import LeadScoreBar from "./LeadScoreBar";
+import FeaturePicker from "./FeaturePicker";
+import SolutionDemoCard from "./SolutionDemoCard";
 
 type Message = {
   id?: string;
@@ -1209,6 +1213,17 @@ export default function LabsChat() {
 
               {/* Interactive cost calculator — immediate value for curious visitors */}
               <CostCalculator lang={lang} />
+
+              {/* Interactive concept demo — shows an example of what we build, CSS-only */}
+              <div className="labs-demo-welcome">
+                <SolutionDemoCard
+                  category="web_application"
+                  lang={lang}
+                  onExplore={() => {
+                    void sendMessage(isSv ? "Jag är nyfiken på en anpassad webbapp/dashboard. Visa hur det kan se ut." : "I'm curious about a custom web app/dashboard. Show me what it could look like.");
+                  }}
+                />
+              </div>
             </motion.div>
           </div>
         ) : (
@@ -1275,6 +1290,11 @@ export default function LabsChat() {
               <RealityCheck data={liveProfile} lang={lang} />
             )}
 
+            {/* Lead Score Bar — live project readiness meter + book-consultation CTA */}
+            {isChatActive && liveProfile && !isStreaming && (
+              <LeadScoreBar profile={liveProfile} messageCount={messages.filter(m => m.role === "user").length} lang={lang} />
+            )}
+
             {/* Solution Comparison — 2-3 side-by-side approach options */}
             {isChatActive && liveProfile && !isStreaming && liveProfile.solution_options && liveProfile.solution_options.length >= 2 && (
               <SolutionComparison options={liveProfile.solution_options} lang={lang} />
@@ -1283,6 +1303,16 @@ export default function LabsChat() {
             {/* Project Roadmap — visual phased Gantt timeline */}
             {isChatActive && liveProfile && !isStreaming && liveProfile.phases && liveProfile.phases.length >= 2 && (
               <ProjectRoadmap phases={liveProfile.phases} lang={lang} />
+            )}
+
+            {/* Budget Breakdown — donut chart of where budget goes */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.budget || (liveProfile.budget_info && (liveProfile.budget_info.range?.min || liveProfile.budget_info.range?.max)) || liveProfile.project_category) && (
+              <BudgetBreakdown profile={liveProfile} lang={lang} />
+            )}
+
+            {/* Feature Picker — interactive scope builder */}
+            {isChatActive && liveProfile && !isStreaming && liveProfile.key_features && liveProfile.key_features.length >= 2 && (
+              <FeaturePicker profile={liveProfile} lang={lang} />
             )}
 
             {/* Idea Card — polished shareable project brief at blueprint stage */}
