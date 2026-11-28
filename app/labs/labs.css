@@ -5625,3 +5625,139 @@ body:has([data-labs-root]) {
   color: rgba(255,255,255,0.4);
   margin-bottom: 8px;
 }
+
+/* ==========================================================================
+   v∞.3 Round 2 — Mobile bottom sheets, reactions polish, accessibility
+   ========================================================================== */
+
+/* ── Mobile: history panel becomes bottom sheet ── */
+@media (max-width: 640px) {
+  .labs-history-panel {
+    top: auto !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 75vh !important;
+    max-height: 75vh;
+    border-left: none !important;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -20px 60px rgba(0,0,0,0.5) !important;
+    transform: translateY(100%) !important;
+    transition: transform 0.35s cubic-bezier(.22,1,.36,1) !important;
+    padding-top: 8px;
+  }
+  .labs-history-panel.open {
+    transform: translateY(0) !important;
+  }
+  /* Drag handle */
+  .labs-history-panel::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    margin: 0 auto 12px;
+  }
+  .labs-history-overlay {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(3px);
+  }
+}
+
+/* ── Mobile: contact modal becomes bottom sheet ── */
+@media (max-width: 640px) {
+  .labs-modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .labs-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: labs-modal-up 0.35s cubic-bezier(.22,1,.36,1) both !important;
+    padding-top: 12px;
+  }
+  .labs-modal::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    margin: 0 auto 8px;
+  }
+}
+@keyframes labs-modal-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Focus visible on message content for keyboard users ── */
+.labs-message-content:focus-visible {
+  outline: 2px solid var(--labs-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Smooth scroll behavior at page level ── */
+.labs-main {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  .labs-main { scroll-behavior: auto; }
+}
+
+/* ── Reduced motion: kill heavy bg animations ── */
+@media (prefers-reduced-motion: reduce) {
+  .labs-bg-orb, .labs-grain, .labs-grid-pulse,
+  .labs-cursor-glow, .project-dna-accent-fill {
+    animation: none !important;
+  }
+  .starter-prompt-card, .opp-chip, .wireframe-panel,
+  .labs-message, .project-dna, .labs-send-btn-stop {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ── Active state on send button when pressed ── */
+.labs-send-btn:active {
+  transform: scale(0.95);
+}
+
+/* ── Discreet "live" indicator in header ── */
+.labs-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: rgba(0,229,255,0.04);
+  border: 1px solid rgba(0,229,255,0.1);
+}
+.labs-live-indicator .pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52,211,153,0.5);
+  animation: live-pulse 2s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%,100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .labs-live-indicator .pulse { animation: none; }
+}
