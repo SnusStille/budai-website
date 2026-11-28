@@ -5781,3 +5781,120 @@ body:has([data-labs-root]) {
 @media (max-width: 640px) {
   .labs-md-quote { padding: 8px 12px 8px 12px; font-size: 13.5px; }
 }
+
+/* ── Reality Check card ── */
+.reality-check {
+  margin: 14px 0 8px;
+  padding: 14px 14px 12px;
+  background: linear-gradient(135deg, rgba(251,191,36,0.03), rgba(0,229,255,0.02));
+  border: 1px solid rgba(251,191,36,0.15);
+  border-radius: 14px;
+}
+.reality-check-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.reality-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.reality-check-cell {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.reality-check-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.reality-check-cell-label {
+  font-size: 10.5px;
+  font-family: var(--labs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.45);
+}
+.reality-check-cell-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-family: var(--labs-mono);
+  padding: 2px 7px;
+  border-radius: 100px;
+  border: 1px solid;
+  background: rgba(0,0,0,0.15);
+}
+.reality-check-cell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.reality-check-cell-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+  margin: 3px 0 2px;
+}
+.reality-check-cell-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.45;
+}
+.reality-check-risks {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reality-check-risk {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.45;
+}
+.reality-check-risk svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: rgba(251,191,36,0.6);
+}
+@media (max-width: 640px) {
+  .reality-check { padding: 12px 12px 10px; border-radius: 12px; margin: 12px -2px 6px; }
+  .reality-check-cell { padding: 8px 10px; }
+  .reality-check-cell-value { font-size: 14px; }
+}
+
+/* ── Confetti burst (submitted celebration) ── */
+.confetti-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: visible;
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}

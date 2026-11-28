@@ -43,6 +43,8 @@ import ProjectDNA from "./ProjectDNA";
 import OpportunityChips from "./OpportunityChips";
 import ConceptWireframe from "./ConceptWireframe";
 import StarterPrompts from "./StarterPrompts";
+import RealityCheck from "./RealityCheck";
+import Confetti from "./Confetti";
 
 type Message = {
   id?: string;
@@ -1151,6 +1153,11 @@ export default function LabsChat() {
               <ProjectBriefCard data={liveProfile} lang={lang} isStreaming={isStreaming} />
             )}
 
+            {/* Reality Check — surfaces budget/timeline/technical risk warnings inline */}
+            {isChatActive && liveProfile && !isStreaming && (
+              <RealityCheck data={liveProfile} lang={lang} />
+            )}
+
             {/* Requirements Map — intelligent "you'll also need" detection */}
             {isChatActive && liveProfile && (
               <RequirementsMap data={liveProfile} lang={lang} />
@@ -1335,7 +1342,9 @@ export default function LabsChat() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.36, 1] }}
                 className="labs-submitted-banner"
+                style={{ position: "relative", overflow: "visible" }}
               >
+                <Confetti />
                 <div className="labs-submitted-check">
                   <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
                     <circle cx="14" cy="14" r="13" stroke="#34d399" strokeWidth="1.5" />
