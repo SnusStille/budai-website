@@ -1295,3 +1295,36 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
   .brain-journey[data-enhanced="true"] .original-brain-stage h3 { font-size:32px; margin:5px 0; }
   .brain-journey[data-enhanced="true"] .original-brain-stage p { max-width:260px; font-size:11px; line-height:1.55; }
 }
+
+/* ── BudAI/Labs switcher (same style as Labs header) ── */
+.budai-labs-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  margin-left: 8px;
+}
+.budai-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.budai-switch-btn:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.05); }
+.budai-switch-btn.budai-switch-active {
+  background: rgba(0,229,255,0.12);
+  color: #fff;
+}
+@media (max-width: 520px) {
+  .budai-labs-switcher .budai-switch-btn span { display: none; }
+}

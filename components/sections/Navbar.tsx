@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, Bell, ArrowUpRight, MessageSquareText } from "lucide-react";
+import { Menu, X, Globe, Bell, ArrowUpRight, MessageSquareText, Sparkles } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -67,8 +67,8 @@ export default function Navbar() {
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
-    { label: "Labs", href: lang === "sv" ? "/sv/labs" : "/labs", id: "labs" },
   ];
+  const labsHref = lang === "sv" ? "/sv/labs" : "/labs";
 
   const isLinkActive = (id: string) => active === id;
 
@@ -114,31 +114,14 @@ export default function Navbar() {
             <div className="hidden lg:flex items-center justify-center gap-0.5">
               {links.map((l) => {
                 const isActive = isLinkActive(l.id);
-                const isExternal = !l.href.startsWith("#");
-                const isLabs = l.id === "labs";
                 const className = `relative whitespace-nowrap px-2.5 xl:px-3.5 py-2 text-sm rounded-lg transition-colors ${
-                  isLabs
-                    ? "nav-labs-link"
-                    : isActive
-                      ? "text-white"
-                      : l.id === "playground"
-                        ? "text-accent-cyan hover:text-white hover:bg-white/5"
-                        : "text-muted hover:text-white hover:bg-white/5"
+                  isActive
+                    ? "text-white"
+                    : l.id === "playground"
+                      ? "text-accent-cyan hover:text-white hover:bg-white/5"
+                      : "text-muted hover:text-white hover:bg-white/5"
                 }`;
-                const inner = isLabs
-                  ? <span className="nav-labs-chip"><i aria-hidden="true" />{l.label}<ArrowUpRight size={12} aria-hidden="true" /></span>
-                  : l.label;
-                return isExternal ? (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    onClick={() => setMobileOpen(false)}
-                    title={isLabs ? (lang === "sv" ? "Stilledev.Labs" : "Stilledev.Labs") : undefined}
-                    className={className}
-                  >
-                    {inner}
-                  </Link>
-                ) : (
+                return (
                   <a
                     key={l.href}
                     href={l.href}
@@ -146,17 +129,27 @@ export default function Navbar() {
                     aria-current={isActive ? "location" : undefined}
                     className={className}
                   >
-                    {inner}
-                    {!isLabs && (
-                      <span
-                        className={`absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent-cyan transition-all duration-300 ${
-                          isActive ? "w-5 opacity-100 shadow-[0_0_8px_rgba(0,229,255,0.6)]" : "w-0 opacity-0"
-                        }`}
-                      />
-                    )}
+                    {l.label}
+                    <span
+                      className={`absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent-cyan transition-all duration-300 ${
+                        isActive ? "w-5 opacity-100 shadow-[0_0_8px_rgba(0,229,255,0.6)]" : "w-0 opacity-0"
+                      }`}
+                    />
                   </a>
                 );
               })}
+
+              {/* BudAI / Labs switcher (same as in Labs header) */}
+              <nav className="budai-labs-switcher" aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}>
+                <Link href={lang === "sv" ? "/sv" : "/"} className="budai-switch-btn budai-switch-active" aria-label="BudAI">
+                  <Sparkles size={13} aria-hidden />
+                  <span>BudAI</span>
+                </Link>
+                <Link href={labsHref} className="budai-switch-btn" aria-label="Labs">
+                  <MessageSquareText size={12} aria-hidden />
+                  <span>Labs</span>
+                </Link>
+              </nav>
             </div>
 
             <div className="hidden lg:flex items-center gap-2 lg:justify-self-end">

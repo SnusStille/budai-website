@@ -7971,3 +7971,104 @@ body:has([data-labs-root]) {
   text-align: center;
   font-family: var(--labs-mono, monospace);
 }
+
+/* ── Minimal clean welcome ── */
+.labs-welcome-minimal { padding-top: 10vh; }
+.labs-hero-minimal { text-align: center; max-width: 640px; margin: 0 auto; padding: 0 24px; }
+.labs-hero-minimal .labs-hero-mark,
+.labs-hero-minimal .labs-hero-eyebrow,
+.labs-hero-minimal .labs-how-it-works { display: none !important; }
+.labs-hero-minimal .labs-hero-title {
+  font-size: clamp(32px, 5.5vw, 48px);
+  line-height: 1.1;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.labs-hero-minimal .labs-hero-subtitle {
+  font-size: 15px;
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto 32px;
+}
+
+/* Inline "Continue previous" above textarea */
+.labs-continue-prev-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 100px;
+  color: rgba(255,255,255,0.55);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin: 0 auto 14px;
+  align-self: center;
+  font-family: inherit;
+  max-width: 100%;
+}
+.labs-continue-prev-inline:hover {
+  background: rgba(0,229,255,0.06);
+  border-color: rgba(0,229,255,0.2);
+  color: #fff;
+}
+.labs-continue-prev-inline strong { color: #fff; font-weight: 500; }
+.labs-continue-meta {
+  font-family: var(--labs-mono, monospace);
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+}
+
+/* Fix scroll lock / overscroll */
+body:has([data-labs-root]) {
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}
+.labs-container {
+  overscroll-behavior-y: contain;
+}
+
+/* ── Labs/BudAI switcher in header ── */
+.labs-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  margin-left: 6px;
+}
+.labs-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.labs-switcher-btn:hover {
+  color: rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.04);
+}
+.labs-switcher-btn.labs-switcher-active {
+  background: rgba(0,229,255,0.12);
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset;
+}
+.labs-switcher-btn.labs-switcher-active[href*="budai"],
+.labs-switcher-btn.labs-switcher-active:first-child {
+  background: rgba(255,255,255,0.08);
+}
+.labs-switcher-btn svg { flex-shrink: 0; }
+@media (max-width: 520px) {
+  .labs-switcher-label { display: none; }
+  .labs-switcher-btn { padding: 5px 7px; gap: 0; }
+}
