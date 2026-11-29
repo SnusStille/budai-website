@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2 } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
@@ -57,6 +57,7 @@ import BriefProgress from "./BriefProgress";
 import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
 import QuickReplyChips from "./QuickReplyChips";
+import StarterPrompts from "./StarterPrompts";
 
 type Message = {
   id?: string;
@@ -176,6 +177,8 @@ export default function LabsChat() {
   const [summarySubmitted, setSummarySubmitted] = useState(false);
   const [submittingBrief, setSubmittingBrief] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<number | null>(null);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [liveProfile, setLiveProfile] = useState<any | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -522,6 +525,40 @@ export default function LabsChat() {
         if (conversationId === id) startNewChat();
       }
     } catch { /* silent */ }
+  };
+
+  const copyMessage = async (idx: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMsgId(idx);
+      setCopiedToast(true);
+      setTimeout(() => setCopiedToast(false), 2000);
+      setTimeout(() => setCopiedMsgId((cur) => cur === idx ? null : cur), 2000);
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        setCopiedMsgId(idx);
+        setTimeout(() => setCopiedMsgId(null), 2000);
+      } catch { /* silent */ }
+    }
+  };
+
+  const regenerateLast = async () => {
+    if (isStreaming || isRegenerating) return;
+    // Find last user message, remove trailing assistant response, resend
+    let lastUserIdx = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === "user") { lastUserIdx = i; break; }
+    }
+    if (lastUserIdx === -1) return;
+    const lastUserText = messages[lastUserIdx].content;
+    const trimmed = messages.slice(0, lastUserIdx);
+    setMessages(trimmed);
+    setIsRegenerating(true);
+    await sendMessage(lastUserText);
+    setIsRegenerating(false);
   };
 
   // Global keyboard shortcuts: Esc closes modals, ⌘/Ctrl+K new chat, / focuses input
@@ -1159,6 +1196,10 @@ export default function LabsChat() {
               </h1>
               <p className="labs-hero-subtitle">{t.hero.subtitle}</p>
             </motion.div>
+            <StarterPrompts
+              lang={lang}
+              onPick={(prompt) => { void sendMessage(prompt); }}
+            />
           </div>
         ) : (
           <>
@@ -1420,6 +1461,32 @@ export default function LabsChat() {
                       </div>
                     )}
                   </div>
+                  {/* Message actions — copy on all assistant messages, regenerate on last */}
+                  {msg.role === "assistant" && !isStreaming && msg.content.length > 0 && (
+                    <div className="labs-message-actions" role="group" aria-label={isSv ? "Meddelandeåtgärder" : "Message actions"}>
+                      <button
+                        type="button"
+                        className={`labs-message-action-btn ${copiedMsgId === i ? "copied" : ""}`}
+                        title={isSv ? "Kopiera" : "Copy"}
+                        aria-label={isSv ? "Kopiera meddelande" : "Copy message"}
+                        onClick={() => copyMessage(i, msg.content)}
+                      >
+                        {copiedMsgId === i ? <Check size={13} /> : <Copy size={13} />}
+                      </button>
+                      {i === messages.length - 1 && !summaryShown && (
+                        <button
+                          type="button"
+                          className="labs-message-action-btn"
+                          title={isSv ? "Generera om" : "Regenerate"}
+                          aria-label={isSv ? "Generera om svar" : "Regenerate response"}
+                          onClick={() => void regenerateLast()}
+                          disabled={isRegenerating}
+                        >
+                          <RefreshCw size={13} className={isRegenerating ? "labs-spin" : ""} />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ); })}
               <div className="labs-messages-end" />

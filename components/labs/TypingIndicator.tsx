@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Typing indicator — staged thinking states with a subtle brain-wave animation.
- * Cycles through context-aware labels based on conversation maturity so the user
- * can tell BudAI is doing real work, not just "thinking…".
+ * Typing indicator — clean 3-dot bounce + contextual label.
+ * The label fades between staged thinking states so the user can tell
+ * BudAI is doing real work, not just "thinking…".
  */
 import { useState, useEffect } from "react";
 
@@ -44,16 +44,18 @@ export default function TypingIndicator({ lang = "en", turnCount = 0, stage }: P
   useEffect(() => {
     const id = setInterval(() => {
       setIdx((s) => (s + 1) % stages.length);
-    }, 1700);
+    }, 1800);
     return () => clearInterval(id);
   }, [stages.length]);
 
   return (
     <span className="ti-wrap" role="status" aria-live="polite" aria-label={stages[idx]}>
-      <span className="ti-stage">{stages[idx]}</span>
-      <span className="ti-brainwave" aria-hidden>
-        {[0,1,2,3,4,5,6].map(i => <span key={i} />)}
+      <span className="ti-dots" aria-hidden>
+        <span className="ti-dot" />
+        <span className="ti-dot" />
+        <span className="ti-dot" />
       </span>
+      <span className="ti-stage">{stages[idx]}</span>
     </span>
   );
 }
