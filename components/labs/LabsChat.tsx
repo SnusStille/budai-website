@@ -58,6 +58,7 @@ import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
 import QuickReplyChips from "./QuickReplyChips";
 import StarterPrompts from "./StarterPrompts";
+import StepTransitionToast from "./StepTransitionToast";
 
 type Message = {
   id?: string;
@@ -179,6 +180,7 @@ export default function LabsChat() {
   const [copiedToast, setCopiedToast] = useState(false);
   const [copiedMsgId, setCopiedMsgId] = useState<number | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [prevStep, setPrevStep] = useState(1);
   const [liveProfile, setLiveProfile] = useState<any | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -234,6 +236,19 @@ export default function LabsChat() {
     ta.style.height = "auto";
     ta.style.height = Math.min(ta.scrollHeight, 200) + "px";
   }, [input]);
+
+  // Track step transitions for the StepTransitionToast
+  useEffect(() => {
+    const s = liveProfile?.current_step || 1;
+    if (s > prevStep) {
+      // prevStep stays at old value during render; update AFTER toast has time to show
+      const t = setTimeout(() => setPrevStep(s), 2300);
+      return () => clearTimeout(t);
+    } else if (s < prevStep) {
+      setPrevStep(s); // step decreased (new chat or reset) — sync immediately
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveProfile?.current_step]);
 
   // Track user-initiated scroll: RAF-throttled to prevent jank
   useEffect(() => {
@@ -510,6 +525,7 @@ export default function LabsChat() {
     setSummaryConfirmed(false);
     setSummarySubmitted(false);
     setLiveProfile(null);
+    setPrevStep(1);
     setHistoryOpen(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
@@ -1220,6 +1236,29 @@ export default function LabsChat() {
                   </button>
                 )}
               </div>
+            )}
+
+            {/* Streaming indicator — thin gradient bar at top while BudAI is responding */}
+            {isStreaming && (
+              <motion.div
+                initial={{ opacity: 0, scaleX: 0 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="labs-streaming-bar-top"
+                aria-hidden
+              >
+                <div className="labs-streaming-bar-top-fill" />
+              </motion.div>
+            )}
+
+            {/* Step transition toast — appears briefly when advancing steps */}
+            {isChatActive && liveProfile && (liveProfile.current_step || 1) > prevStep && (
+              <StepTransitionToast
+                fromStep={prevStep}
+                toStep={liveProfile.current_step || 1}
+                lang={lang}
+              />
             )}
 
             {/* 12-step progress indicator */}
