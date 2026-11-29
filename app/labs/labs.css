@@ -218,6 +218,7 @@ body:has([data-labs-root]) {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+  justify-self: end;
 }
 
 /* Brand — Stilledev wordmark + Labs badge only (no "BudAI" text) */

@@ -1,25 +1,22 @@
 "use client";
 
 /**
- * Snowfall — subtle lightweight canvas-based snow.
- * Draws ~60 small white particles drifting down. GPU-friendly (single canvas,
- * no DOM elements, stops when tab hidden to save CPU). Respects
- * prefers-reduced-motion.
+ * SiteSnow — very subtle snowfall used site-wide during December.
+ * Tiny white/ice particles, low opacity, slow drift, hidden on mobile for perf,
+ * respects prefers-reduced-motion. Disabled when in Labs or deep work to avoid distraction.
  */
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
-interface Particle {
-  x: number; y: number;
-  r: number;   // radius
-  vy: number;  // fall speed
-  vx: number;  // drift
-  o: number;   // opacity
-}
-
-export default function Snowfall() {
+export default function SiteSnow() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
+
+  // Disable on Labs (deep work), phone preview, and narrow viewports
+  const isDistractionFree = pathname?.includes("/labs") || pathname?.includes("/admin") || pathname?.includes("/phone-preview");
 
   useEffect(() => {
+    if (isDistractionFree) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -28,10 +25,11 @@ export default function Snowfall() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
+    const mobile = window.matchMedia("(max-width: 768px)").matches;
+    if (mobile) return;
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0, h = 0;
-    let raf = 0;
-    let running = true;
+    let w = 0, h = 0, raf = 0, running = true;
 
     const resize = () => {
       w = window.innerWidth;
@@ -45,27 +43,29 @@ export default function Snowfall() {
     resize();
     window.addEventListener("resize", resize);
 
-    const count = Math.min(60, Math.floor((w * h) / 22000));
-    const particles: Particle[] = Array.from({ length: count }, () => ({
+    // Very few, very slow particles — feel like ambient dust/snow, not a storm
+    const count = Math.min(28, Math.floor((w * h) / 70000));
+    interface P { x: number; y: number; r: number; vy: number; vx: number; o: number; }
+    const ps: P[] = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 0.6 + Math.random() * 1.8,
-      vy: 0.2 + Math.random() * 0.5,
-      vx: (Math.random() - 0.5) * 0.15,
-      o: 0.2 + Math.random() * 0.5,
+      r: 0.4 + Math.random() * 1.2,
+      vy: 0.15 + Math.random() * 0.35,
+      vx: (Math.random() - 0.5) * 0.1,
+      o: 0.15 + Math.random() * 0.35,
     }));
 
     const tick = () => {
       if (!running) return;
       ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
+      for (const p of ps) {
         p.y += p.vy;
-        p.x += p.vx + Math.sin(p.y * 0.005) * 0.15;
+        p.x += p.vx + Math.sin(p.y * 0.006) * 0.1;
         if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
         if (p.x > w + 4) p.x = -4;
         if (p.x < -4) p.x = w + 4;
         ctx.beginPath();
-        ctx.fillStyle = `rgba(255,255,255,${p.o})`;
+        ctx.fillStyle = `rgba(220,232,255,${p.o})`;
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
@@ -85,7 +85,21 @@ export default function Snowfall() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [isDistractionFree]);
 
-  return <canvas ref={canvasRef} className="xmas-snow" aria-hidden />;
+  if (isDistractionFree) return null;
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      style={{
+        position: "fixed",
+        inset: 0,
+        pointerEvents: "none",
+        zIndex: 40,
+        opacity: 0.6,
+      }}
+    />
+  );
 }

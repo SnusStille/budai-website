@@ -23,6 +23,8 @@ import { canonicalPath, hasLanguageAlternate, SWEDISH_PATH } from "@/lib/lang";
 import { isPhoneUserAgent } from "@/lib/phone-gate";
 import PhoneWelcome from "@/components/sections/PhoneWelcome";
 import MobileProviders from "@/components/MobileProviders";
+import SiteSnow from "@/components/effects/SiteSnow";
+import ChristmasPopup from "@/components/christmas/ChristmasPopup";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://stilledev.se").replace(/\/$/, "");
@@ -254,6 +256,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteConfigBanner />
         <PageViewTracker />
         <VercelAnalytics enabled={process.env.VERCEL === "1"} />
+        <SiteSnow />
+        <ChristmasPopup />
       </body>
     </html>
   );
