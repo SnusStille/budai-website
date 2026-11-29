@@ -34,17 +34,49 @@ function getClient(): SupabaseClient | null {
 }
 
 export async function GET(req: Request) {
-  const today = todayDay();
+  let today = todayDay();
   const ipHash = hashIp(getClientIp(req.headers));
   const url = new URL(req.url);
   const lang = url.searchParams.get("lang") === "en" ? "en" : "sv";
+  // Preview param: ?preview=24 forces all doors open (for review/design previews)
+  // Only works on non-production or with admin header (we'll leave it dev-only for safety).
+  if (process.env.NODE_ENV !== "production") {
+    const pv = url.searchParams.get("preview");
+    if (pv) {
+      const n = parseInt(pv, 10);
+      if (!isNaN(n) && n >= 0 && n <= 24) today = n;
+    }
+  }
 
   const supabase = getClient();
   if (!supabase) {
-    // Fallback: return seed data with all doors "locked" preview when no DB configured
+    // No Supabase configured — return seed data in a preview-friendly state.
+    // When preview=N we show first N doors as "opened" with their seed content,
+    // the rest locked. Without preview, all doors show locked teaser state.
+    const preview = url.searchParams.get("preview");
+    const previewDay = (process.env.NODE_ENV !== "production" && preview)
+      ? Math.max(0, Math.min(24, parseInt(preview, 10) || 0))
+      : 0;
     return NextResponse.json({
-      today,
-      doors: DOOR_SEEDS.map(s => ({ day: s.day, locked: true, opened: false, accent: s.accent })),
+      today: previewDay || today,
+      doors: DOOR_SEEDS.map(s => {
+        const isOpen = previewDay >= s.day;
+        if (!isOpen) return { day: s.day, locked: true, opened: false, isPast: false, accent: s.accent };
+        return {
+          day: s.day, locked: false, opened: true, isPast: previewDay > s.day,
+          doorType: s.doorType, accent: s.accent,
+          eyebrow: lang === "sv" ? s.eyebrowSv : s.eyebrowEn,
+          title:   lang === "sv" ? s.titleSv   : s.titleEn,
+          subtitle:lang === "sv" ? s.subtitleSv: s.subtitleEn,
+          body:    lang === "sv" ? s.bodySv    : s.bodyEn,
+          ctaLabel:lang === "sv" ? s.ctaLabelSv: s.ctaLabelEn,
+          ctaHref: s.ctaHref,
+          couponCode: s.couponCode || null,
+          couponUsesLeft: s.couponMaxUses || null,
+          couponExpired: false,
+          requireEmail: s.requireEmail,
+        };
+      }),
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
@@ -66,7 +98,7 @@ export async function GET(req: Request) {
         locked: true,
         opened: false,
         isPast: today > d.day && d.status === "published", // was published and past (shouldn't normally happen)
-        accent: d.accent || seed?.accent || "cyan",
+        accent: d.accent || seed?.accent || "gold",
         unlockDate: d.unlock_date,
       };
     }
@@ -80,7 +112,7 @@ export async function GET(req: Request) {
       locked: false,
       opened: true,
       doorType: d.door_type,
-      accent: d.accent || seed?.accent || "cyan",
+      accent: d.accent || seed?.accent || "gold",
       eyebrow: lang === "sv" ? (d.eyebrow_sv || seed?.eyebrowSv || "") : (d.eyebrow_en || seed?.eyebrowEn || ""),
       title: lang === "sv" ? (d.title_sv || seed?.titleSv || "") : (d.title_en || seed?.titleEn || ""),
       subtitle: lang === "sv" ? (d.subtitle_sv || seed?.subtitleSv || "") : (d.subtitle_en || seed?.subtitleEn || ""),

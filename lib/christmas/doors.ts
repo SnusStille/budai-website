@@ -10,7 +10,7 @@
  */
 
 export type DoorType = "offer" | "free" | "exclusive" | "digital" | "interactive" | "bonus";
-export type Accent = "cyan" | "purple" | "gold" | "emerald" | "rose" | "amber";
+export type Accent = "gold" | "emerald" | "berry" | "ice" | "candle" | "purple";
 
 export interface DoorContent {
   day: number;
@@ -62,7 +62,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 2,
     doorType: "free",
-    accent: "cyan",
+    accent: "ice",
     eyebrowSv: "LUCKA 2 · 2 DECEMBER",
     eyebrowEn: "DOOR 2 · DECEMBER 2",
     titleSv: "Gratis webbplatsgranskning",
@@ -110,7 +110,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 5,
     doorType: "exclusive",
-    accent: "rose",
+    accent: "berry",
     eyebrowSv: "LUCKA 5 · 5 DECEMBER",
     eyebrowEn: "DOOR 5 · DECEMBER 5",
     titleSv: "Endast 3 platser: Prioriterad januari-start",
@@ -129,7 +129,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 6,
     doorType: "free",
-    accent: "cyan",
+    accent: "ice",
     eyebrowSv: "LUCKA 6 · 6 DECEMBER",
     eyebrowEn: "DOOR 6 · DECEMBER 6",
     titleSv: "Gratis AI-konsultation (30 min)",
@@ -180,7 +180,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 9,
     doorType: "bonus",
-    accent: "amber",
+    accent: "candle",
     eyebrowSv: "LUCKA 9 · 9 DECEMBER",
     eyebrowEn: "DOOR 9 · DECEMBER 9",
     titleSv: "Dold bonus: Extra funktion utan kostnad",
@@ -212,7 +212,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 11,
     doorType: "free",
-    accent: "cyan",
+    accent: "ice",
     eyebrowSv: "LUCKA 11 · 11 DECEMBER",
     eyebrowEn: "DOOR 11 · DECEMBER 11",
     titleSv: "Gratis UX-genomgång av din sajt",
@@ -264,7 +264,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 14,
     doorType: "exclusive",
-    accent: "rose",
+    accent: "berry",
     eyebrowSv: "LUCKA 14 · 14 DECEMBER",
     eyebrowEn: "DOOR 14 · DECEMBER 14",
     titleSv: "Code Review Bundle — 2 timmar",
@@ -281,7 +281,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 15,
     doorType: "free",
-    accent: "cyan",
+    accent: "ice",
     eyebrowSv: "LUCKA 15 · 15 DECEMBER",
     eyebrowEn: "DOOR 15 · DECEMBER 15",
     titleSv: "Digital strategi-session (45 min)",
@@ -348,7 +348,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 19,
     doorType: "free",
-    accent: "cyan",
+    accent: "ice",
     eyebrowSv: "LUCKA 19 · 19 DECEMBER",
     eyebrowEn: "DOOR 19 · DECEMBER 19",
     titleSv: "Gratis SEO-snapshot",
@@ -364,7 +364,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 20,
     doorType: "exclusive",
-    accent: "rose",
+    accent: "berry",
     eyebrowSv: "LUCKA 20 · 20 DECEMBER",
     eyebrowEn: "DOOR 20 · DECEMBER 20",
     titleSv: "Retainer-paket: 3 månader till rabatterat pris",
@@ -418,7 +418,7 @@ export const DOOR_SEEDS: DoorContent[] = [
   {
     day: 23,
     doorType: "digital",
-    accent: "amber",
+    accent: "candle",
     eyebrowSv: "LUCKA 23 · 23 DECEMBER",
     eyebrowEn: "DOOR 23 · DECEMBER 23",
     titleSv: "Julklapp: 10 svenska AI-prompts för julhandel",

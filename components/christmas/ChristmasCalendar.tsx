@@ -1,20 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Gift, Lock, Sparkles, X, Copy, Check, Send, Tag, Zap,
-  FileText, Star, Wand2, Rocket, Calendar, Heart, Lightbulb, Share2,
+  Gift, Lock, Sparkles, X, Copy, Check, Send, Tag,
+  FileText, Star, Wand2, Calendar, Share2, ArrowRight, AlertCircle,
 } from "lucide-react";
 import Snowfall from "./Snowfall";
+import ConfettiBurst from "./ConfettiBurst";
 
-type Accent = "cyan" | "purple" | "gold" | "emerald" | "rose" | "amber";
+type Accent = "gold" | "emerald" | "berry" | "ice" | "candle" | "purple";
 type DoorType = "offer" | "free" | "exclusive" | "digital" | "interactive" | "bonus";
 
 interface DoorPublic {
   day: number;
   locked: boolean;
   opened: boolean;
+  isPast?: boolean;
   accent?: Accent;
   unlockDate?: string;
   doorType?: DoorType;
@@ -30,15 +32,41 @@ interface DoorPublic {
   requireEmail?: "none" | "email";
 }
 
-import type { LucideIcon } from "lucide-react";
-const TYPE_ICONS: Record<DoorType, LucideIcon> = {
-  offer: Tag,
-  free: Gift,
-  exclusive: Star,
-  digital: FileText,
-  interactive: Wand2,
-  bonus: Sparkles,
+const TYPE_LABELS_SV: Record<DoorType, string> = {
+  offer: "Erbjudande", free: "Gratis", exclusive: "Exklusivt",
+  digital: "Digital gåva", interactive: "Interaktiv", bonus: "Överraskning",
 };
+const TYPE_LABELS_EN: Record<DoorType, string> = {
+  offer: "Offer", free: "Free", exclusive: "Exclusive",
+  digital: "Digital gift", interactive: "Interactive", bonus: "Surprise",
+};
+
+// Custom SVG ornament per door type — simple elegant icons (inline SVG so we can color with currentColor)
+function DoorOrnament({ type, size = 22 }: { type?: DoorType; size?: number }) {
+  const s = size;
+  switch (type) {
+    case "offer":       return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>;
+    case "free":        return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>;
+    case "exclusive":   return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+    case "digital":     return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>;
+    case "interactive": return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h0"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>;
+    case "bonus":       return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.09 6.26L20.5 9l-5 4.87L17 21l-5-3-5 3 1.5-7.13L3.5 9l6.41-.74L12 2z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>;
+    default:            return <Sparkles size={s} />;
+  }
+}
+
+// Wax seal glyph per door type
+function SealGlyph({ type }: { type?: DoorType }) {
+  switch (type) {
+    case "offer":       return <>&#x2727;</>;   // ✧
+    case "free":        return <>&#x2736;</>;   // ✶
+    case "exclusive":   return <>&#x2605;</>;   // ★
+    case "digital":     return <>&#x2726;</>;   // ✦
+    case "interactive": return <>&#x2734;</>;   // ✴
+    case "bonus":       return <>&#x2735;</>;   // ✵
+    default:            return <>{(type ? type[0] : "?").toUpperCase()}</>;
+  }
+}
 
 function trackEvent(action: string, day?: number, meta: Record<string, unknown> = {}) {
   fetch("/api/christmas/calendar", {
@@ -49,9 +77,23 @@ function trackEvent(action: string, day?: number, meta: Record<string, unknown> 
   }).catch(() => {});
 }
 
-function daysUntilDec1(): { d: number; h: number; m: number; s: number } {
+function stockholmNow() {
+  // Europe/Stockholm = UTC+1 in December
   const now = new Date();
-  const target = new Date(2026, 11, 1, 0, 0, 0); // Dec 1, 00:00 local
+  return new Date(now.getTime() + (60 + now.getTimezoneOffset()) * 60000);
+}
+
+function todayDay(): number {
+  const d = stockholmNow();
+  if (d.getFullYear() < 2026 || (d.getFullYear() === 2026 && d.getMonth() < 11)) return 0;
+  if (d.getFullYear() > 2026 || (d.getMonth() > 11 && d.getFullYear() === 2026)) return 24;
+  if (d.getMonth() !== 11) return 24;
+  return Math.min(24, Math.max(0, d.getDate()));
+}
+
+function daysUntilDec1() {
+  const now = stockholmNow();
+  const target = new Date(2026, 11, 1, 0, 0, 0);
   let ms = target.getTime() - now.getTime();
   if (ms < 0) ms = 0;
   const s = Math.floor(ms / 1000) % 60;
@@ -61,24 +103,63 @@ function daysUntilDec1(): { d: number; h: number; m: number; s: number } {
   return { d, h, m, s };
 }
 
+const SESSION_KEY = "xmas_seen_intro";
+
 export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
   const [doors, setDoors] = useState<DoorPublic[] | null>(null);
   const [today, setToday] = useState(0);
   const [openDay, setOpenDay] = useState<number | null>(null);
-
-  // Body dark-bg class (applied while this component is mounted)
-  useEffect(() => {
-    document.body.classList.add("xmas-page");
-    return () => { document.body.classList.remove("xmas-page"); document.body.style.overflow = ""; };
-  }, []);
   const [leadState, setLeadState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [leadErr, setLeadErr] = useState<string>("");
   const [form, setForm] = useState({ name: "", email: "", company: "", message: "", marketing: false });
   const [copied, setCopied] = useState<number | null>(null);
   const [countdown, setCountdown] = useState(daysUntilDec1());
+  const [showIntro, setShowIntro] = useState(false);
+  const [confettiDay, setConfettiDay] = useState<number | null>(null);
+  const [spotlight, setSpotlight] = useState({ x: -1000, y: -1000, visible: false });
 
+  const doorRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Body class
   useEffect(() => {
-    fetch("/api/christmas/calendar?lang=" + lang, { cache: "no-store" })
+    document.body.classList.add("xmas-page");
+    return () => { document.body.classList.remove("xmas-page"); document.body.style.overflow = ""; };
+  }, []);
+
+  // Cinematic intro on first visit
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem(SESSION_KEY)) {
+        setShowIntro(true);
+        sessionStorage.setItem(SESSION_KEY, "1");
+      }
+    } catch {}
+  }, []);
+
+  // Cursor spotlight
+  useEffect(() => {
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setSpotlight({ x: e.clientX, y: e.clientY, visible: true });
+      });
+    };
+    const onLeave = () => setSpotlight(s => ({ ...s, visible: false }));
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("mouseleave", onLeave);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Load doors — forwards ?preview=N if present in URL (dev preview)
+  useEffect(() => {
+    const preview = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("preview") : null;
+    const qs = `lang=${lang}${preview ? `&preview=${preview}` : ""}`;
+    const load = () => fetch(`/api/christmas/calendar?${qs}`, { cache: "no-store" })
       .then(r => r.json())
       .then(data => {
         setDoors(data.doors);
@@ -86,26 +167,30 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
         trackEvent("calendar_view");
       })
       .catch(() => {});
+    load();
   }, [lang]);
 
+  // Countdown tick
   useEffect(() => {
     if (today > 0) return;
     const id = setInterval(() => setCountdown(daysUntilDec1()), 1000);
     return () => clearInterval(id);
   }, [today]);
 
-  const openedCount = useMemo(() => doors?.filter(d => d.opened).length || 0, [doors]);
+  const openedCount = useMemo(() => doors?.filter(d => d.opened && !d.locked).length || 0, [doors]);
   const activeDoor = openDay != null ? doors?.find(d => d.day === openDay) : null;
 
   const openDoor = useCallback((day: number) => {
     const d = doors?.find(x => x.day === day);
     if (!d || d.locked) return;
     setOpenDay(day);
+    setConfettiDay(day);
     trackEvent("door_view", day);
     setLeadState("idle");
     setLeadErr("");
-    setForm(f => ({ ...f, name: "", email: "", company: "", message: "" }));
+    setForm({ name: "", email: "", company: "", message: "", marketing: false });
     document.body.style.overflow = "hidden";
+    setTimeout(() => setConfettiDay(null), 2500);
   }, [doors]);
 
   const closeModal = useCallback(() => {
@@ -114,10 +199,19 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeModal(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeModal();
+      if (!openDay && doors) {
+        const current = doors.findIndex(d => !d.locked);
+        if (e.key === "Enter" && current >= 0) {
+          const firstOpen = doors.find(d => d.day === today && !d.locked) || doors.find(d => !d.locked);
+          if (firstOpen) openDoor(firstOpen.day);
+        }
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [closeModal]);
+  }, [closeModal, doors, openDay, today, openDoor]);
 
   const copyCoupon = useCallback((day: number, code: string) => {
     try { navigator.clipboard.writeText(code); } catch {
@@ -127,9 +221,8 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
       document.body.removeChild(ta);
     }
     setCopied(day);
-    setTimeout(() => setCopied(c => c === day ? null : c), 2000);
+    setTimeout(() => setCopied(c => c === day ? null : c), 2500);
     trackEvent("coupon_copy", day, { code });
-    trackEvent("redeem_coupon", day, { couponCode: code });
   }, []);
 
   const submitLead = async (e: React.FormEvent) => {
@@ -139,76 +232,121 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
     setLeadErr("");
     try {
       const res = await fetch("/api/christmas/calendar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "lead",
-          day: activeDoor.day,
-          name: form.name,
-          email: form.email,
-          company: form.company || null,
-          message: form.message || null,
+          action: "lead", day: activeDoor.day,
+          name: form.name, email: form.email,
+          company: form.company || null, message: form.message || null,
           marketingConsent: form.marketing,
           redeemCoupon: !!activeDoor.couponCode,
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setLeadState("error");
-        setLeadErr(data.error || "unknown");
-        return;
-      }
+      if (!res.ok) { setLeadState("error"); setLeadErr(data.error || "unknown"); return; }
       setLeadState("sent");
       trackEvent("lead_submit", activeDoor.day);
-      if (activeDoor.couponCode) {
-        trackEvent("coupon_reveal", activeDoor.day, { code: activeDoor.couponCode });
-      }
+      if (activeDoor.couponCode) trackEvent("coupon_reveal", activeDoor.day, { code: activeDoor.couponCode });
     } catch {
-      setLeadState("error");
-      setLeadErr("network");
+      setLeadState("error"); setLeadErr("network");
     }
   };
 
-  const modalColorVar = (accent?: Accent): React.CSSProperties => {
-    const map: Record<Accent, { color: string; border: string; bg: string; grad: string }> = {
-      cyan:    { color: "#00e5ff", border: "rgba(0,229,255,0.25)", bg: "rgba(0,229,255,0.08)", grad: "linear-gradient(90deg,#00e5ff,#7c5cff)" },
-      purple:  { color: "#a78bfa", border: "rgba(124,92,255,0.25)", bg: "rgba(124,92,255,0.08)", grad: "linear-gradient(90deg,#7c5cff,#f472b6)" },
-      gold:    { color: "var(--xmas-gold)", border: "rgba(226,178,90,0.25)", bg: "rgba(226,178,90,0.08)", grad: "linear-gradient(90deg,#e2b25a,#fff4d6)" },
-      emerald: { color: "#34d399", border: "rgba(52,211,153,0.25)", bg: "rgba(52,211,153,0.08)", grad: "linear-gradient(90deg,#34d399,#60a5fa)" },
-      rose:    { color: "#f472b6", border: "rgba(244,114,182,0.25)", bg: "rgba(244,114,182,0.08)", grad: "linear-gradient(90deg,#f472b6,#c8464f)" },
-      amber:   { color: "#fbbf24", border: "rgba(251,191,36,0.25)", bg: "rgba(251,191,36,0.08)", grad: "linear-gradient(90deg,#fbbf24,#f87171)" },
+  const share = () => {
+    trackEvent("share_click");
+    const url = window.location.href;
+    const shareText = lang === "sv"
+      ? "Stilledev Julkalender 2026 — 24 Days of Opportunity"
+      : "Stilledev Christmas Calendar 2026 — 24 Days of Opportunity";
+    if (navigator.share) navigator.share({ title: shareText, url }).catch(() => {});
+    else navigator.clipboard?.writeText(url);
+  };
+
+  // Modal color map
+  const themeVars = (accent?: Accent): React.CSSProperties => {
+    const themes: Record<Accent, { color: string; border: string; bg: string; grad: string; glow: string }> = {
+      gold:    { color: "#f0cf89", border: "rgba(232,194,120,0.25)", bg: "rgba(232,194,120,0.07)",  grad: "linear-gradient(135deg,#fff1cf,#e8c278,#b8892e)", glow: "rgba(232,194,120,0.06)" },
+      emerald: { color: "#7dd3a8", border: "rgba(74,155,120,0.25)",  bg: "rgba(74,155,120,0.07)",  grad: "linear-gradient(135deg,#a8e6c7,#4a9b78,#2f6b50)", glow: "rgba(74,155,120,0.06)" },
+      berry:   { color: "#e88892", border: "rgba(184,72,85,0.25)",   bg: "rgba(184,72,85,0.07)",   grad: "linear-gradient(135deg,#ffb8bf,#b84855,#8a2e39)", glow: "rgba(184,72,85,0.06)" },
+      ice:     { color: "#b8dfff", border: "rgba(168,212,255,0.2)",  bg: "rgba(168,212,255,0.07)", grad: "linear-gradient(135deg,#d9eeff,#a8d4ff,#5ba3d9)", glow: "rgba(168,212,255,0.06)" },
+      candle:  { color: "#ffd988", border: "rgba(255,207,112,0.22)", bg: "rgba(255,207,112,0.07)", grad: "linear-gradient(135deg,#fff0c4,#ffcf70,#c79026)", glow: "rgba(255,207,112,0.06)" },
+      purple:  { color: "#c8b8ff", border: "rgba(165,144,255,0.2)",  bg: "rgba(165,144,255,0.07)", grad: "linear-gradient(135deg,#e0d4ff,#a590ff,#7665c8)", glow: "rgba(165,144,255,0.06)" },
     };
-    const c = map[accent || "gold"];
+    const c = themes[accent || "gold"];
     return {
       ["--modal-color" as any]: c.color,
       ["--modal-border-accent" as any]: c.border,
       ["--modal-bg-accent" as any]: c.bg,
       ["--modal-gradient" as any]: c.grad,
       ["--modal-border" as any]: c.border,
+      ["--modal-inner-glow" as any]: c.glow,
     } as React.CSSProperties;
   };
 
-  const TypeIcon = activeDoor?.doorType ? (TYPE_ICONS[activeDoor.doorType] || Gift) : Gift;
+  const isTeaser = today === 0;
 
   return (
     <>
+      {/* Background layers */}
+      <div className="xmas-bg-layer" aria-hidden>
+        <div className="xmas-aurora"/>
+        <div className="xmas-vignette"/>
+        <div className="xmas-grain"/>
+      </div>
       <Snowfall />
+      <div
+        className="xmas-spotlight"
+        style={{ transform: `translate(${spotlight.x}px, ${spotlight.y}px)`, opacity: spotlight.visible ? 1 : 0 }}
+        aria-hidden
+      />
+
+      {/* Cinematic intro */}
+      <AnimatePresence>
+        {showIntro && (
+          <motion.div
+            className="xmas-intro"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, delay: 2.4 }}
+          >
+            <motion.div
+              className="xmas-intro-mark"
+              initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              Stilla<span style={{ letterSpacing: "-0.05em" }}>jul</span>
+            </motion.div>
+            <motion.div
+              className="xmas-intro-sub"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.7 }}
+              transition={{ duration: 0.8, delay: 1 }}
+            >
+              24 Days of Opportunity · 2026
+            </motion.div>
+            <motion.div
+              className="xmas-intro-line"
+              initial={{ width: 0 }}
+              animate={{ width: "180px" }}
+              transition={{ duration: 1.2, delay: 1.4, ease: [0.16, 1, 0.3, 1] }}
+              onAnimationComplete={() => setTimeout(() => setShowIntro(false), 600)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <header className="xmas-header">
         <div className="xmas-header-inner">
           <a href={lang === "sv" ? "/sv" : "/"} className="xmas-header-brand" aria-label="Stilledev">
-            <span style={{ fontWeight: 700, letterSpacing: "-0.01em" }}>STILLEDEV</span>
-            <span className="xmas-christmas-tag">Christmas 2026</span>
+            <span>STILLEDEV</span>
+            <span className="xmas-brand-mark">Jul</span>
+            <span className="xmas-christmas-tag">2026</span>
           </a>
           <div className="xmas-header-actions">
-            <a href={lang === "sv" ? "/sv/labs" : "/labs"} className="xmas-nav-link">
-              {lang === "sv" ? "Labs" : "Labs"}
-            </a>
-            <a href={lang === "sv" ? "/sv/contact" : "/contact"} className="xmas-nav-link">
-              {lang === "sv" ? "Kontakt" : "Contact"}
-            </a>
-            <a href={lang === "sv" ? "/christmas" : "/sv/julkalender"} className="xmas-nav-link">
-              {lang === "sv" ? "🇬🇧 EN" : "🇸🇪 SV"}
+            <a href={lang === "sv" ? "/sv/labs" : "/labs"} className="xmas-nav-link">Labs</a>
+            <a href={lang === "sv" ? "/sv/contact" : "/contact"} className="xmas-nav-link">{lang === "sv" ? "Kontakt" : "Contact"}</a>
+            <a href={lang === "sv" ? "/christmas" : "/sv/julkalender"} className="xmas-nav-link lang-switch">
+              {lang === "sv" ? "ENGLISH" : "SVENSKA"}
             </a>
           </div>
         </div>
@@ -217,28 +355,73 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
       <main className="xmas-main">
         <section className="xmas-hero">
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.36, 1] }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="xmas-hero-eyebrow">
-              <Sparkles size={12} />
-              24 Days of Opportunity · 1–24 December
-            </span>
+            <div className="xmas-hero-ornament" aria-hidden>
+              <span className="line"/>
+              <Sparkles className="star" size={18}/>
+              <span className="line right"/>
+            </div>
+
+            <div className="xmas-hero-eyebrow">
+              {isTeaser
+                ? (lang === "sv" ? "KOMMER 1 DECEMBER" : "COMING DECEMBER 1")
+                : (lang === "sv" ? "1–24 DECEMBER 2026" : "DECEMBER 1–24, 2026")}
+            </div>
+
             <h1 className="xmas-hero-title">
-              {lang === "sv" ? (<>En julkalender<br/>från <em>Stilledev</em>.</>) : (<>A Christmas calendar<br/>from <em>Stilledev</em>.</>)}
+              <span className="line1">
+                {isTeaser
+                  ? (lang === "sv" ? "En stilla jul" : "A quiet Christmas")
+                  : (lang === "sv" ? "24 dagar" : "24 days")}
+              </span>
+              <span className="line2">
+                {lang === "sv"
+                  ? <>av <em>möjligheter</em>.</>
+                  : <>of <em>opportunity</em>.</>}
+              </span>
             </h1>
-            <p className="xmas-hero-sub">
+
+            <p className="xmas-hero-subtitle">
               {lang === "sv"
-                ? "24 luckor. 24 möjligheter. Varje decemberdag släpper vi ett nytt erbjudande, en överraskning eller ett verktyg — från gratis konsultationer och rabatter till mallar och digitala gåvor. Ingen registrering krävs."
-                : "24 doors. 24 opportunities. Every day in December we release a new offer, surprise or tool — from free consultations and discounts to templates and digital gifts. No account required."}
+                ? <>En <strong>julkalender</strong> från Stilledev. Varje morgon en ny möjlighet — rabatter, konsultationer, digitala gåvor och små överraskningar, utvalda med omsorg. <strong>Ingen konto krävs.</strong></>
+                : <>A Christmas calendar from Stilledev. Every morning a new opportunity — discounts, consultations, digital gifts and small surprises, curated with care. <strong>No account required.</strong></>}
             </p>
 
-            {today === 0 && (
-              <div className="xmas-teaser" style={{ padding: 0, marginBottom: 0 }}>
-                <p style={{ margin: "0 0 4px", color: "rgba(255,255,255,0.6)", fontSize: "13px" }}>
-                  {lang === "sv" ? "Öppnar 1 december." : "Opens December 1."}
-                </p>
+            {/* Candle progress bar */}
+            {!isTeaser && doors && (
+              <>
+                <div className="xmas-progress" aria-label={lang === "sv" ? "Framsteg" : "Progress"}>
+                  {Array.from({ length: 24 }, (_, i) => i + 1).map(d => (
+                    <span
+                      key={d}
+                      className={`xmas-progress-dot ${d <= openedCount ? "lit" : ""} ${d === today ? "today" : ""}`}
+                    />
+                  ))}
+                </div>
+                <div className="xmas-hero-meta">
+                  <span className="pill">
+                    <Calendar size={12}/>
+                    {lang === "sv"
+                      ? <>Dag <strong>{today}</strong> av 24</>
+                      : <>Day <strong>{today}</strong> of 24</>}
+                  </span>
+                  <span className="pill gold">
+                    <Gift size={12}/>
+                    <strong>{openedCount}</strong> {lang === "sv" ? "öppnade" : "opened"}
+                  </span>
+                  <button type="button" className="pill" onClick={share} style={{ cursor: "pointer" }}>
+                    <Share2 size={12}/>
+                    {lang === "sv" ? "Dela" : "Share"}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {isTeaser && (
+              <>
                 <div className="xmas-countdown">
                   {[
                     { n: countdown.d, l: lang === "sv" ? "dagar" : "days" },
@@ -252,112 +435,112 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {today > 0 && doors && (
-              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                <div className="xmas-hero-count">
-                  <Calendar size={14} />
-                  <span>
-                    {lang === "sv" ? (
-                      <>Dag <strong>{today}</strong> av 24 · <strong>{openedCount}</strong> luckor öppnade</>
-                    ) : (
-                      <>Day <strong>{today}</strong> of 24 · <strong>{openedCount}</strong> doors opened</>
-                    )}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="xmas-hero-count"
-                  onClick={() => {
-                    trackEvent("share_click");
-                    const url = window.location.href;
-                    const shareText = lang === "sv"
-                      ? "Stilledev Julkalender 2026 — 24 Days of Opportunity"
-                      : "Stilledev Christmas Calendar 2026 — 24 Days of Opportunity";
-                    if (navigator.share) {
-                      navigator.share({ title: shareText, url }).catch(() => {});
-                    } else {
-                      navigator.clipboard?.writeText(url);
-                    }
-                  }}
-                  style={{ cursor: "pointer", border: "1px solid rgba(226,178,90,0.2)", background: "rgba(226,178,90,0.05)" }}
-                >
-                  <Share2 size={14} style={{ color: "var(--xmas-gold)" }} />
-                  <span>{lang === "sv" ? "Dela kalender" : "Share calendar"}</span>
-                </button>
-              </div>
+                <p className="xmas-teaser-text">
+                  {lang === "sv" ? "Vi ses den första december." : "See you on the first of December."}
+                </p>
+              </>
             )}
           </motion.div>
         </section>
 
-        {doors && (
+        {doors && !isTeaser && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.36, 1] }}
+            transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="xmas-grid"
           >
             {doors.map((d, i) => {
-              const Icon = d.doorType ? (TYPE_ICONS[d.doorType] || Gift) : Gift;
+              const isToday = d.day === today && !d.locked;
               return (
-                <motion.button
-                  key={d.day}
-                  type="button"
-                  initial={{ opacity: 0, y: 14, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.4, delay: 0.25 + i * 0.025, ease: [0.16, 1, 0.36, 1] }}
-                  className={`xmas-door ${d.locked ? "locked" : ""} ${d.opened ? "opened" : ""} accent-${d.accent || "cyan"}`}
-                  onClick={() => openDoor(d.day)}
-                  disabled={d.locked}
-                  aria-label={d.locked
-                    ? (lang === "sv" ? `Lucka ${d.day} — låst` : `Door ${d.day} — locked`)
-                    : d.title || (lang === "sv" ? `Lucka ${d.day}` : `Door ${d.day}`)}
-                >
-                  <span className="xmas-door-icon">
-                    {d.locked ? <Lock size={18} /> : d.opened ? <Icon size={18} /> : <Gift size={18} />}
-                  </span>
-                  <span className="xmas-door-num">{d.day}</span>
-                  <span className="xmas-door-label">
-                    {d.locked ? (lang === "sv" ? "Låst" : "Locked") : (d.opened ? (d.eyebrow?.split("·")[1]?.trim() || "") : "")}
-                  </span>
-                </motion.button>
+                <div key={d.day} className="xmas-door-wrap">
+                  {isToday && <span className="xmas-door-today-badge">{lang === "sv" ? "Idag" : "Today"}</span>}
+                  <motion.button
+                    ref={el => { doorRefs.current[d.day] = el; }}
+                    type="button"
+                    initial={{ opacity: 0, y: 20, rotateX: 8 }}
+                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                    transition={{ duration: 0.6, delay: 0.4 + i * 0.025, ease: [0.16, 1, 0.3, 1] }}
+                    className={`xmas-door ${d.locked ? "locked" : ""} ${d.opened ? "opened" : ""} ${isToday ? "today" : ""} accent-${d.accent || "gold"}`}
+                    onClick={() => openDoor(d.day)}
+                    disabled={d.locked}
+                    aria-label={d.locked
+                      ? (lang === "sv" ? `Lucka ${d.day} — låst` : `Door ${d.day} — locked`)
+                      : d.title || (lang === "sv" ? `Lucka ${d.day}` : `Door ${d.day}`)}
+                    whileHover={!d.locked ? { scale: 1.02 } : undefined}
+                    whileTap={!d.locked ? { scale: 0.98 } : undefined}
+                  >
+                    {/* Ribbon + bow */}
+                    {!d.locked && (
+                      <>
+                        <span className="xmas-door-ribbon" aria-hidden/>
+                        <span className="xmas-door-bow" aria-hidden><span className="xmas-door-bow-knot"/></span>
+                      </>
+                    )}
+
+                    <span className="xmas-door-ornament">
+                      {d.locked ? <Lock size={18}/> : d.opened ? <DoorOrnament type={d.doorType} size={18}/> : <Gift size={18}/>}
+                    </span>
+
+                    <span className="xmas-door-num">{d.day}</span>
+
+                    <span className="xmas-door-label">
+                      {d.locked
+                        ? <span className="lock-day">{lang === "sv" ? "Låst" : "Locked"}</span>
+                        : d.opened && d.doorType
+                          ? (lang === "sv" ? TYPE_LABELS_SV[d.doorType] : TYPE_LABELS_EN[d.doorType])
+                          : ""}
+                    </span>
+
+                    <span className="xmas-door-seal" aria-hidden>
+                      {d.locked
+                        ? <Lock size={10}/>
+                        : <SealGlyph type={d.doorType}/>}
+                    </span>
+                  </motion.button>
+                </div>
               );
             })}
           </motion.div>
         )}
 
         <footer className="xmas-footer">
-          <p style={{ margin: "0 0 6px" }}>
-            <strong style={{ color: "rgba(255,255,255,0.6)" }}>24 DAYS. 24 OPPORTUNITIES. ONE STILLEDEV.</strong>
+          <div className="xmas-footer-mark">En god jul och ett gott nytt år.</div>
+          <p style={{ margin: "0 0 8px", fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.15em", textTransform: "uppercase", opacity: 0.5 }}>
+            Stilledev · Oliver Stille · Tumba, Sweden
           </p>
-          <p style={{ margin: 0 }}>
-            © {new Date().getFullYear()} Stilledev · Oliver Stille · Sweden ·
-            {" "}<a href={lang === "sv" ? "/sv" : "/"}>{lang === "sv" ? "Till stilledev.se" : "To stilledev.se"}</a>
-            {" · "}<a href={lang === "sv" ? "/sv/labs" : "/labs"}>{lang === "sv" ? "Stilledev Labs" : "Stilledev Labs"}</a>
-            {" · "}<a href="/legal/privacy">{lang === "sv" ? "Integritet" : "Privacy"}</a>
-          </p>
+          <div className="xmas-footer-links">
+            <a href={lang === "sv" ? "/sv" : "/"}>{lang === "sv" ? "Stilledev.se" : "Stilledev.se"}</a>
+            <a href={lang === "sv" ? "/sv/labs" : "/labs"}>Labs</a>
+            <a href={lang === "sv" ? "/sv/contact" : "/contact"}>{lang === "sv" ? "Kontakt" : "Contact"}</a>
+            <a href="/legal/privacy">{lang === "sv" ? "Integritet" : "Privacy"}</a>
+          </div>
         </footer>
       </main>
 
+      {/* Confetti burst on door open */}
+      <AnimatePresence>
+        {confettiDay != null && <ConfettiBurst colors={["#e8c278", "#fff1cf", "#b84855", "#4a9b78", "#a8d4ff", "#ffcf70"]} />}
+      </AnimatePresence>
+
+      {/* Door modal */}
       <AnimatePresence>
         {activeDoor && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.3 }}
             className="xmas-modal-backdrop"
             onClick={closeModal}
           >
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.97 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 30, scale: 0.95, rotateX: 10 }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="xmas-modal"
-              style={modalColorVar(activeDoor.accent)}
+              style={themeVars(activeDoor.accent)}
               onClick={e => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -368,71 +551,108 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
               </button>
 
               <div className="xmas-modal-inner">
-                <span className="xmas-modal-eyebrow">
-                  <TypeIcon size={11} />
+                <div className="xmas-modal-crest">
+                  <motion.div
+                    className="xmas-modal-crest-seal"
+                    initial={{ scale: 0, rotate: -30 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ delay: 0.2, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+                  >
+                    <SealGlyph type={activeDoor.doorType}/>
+                  </motion.div>
+                </div>
+
+                <motion.span
+                  className="xmas-modal-eyebrow"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <DoorOrnament type={activeDoor.doorType} size={11}/>
                   {activeDoor.eyebrow}
-                </span>
-                <h2 className="xmas-modal-title">{activeDoor.title}</h2>
-                <p className="xmas-modal-subtitle">{activeDoor.subtitle}</p>
-                <div className="xmas-modal-body">{activeDoor.body}</div>
+                </motion.span>
+
+                <motion.h2
+                  className="xmas-modal-title"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  {activeDoor.title?.split(" ").map((w, i, arr) =>
+                    i === arr.length - 1 ? <span key={i} className="serif">{w}</span> : <span key={i}>{w} </span>
+                  )}
+                </motion.h2>
+
+                {activeDoor.subtitle && (
+                  <motion.p className="xmas-modal-subtitle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
+                    {activeDoor.subtitle}
+                  </motion.p>
+                )}
+
+                {activeDoor.body && (
+                  <motion.div className="xmas-modal-body" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
+                    {activeDoor.body}
+                  </motion.div>
+                )}
 
                 {activeDoor.couponCode && !activeDoor.couponExpired && (
-                  <div className="xmas-coupon">
-                    <div>
+                  <motion.div className="xmas-coupon" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+                    <div className="xmas-coupon-meta">
                       <div className="xmas-coupon-code">{activeDoor.couponCode}</div>
                       {activeDoor.couponUsesLeft != null && (
                         <div className="xmas-coupon-uses">
                           {activeDoor.couponUsesLeft > 0
                             ? (lang === "sv" ? `${activeDoor.couponUsesLeft} platser kvar` : `${activeDoor.couponUsesLeft} spots left`)
-                            : (lang === "sv" ? "Slut" : "Gone")}
+                            : (lang === "sv" ? "Alla använda" : "All claimed")}
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
-                      className="xmas-coupon-copy"
+                      className={`xmas-coupon-copy ${copied === activeDoor.day ? "copied" : ""}`}
                       onClick={() => copyCoupon(activeDoor.day, activeDoor.couponCode!)}
                     >
-                      {copied === activeDoor.day ? <Check size={12} /> : <Copy size={12} />}
-                      {copied === activeDoor.day ? (lang === "sv" ? "Kopierad" : "Copied") : (lang === "sv" ? "Kopiera kod" : "Copy code")}
+                      {copied === activeDoor.day ? <Check size={13}/> : <Copy size={13}/>}
+                      {copied === activeDoor.day
+                        ? (lang === "sv" ? "Kopierad!" : "Copied!")
+                        : (lang === "sv" ? "Kopiera kod" : "Copy code")}
                     </button>
-                  </div>
+                  </motion.div>
                 )}
 
                 {activeDoor.requireEmail !== "none" ? (
                   leadState === "sent" ? (
-                    <div className="xmas-success">
-                      <div className="xmas-success-check"><Check size={22} /></div>
-                      <h3>{lang === "sv" ? "Tack!" : "Thank you!"}</h3>
+                    <motion.div className="xmas-success" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}>
+                      <div className="xmas-success-check"><Check size={28} strokeWidth={2.5}/></div>
+                      <h3>{lang === "sv" ? "Tack." : "Thank you."}</h3>
                       <p>
                         {lang === "sv"
-                          ? "Din förfrågan är skickad. Oliver hör av sig personligen inom 1 arbetsdag."
-                          : "Your request has been sent. Oliver will get back to you personally within 1 working day."}
+                          ? "Din förfrågan är skickad. Jag hör av mig personligen inom en arbetsdag."
+                          : "Your request has been sent. I'll get back to you personally within one working day."}
                       </p>
                       {activeDoor.couponCode && (
-                        <p style={{ marginTop: 10, fontSize: 12, color: "var(--xmas-gold)" }}>
-                          {lang === "sv" ? "Ange rabattkoden ovan när du kontaktar oss." : "Use the coupon code above when contacting us."}
+                        <p className="em">
+                          {lang === "sv" ? "Ange koden ovan när vi hörs — så har jag allt redo." : "Use the code above when we talk — I'll have everything ready."}
                         </p>
                       )}
-                    </div>
+                    </motion.div>
                   ) : (
                     <form className="xmas-form" onSubmit={submitLead}>
                       <div className="xmas-field">
                         <label>{lang === "sv" ? "Namn *" : "Name *"}</label>
                         <input
-                          type="text"
-                          required
+                          type="text" required
                           value={form.name}
                           onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                          placeholder={lang === "sv" ? "För- och efternamn" : "First and last name"}
+                          placeholder={lang === "sv" ? "Ditt namn" : "Your name"}
                           maxLength={120}
+                          autoFocus
                         />
                       </div>
                       <div className="xmas-field">
                         <label>{lang === "sv" ? "E-post *" : "Email *"}</label>
                         <input
-                          type="email"
-                          required
+                          type="email" required
                           value={form.email}
                           onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                           placeholder={lang === "sv" ? "din@epost.se" : "you@email.com"}
@@ -450,14 +670,22 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
                         />
                       </div>
                       <div className="xmas-field">
-                        <label>{lang === "sv" ? "Meddelande (valfritt)" : "Message (optional)"}</label>
+                        <label>{lang === "sv" ? "Något du vill säga? (valfritt)" : "Anything to add? (optional)"}</label>
                         <textarea
                           value={form.message}
                           onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-                          placeholder={lang === "sv" ? "Något du vill tillägga?" : "Anything you'd like to add?"}
+                          placeholder={lang === "sv" ? "En kort beskrivning av ditt projekt eller din fråga…" : "A short note about your project or question…"}
                           maxLength={2000}
                         />
                       </div>
+                      <label className="xmas-consent">
+                        <input type="checkbox" required defaultChecked />
+                        <span>
+                          {lang === "sv"
+                            ? <><b>Jag godkänner att Stilledev lagrar mina uppgifter</b> för att hantera denna förfrågan (nödvändigt för att jag ska kunna svara). <a href="/legal/privacy" style={{ color: "var(--gold)" }}>Integritetspolicy</a>.</>
+                            : <><b>I agree that Stilledev may store my details</b> to handle this request (required so I can reply). <a href="/legal/privacy" style={{ color: "var(--gold)" }}>Privacy policy</a>.</>}
+                        </span>
+                      </label>
                       <label className="xmas-consent">
                         <input
                           type="checkbox"
@@ -466,36 +694,45 @@ export default function ChristmasCalendar({ lang }: { lang: "sv" | "en" }) {
                         />
                         <span>
                           {lang === "sv"
-                            ? "Jag godkänner att Stilledev lagrar mina uppgifter för att hantera denna förfrågan. Jag kan få framtida julerbjudanden om jag samtycker (valfritt)."
-                            : "I agree that Stilledev may store my details to handle this request. Opt in to receive future Christmas offers (optional)."}
+                            ? "Jag vill gärna få framtida julerbjudanden och uppdateringar från Stilledev (valfritt, kan avregistreras när som helst)."
+                            : "I'd like to receive future Christmas offers and updates from Stilledev (optional, unsubscribe anytime)."}
                         </span>
                       </label>
                       {leadState === "error" && (
-                        <p style={{ color: "#f87171", fontSize: 12, margin: 0 }}>
-                          {leadErr === "invalid_email" ? (lang === "sv" ? "Kontrollera e-postadressen." : "Please check your email.") :
-                           leadErr === "name_required" ? (lang === "sv" ? "Ange ditt namn." : "Please enter your name.") :
-                           leadErr === "rate_limited" ? (lang === "sv" ? "För många försök. Vänta lite." : "Too many attempts. Wait a moment.") :
+                        <p className="xmas-error-msg">
+                          <AlertCircle size={13}/>
+                          {leadErr === "invalid_email" ? (lang === "sv" ? "Kontrollera din e-postadress." : "Please check your email address.") :
+                           leadErr === "name_required" ? (lang === "sv" ? "Vänligen ange ditt namn." : "Please enter your name.") :
+                           leadErr === "rate_limited" ? (lang === "sv" ? "För många försök. Vänta en stund." : "Too many attempts. Wait a moment.") :
+                           leadErr === "door_not_open" ? (lang === "sv" ? "Denna lucka är inte öppen än." : "This door isn't open yet.") :
                            (lang === "sv" ? "Något gick fel. Försök igen." : "Something went wrong. Please try again.")}
                         </p>
                       )}
                       <button type="submit" className="xmas-submit-btn" disabled={leadState === "sending"}>
-                        {leadState === "sending" ? (
-                          <>{lang === "sv" ? "Skickar…" : "Sending…"}</>
-                        ) : (
-                          <>
-                            {activeDoor.ctaLabel || (lang === "sv" ? "Skicka förfrågan" : "Send request")}
-                            <Send size={14} />
-                          </>
-                        )}
+                        {leadState === "sending"
+                          ? (lang === "sv" ? "Skickar…" : "Sending…")
+                          : <>
+                              {activeDoor.ctaLabel || (lang === "sv" ? "Skicka förfrågan" : "Send request")}
+                              <ArrowRight size={14}/>
+                            </>}
                       </button>
                     </form>
                   )
                 ) : (
                   <button type="button" className="xmas-submit-btn" onClick={closeModal}>
-                    {lang === "sv" ? "Utforska fler luckor" : "Explore more doors"}
-                    <Rocket size={14} />
+                    {lang === "sv" ? "Fortsätt utforska" : "Keep exploring"}
+                    <ArrowRight size={14}/>
                   </button>
                 )}
+
+                <div className="xmas-signature">
+                  <div className="xmas-signature-initial">O</div>
+                  <div>
+                    {lang === "sv"
+                      ? "— Oliver Stille, Stilledev"
+                      : "— Oliver Stille, Stilledev"}
+                  </div>
+                </div>
               </div>
             </motion.div>
           </motion.div>
