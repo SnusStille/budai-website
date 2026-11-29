@@ -149,6 +149,39 @@ function ServiceIcon({ icon }: { icon: ServiceDef["icon"] }) {
   );
 }
 
+/** LIVE status pill showing Swedish time (ticks every 20s, same vibe as stilledev.se clock) */
+function SwedishTimePill({ isSv }: { isSv: boolean }) {
+  const [time, setTime] = useState<string>("");
+  useEffect(() => {
+    const fmt = () => {
+      const d = new Date();
+      // Swedish time = UTC+1 (CET) or UTC+2 (CEST); the site uses a simple +1h offset for display
+      const se = new Date(d.getTime() + (60 + d.getTimezoneOffset()) * 60000);
+      const h = String(se.getHours()).padStart(2, "0");
+      const m = String(se.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    };
+    setTime(fmt());
+    const id = setInterval(() => setTime(fmt()), 20000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.2 }}
+      className="labs-hero-status"
+    >
+      <span className="labs-live-dot" />
+      <span>LIVE</span>
+      <span className="labs-status-sep">·</span>
+      <span>{isSv ? "SVENSK TID" : "SWEDISH TIME"}</span>
+      <span className="labs-status-sep">·</span>
+      <span style={{ color: "rgba(255,255,255,0.7)" }}>{time}</span>
+    </motion.div>
+  );
+}
+
 export default function LabsChat() {
   const { lang } = useLang();
   const t = useLabsTranslation(lang);
@@ -1213,6 +1246,16 @@ export default function LabsChat() {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.36, 1] }}
               className="labs-hero labs-hero-minimal"
             >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.36, 1] }}
+                className="labs-hero-orb"
+                aria-hidden
+              >
+                <span className="labs-hero-orb-inner">S</span>
+              </motion.div>
+              <SwedishTimePill isSv={isSv} />
               <h1 className="labs-hero-title">
                 {t.hero.title}{" "}
                 <em>{t.hero.titleAccent}</em>
@@ -1223,6 +1266,15 @@ export default function LabsChat() {
               lang={lang}
               onPick={(prompt) => { void sendMessage(prompt); }}
             />
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.9 }}
+              className="labs-welcome-signature"
+            >
+              <span className="labs-welcome-sig-dot" />
+              {isSv ? "Oliver bygger om idén håller." : "Oliver builds if the idea holds."}
+            </motion.p>
           </div>
         ) : (
           <>

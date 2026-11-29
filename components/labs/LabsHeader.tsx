@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, Plus, Bell, Sparkles, MessageSquare, Trash2 } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
@@ -98,8 +98,10 @@ export default function LabsHeader({
           </nav>
         </div>
 
-        {/* Center spacer */}
-        <div className="labs-header-center" />
+        {/* Center: Swedish time */}
+        <div className="labs-header-center">
+          <SwedishClock />
+        </div>
 
         {/* Right: nav controls */}
         <div className="labs-header-right">
@@ -149,5 +151,26 @@ export default function LabsHeader({
         </div>
       </div>
     </header>
+  );
+}
+
+/** Small Swedish time display in the header (monospace, subtle). */
+function SwedishClock() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const fmt = () => {
+      const d = new Date();
+      const se = new Date(d.getTime() + (60 + d.getTimezoneOffset()) * 60000);
+      setTime(`${String(se.getHours()).padStart(2, "0")}:${String(se.getMinutes()).padStart(2, "0")}`);
+    };
+    fmt();
+    const id = setInterval(fmt, 30000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="labs-header-clock" aria-label="Swedish time">
+      <span className="labs-header-clock-label">SWE</span>
+      <span className="labs-header-clock-time">{time}</span>
+    </div>
   );
 }
