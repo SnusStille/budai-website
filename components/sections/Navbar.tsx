@@ -101,7 +101,7 @@ export default function Navbar() {
                 window.dispatchEvent(new CustomEvent("budai:logo-click", { detail: { el: e.currentTarget } }));
               }}
             >
-              <StilledevWordmark size="sm" suffix="BudAI" />
+              <StilledevWordmark size="sm" />
               {busy && (
                 <span className="hidden sm:inline-flex w-1.5 h-1.5 rounded-full bg-accent-cyan animate-pulse ml-0.5 shadow-[0_0_6px_rgba(0,229,255,0.7)]" aria-label="Thinking" />
               )}
@@ -109,6 +109,18 @@ export default function Navbar() {
                 <span className="text-[7.5px] font-mono uppercase tracking-[0.12em] text-white/25">Intelligence Environment</span>
               </span>
             </Link>
+
+            {/* BudAI / Labs switcher right after the wordmark */}
+            <nav className="budai-labs-switcher" aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}>
+              <Link href={lang === "sv" ? "/sv" : "/"} className="budai-switch-btn budai-switch-active" aria-label="BudAI">
+                <Sparkles size={13} aria-hidden />
+                <span>BudAI</span>
+              </Link>
+              <Link href={labsHref} className="budai-switch-btn" aria-label="Labs">
+                <MessageSquareText size={12} aria-hidden />
+                <span>Labs</span>
+              </Link>
+            </nav>
             </div>
 
             <div className="hidden lg:flex items-center justify-center gap-0.5">
@@ -139,17 +151,6 @@ export default function Navbar() {
                 );
               })}
 
-              {/* BudAI / Labs switcher (same as in Labs header) */}
-              <nav className="budai-labs-switcher" aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}>
-                <Link href={lang === "sv" ? "/sv" : "/"} className="budai-switch-btn budai-switch-active" aria-label="BudAI">
-                  <Sparkles size={13} aria-hidden />
-                  <span>BudAI</span>
-                </Link>
-                <Link href={labsHref} className="budai-switch-btn" aria-label="Labs">
-                  <MessageSquareText size={12} aria-hidden />
-                  <span>Labs</span>
-                </Link>
-              </nav>
             </div>
 
             <div className="hidden lg:flex items-center gap-2 lg:justify-self-end">
