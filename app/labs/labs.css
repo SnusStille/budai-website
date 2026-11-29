@@ -2058,15 +2058,17 @@ body:has([data-labs-root]) {
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(320px, 85vw);
+  width: min(340px, 88vw);
   z-index: 41;
-  background: var(--labs-bg-elevated);
-  border-right: 1px solid var(--labs-border);
-  padding: 16px;
+  background: rgba(8,11,18,0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 20px 16px 16px;
   display: flex;
   flex-direction: column;
-  animation: labs-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
+  box-shadow: 8px 0 40px rgba(0,0,0,0.4);
 }
 
 @keyframes labs-slide-in {
@@ -2123,31 +2125,35 @@ body:has([data-labs-root]) {
   flex: 1;
 }
 
+.labs-history-item-wrap {
+  position: relative;
+  margin-bottom: 3px;
+  border-radius: 10px;
+}
 .labs-history-item {
   display: block;
   width: 100%;
-  padding: 12px 14px;
-  margin-bottom: 4px;
-  background: transparent;
+  padding: 11px 14px 11px 12px;
+  background: rgba(255,255,255,0.02);
   border: 1px solid transparent;
-  border-radius: var(--labs-radius-sm);
-  color: var(--labs-text-dim);
+  border-radius: 10px;
+  color: rgba(255,255,255,0.65);
   font-family: inherit;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: all 0.18s cubic-bezier(.22,1,.36,1);
 }
-
 .labs-history-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--labs-text);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border-color: rgba(255,255,255,0.06);
 }
-
 .labs-history-item.active {
-  background: var(--labs-accent-soft);
-  border-color: rgba(0, 229, 255, 0.15);
-  color: var(--labs-accent);
+  background: rgba(0,229,255,0.06);
+  border-color: rgba(0, 229, 255, 0.18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0,229,255,0.06);
 }
 
 .labs-history-footer {
@@ -8426,3 +8432,50 @@ body:has([data-labs-root]) {
   0% { left: -40%; }
   100% { left: 100%; }
 }
+
+/* ── Blueprint reached banner ── */
+.labs-blueprint-reached {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px auto 12px;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(124,92,255,0.08));
+  border: 1px solid rgba(0,229,255,0.25);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 560px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0,229,255,0.12);
+}
+.labs-blueprint-reached svg {
+  color: #00e5ff;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(0,229,255,0.6));
+  animation: blueprint-sparkle 2s ease-in-out infinite;
+}
+@keyframes blueprint-sparkle {
+  0%, 100% { transform: rotate(-5deg) scale(1); }
+  50% { transform: rotate(8deg) scale(1.1); }
+}
+
+/* ── Unified widget entrance animation ──
+   Target all major widget containers so they share a consistent slide+fade
+   when they first mount. Wrapped in :where() to not override specificity. */
+:where(.pbc-wrap, .rc-wrap, .lsb-wrap, .sc-wrap, .pr-wrap, .bb-wrap,
+        .fp-wrap, .pi-wrap, .ic-wrap, .ct-wrap, .psc-wrap, .sb-wrap,
+        .cw-wrap, .qa-chips-wrap, .opp-chips-wrap, .qr-chips-wrap,
+        .labs-category-hint, .labs-idea-sparks, .labs-blueprint-reached,
+        .lu-wrap, .labs-error, .ProjectShareBar, .labs-submitted-banner,
+        .wireframe-panel, .mp-wrap, .rm-wrap, .cost-calc-wrap, .roi-wrap,
+        .sd-wrap, .social-proof, .ss-wrap) {
+  animation: widget-slide-in 0.45s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes widget-slide-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Override old animations that clash */
+.labs-idea-sparks, .ss-wrap { animation: widget-slide-in 0.45s cubic-bezier(.22,1,.36,1) both; }

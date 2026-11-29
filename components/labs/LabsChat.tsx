@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
@@ -181,6 +181,7 @@ export default function LabsChat() {
   const [copiedMsgId, setCopiedMsgId] = useState<number | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [prevStep, setPrevStep] = useState(1);
+  const [blueprintConfetti, setBlueprintConfetti] = useState(false);
   const [liveProfile, setLiveProfile] = useState<any | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -246,6 +247,11 @@ export default function LabsChat() {
       return () => clearTimeout(t);
     } else if (s < prevStep) {
       setPrevStep(s); // step decreased (new chat or reset) — sync immediately
+    }
+    // Fire blueprint-reached confetti when hitting step 12
+    if (s === 12 && prevStep < 12) {
+      setBlueprintConfetti(true);
+      setTimeout(() => setBlueprintConfetti(false), 2600);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveProfile?.current_step]);
@@ -526,6 +532,7 @@ export default function LabsChat() {
     setSummarySubmitted(false);
     setLiveProfile(null);
     setPrevStep(1);
+    setBlueprintConfetti(false);
     setHistoryOpen(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
@@ -1347,6 +1354,28 @@ export default function LabsChat() {
                 onDiscuss={(text) => { void sendMessage(text); }}
               />
             )}
+
+            {/* Blueprint reached — celebratory banner */}
+            <AnimatePresence>
+              {blueprintConfetti && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="labs-blueprint-reached"
+                  style={{ position: "relative" }}
+                >
+                  <Confetti />
+                  <Sparkles size={16} />
+                  <span>
+                    {isSv
+                      ? "Projektbluetprinten är redo — granska din sammanfattning nedan."
+                      : "Project blueprint ready — review your summary below."}
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Idea Card — blueprint stage only (step 12) */}
             {isChatActive && liveProfile && !isStreaming && blueprintShown && (liveProfile.current_step || 1) >= 11 && (liveProfile.executive_summary || liveProfile.recommended_mvp) && (
