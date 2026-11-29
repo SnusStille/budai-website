@@ -72,7 +72,7 @@ export default function LabsHeader({
             aria-label="Stilledev home"
             onClick={handleBudaiClick}
           >
-            <StilledevWordmark size="sm" suffix="Labs" />
+              <StilledevWordmark size="sm" />
           </Link>
 
           {/* BudAI / Labs segmented switcher */}

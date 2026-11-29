@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, Bell, ArrowUpRight, MessageSquareText, Sparkles } from "lucide-react";
+import { Menu, X, Globe, Bell, ArrowUpRight, MessageSquareText, MessageSquare, Sparkles } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -105,19 +105,16 @@ export default function Navbar() {
               {busy && (
                 <span className="hidden sm:inline-flex w-1.5 h-1.5 rounded-full bg-accent-cyan animate-pulse ml-0.5 shadow-[0_0_6px_rgba(0,229,255,0.7)]" aria-label="Thinking" />
               )}
-              <span className="hidden xl:flex items-center gap-1 ml-1 pl-2.5 border-l border-white/10">
-                <span className="text-[7.5px] font-mono uppercase tracking-[0.12em] text-white/25">Intelligence Environment</span>
-              </span>
             </Link>
 
-            {/* BudAI / Labs switcher right after the wordmark */}
-            <nav className="budai-labs-switcher" aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}>
-              <Link href={lang === "sv" ? "/sv" : "/"} className="budai-switch-btn budai-switch-active" aria-label="BudAI">
+            {/* BudAI / Labs switcher — same segmented pill design as in Labs header */}
+            <nav className="labs-switcher" aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}>
+              <Link href={lang === "sv" ? "/sv" : "/"} className="labs-switcher-btn labs-switcher-active" aria-label="BudAI">
                 <Sparkles size={13} aria-hidden />
                 <span>BudAI</span>
               </Link>
-              <Link href={labsHref} className="budai-switch-btn" aria-label="Labs">
-                <MessageSquareText size={12} aria-hidden />
+              <Link href={labsHref} className="labs-switcher-btn" aria-label="Labs">
+                <MessageSquare size={12} aria-hidden />
                 <span>Labs</span>
               </Link>
             </nav>

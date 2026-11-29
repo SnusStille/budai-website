@@ -97,7 +97,7 @@ export default function SiteSnow() {
         position: "fixed",
         inset: 0,
         pointerEvents: "none",
-        zIndex: 40,
+        zIndex: 0,
         opacity: 0.6,
       }}
     />
