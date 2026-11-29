@@ -1447,7 +1447,7 @@ body:has([data-labs-root]) {
 
 /* Spacer ensures last message stays above the sticky input when scrolled to bottom */
 .labs-messages-end {
-  height: 140px;
+  height: 20px;
   flex-shrink: 0;
 }
 
@@ -1615,10 +1615,13 @@ body:has([data-labs-root]) {
 
 /* ── Input area ── */
 .labs-input-wrap {
-  position: sticky;
-  bottom: 0;
-  padding: 12px 0 16px;
-  background: linear-gradient(to top, var(--labs-bg) 65%, var(--labs-bg) 80%, transparent 100%);
+  /* Active-chat input flows naturally after messages — not pinned to viewport bottom.
+     This prevents the awkward empty gap between short message threads and a stuck input.
+     The "scroll to latest" FAB returns the user to the input when they've scrolled up. */
+  position: relative;
+  bottom: auto;
+  padding: 20px 0 16px;
+  background: none;
   z-index: 10;
 }
 
@@ -3650,7 +3653,7 @@ body:has([data-labs-root]) {
   .labs-scroll-bottom { bottom:16px; right:64px; width:38px; height:38px; }
   .labs-spark-chip { font-size:11.5px; padding:6px 10px; }
   .labs-idea-sparks { padding:0 2px; }
-  .labs-messages-end { height: 120px; }
+  .labs-messages-end { height: 16px; }
 }
 
 /* Markdown headings in messages */
@@ -8201,4 +8204,52 @@ body:has([data-labs-root]) {
 @media (max-width: 480px) {
   .step-program { padding: 4px 8px; margin-bottom: 6px; }
   .sp-name { font-size: 9.5px; }
+}
+
+/* ── Quick Reply Chips ── */
+.qr-chips-wrap {
+  margin: 8px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.qr-chips-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  font-family: var(--labs-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.qr-chips-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.qr-chip {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  line-height: 1;
+}
+.qr-chip:hover {
+  color: #fff;
+  background: rgba(0,229,255,0.08);
+  border-color: rgba(0,229,255,0.25);
+  transform: translateY(-1px);
+}
+.qr-chip:active {
+  transform: translateY(0);
+  background: rgba(0,229,255,0.14);
+}
+@media (max-width: 500px) {
+  .qr-chip { padding: 7px 11px; font-size: 12px; }
+  .qr-chips-label { font-size: 10.5px; }
 }
