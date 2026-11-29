@@ -196,22 +196,22 @@ body:has([data-labs-root]) {
 
 .labs-header-inner {
   height: 100%;
-  max-width: 820px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 16px;
-  display: flex;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 }
 
 .labs-header-left {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
   min-width: 0;
-  flex: 1;
 }
+.labs-header-center { flex: 1; }
 
 .labs-header-right {
   display: flex;
@@ -305,20 +305,21 @@ body:has([data-labs-root]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   color: rgba(255,255,255,0.55);
-  background: transparent;
-  border: none;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 50%;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s;
   flex-shrink: 0;
 }
 .labs-header-bell-btn:hover {
   color: #fff;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
 }
 .labs-header-bell-btn:focus-visible {
   outline: 2px solid var(--labs-accent);
@@ -326,10 +327,10 @@ body:has([data-labs-root]) {
 }
 .labs-header-bell-dot {
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 6px;
-  height: 6px;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--labs-accent);
   box-shadow: 0 0 6px rgba(0,229,255,0.6);
@@ -3751,8 +3752,8 @@ body:has([data-labs-root]) {
   gap: 8px;
 }
 .labs-footer-nav-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   display: inline-block;
 }
@@ -4380,8 +4381,8 @@ body:has([data-labs-root]) {
 
 /* ── Scrollbar styling ── */
 [data-labs-root] ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 [data-labs-root] ::-webkit-scrollbar-track { background: transparent; }
 [data-labs-root] ::-webkit-scrollbar-thumb {
@@ -4784,8 +4785,8 @@ body:has([data-labs-root]) {
 }
 .labs-conv-dots { gap: 5px; }
 .labs-conv-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   transition: all 0.4s cubic-bezier(.22,1,.36,1);
 }
 
@@ -5618,8 +5619,8 @@ body:has([data-labs-root]) {
   color: rgba(255,255,255,0.3);
 }
 .labs-history-score-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
@@ -5864,8 +5865,8 @@ body:has([data-labs-root]) {
   border: 1px solid rgba(0,229,255,0.1);
 }
 .labs-live-indicator .pulse {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #34d399;
   box-shadow: 0 0 6px rgba(52,211,153,0.5);
@@ -5953,8 +5954,8 @@ body:has([data-labs-root]) {
   background: rgba(0,0,0,0.15);
 }
 .reality-check-cell-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
 }
 .reality-check-cell-value {
@@ -7973,8 +7974,14 @@ body:has([data-labs-root]) {
 }
 
 /* ── Minimal clean welcome ── */
-.labs-welcome-minimal { padding-top: 10vh; }
-.labs-hero-minimal { text-align: center; max-width: 640px; margin: 0 auto; padding: 0 24px; }
+.labs-welcome-minimal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0 0;
+}
+.labs-hero-minimal { text-align: center; max-width: 640px; margin: 0 auto; padding: 0; }
 .labs-hero-minimal .labs-hero-mark,
 .labs-hero-minimal .labs-hero-eyebrow,
 .labs-hero-minimal .labs-how-it-works { display: none !important; }
@@ -8037,38 +8044,88 @@ body:has([data-labs-root]) {
   gap: 2px;
   padding: 3px;
   background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 10px;
-  margin-left: 6px;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 9px;
 }
 .labs-switcher-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 500;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.5);
   text-decoration: none;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
   white-space: nowrap;
 }
 .labs-switcher-btn:hover {
-  color: rgba(255,255,255,0.75);
+  color: rgba(255,255,255,0.8);
   background: rgba(255,255,255,0.04);
 }
 .labs-switcher-btn.labs-switcher-active {
-  background: rgba(0,229,255,0.12);
+  background: rgba(255,255,255,0.1);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 1px 2px rgba(0,0,0,0.2);
 }
-.labs-switcher-btn.labs-switcher-active[href*="budai"],
-.labs-switcher-btn.labs-switcher-active:first-child {
-  background: rgba(255,255,255,0.08);
+.labs-switcher-btn svg { flex-shrink: 0; opacity: 0.8; }
+.labs-switcher-btn.labs-switcher-active svg { opacity: 1; }
+
+/* Wordmark link */
+.labs-header-wordmark {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #fff;
+  padding: 4px 2px;
+  border-radius: 6px;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
 }
-.labs-switcher-btn svg { flex-shrink: 0; }
-@media (max-width: 520px) {
-  .labs-switcher-label { display: none; }
-  .labs-switcher-btn { padding: 5px 7px; gap: 0; }
+.labs-header-wordmark:hover { opacity: 0.85; }
+
+@media (max-width: 640px) {
+  .labs-header-inner { padding: 0 12px; gap: 6px; }
+  .labs-switcher-btn span { display: none; }
+  .labs-switcher-btn { padding: 5px 8px; gap: 0; }
+  .labs-header-left { gap: 6px; }
+}
+
+/* ── History item with delete button ── */
+.labs-history-item-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+.labs-history-item-wrap .labs-history-item {
+  flex: 1;
+  padding-right: 32px;
+}
+.labs-history-delete {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: rgba(255,255,255,0.25);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.15s ease;
+}
+.labs-history-item-wrap:hover .labs-history-delete,
+.labs-history-item-wrap:focus-within .labs-history-delete {
+  opacity: 1;
+}
+.labs-history-delete:hover {
+  color: #f87171;
+  background: rgba(248,113,113,0.1);
 }

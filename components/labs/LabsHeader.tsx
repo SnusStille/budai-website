@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, Plus, Bell, Sparkles, MessageSquare } from "lucide-react";
+import { Menu, Plus, Bell, Sparkles, MessageSquare, Trash2 } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
+import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import { useLabsTranslation } from "@/lib/labs/i18n";
 
@@ -47,11 +48,9 @@ export default function LabsHeader({
   const handleLabsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isOnLabs) {
       e.preventDefault();
-      // If we're already on labs, just scroll to top
       window.scrollTo({ top: 0, behavior: "smooth" });
       onScrollToTop?.();
     }
-    // Otherwise navigate normally
   };
 
   return (
@@ -65,8 +64,46 @@ export default function LabsHeader({
         aria-hidden
       />
       <div className="labs-header-inner">
-        {/* Left side: nav toggle + dual switcher buttons */}
+        {/* Left: wordmark + BudAI/Labs switcher */}
         <div className="labs-header-left">
+          <Link
+            href={budaiHref}
+            className="labs-header-wordmark"
+            aria-label="Stilledev home"
+            onClick={handleBudaiClick}
+          >
+            <StilledevWordmark size="sm" suffix="Labs" />
+          </Link>
+
+          {/* BudAI / Labs segmented switcher */}
+          <nav className="labs-switcher" aria-label={isSv ? "Sidonavigering" : "Site navigation"}>
+            <Link
+              href={budaiHref}
+              className={`labs-switcher-btn ${!isOnLabs ? "labs-switcher-active" : ""}`}
+              onClick={handleBudaiClick}
+              aria-label="BudAI"
+            >
+              <Sparkles size={13} aria-hidden />
+              <span>BudAI</span>
+            </Link>
+            <Link
+              href={labsHref}
+              className={`labs-switcher-btn ${isOnLabs ? "labs-switcher-active" : ""}`}
+              onClick={handleLabsClick}
+              aria-label="Labs"
+            >
+              <MessageSquare size={12} aria-hidden />
+              <span>Labs</span>
+            </Link>
+          </nav>
+        </div>
+
+        {/* Center spacer */}
+        <div className="labs-header-center" />
+
+        {/* Right: nav controls */}
+        <div className="labs-header-right">
+          {/* History / back */}
           {isOnDeepLink ? (
             <Link
               href={labsHref}
@@ -86,39 +123,11 @@ export default function LabsHeader({
             </button>
           ) : null}
 
-          {/* Dual switch: BudAI / Labs */}
-          <nav className="labs-switcher" aria-label={isSv ? "Sidonavigering" : "Site navigation"}>
-            <Link
-              href={budaiHref}
-              className={`labs-switcher-btn ${!isOnLabs ? "labs-switcher-active" : ""}`}
-              onClick={handleBudaiClick}
-              aria-label="BudAI"
-              title="BudAI"
-            >
-              <Sparkles size={14} aria-hidden />
-              <span className="labs-switcher-label">BudAI</span>
-            </Link>
-            <Link
-              href={labsHref}
-              className={`labs-switcher-btn ${isOnLabs ? "labs-switcher-active" : ""}`}
-              onClick={handleLabsClick}
-              aria-label="Labs"
-              title="Labs"
-            >
-              <MessageSquare size={13} aria-hidden />
-              <span className="labs-switcher-label">Labs</span>
-            </Link>
-          </nav>
-        </div>
-
-        {/* Right side */}
-        <div className="labs-header-right">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
             className="labs-header-bell-btn"
             aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
-            title={lang === "sv" ? "Vad är nytt" : "What's new"}
           >
             <Bell size={15} />
             <span className="labs-header-bell-dot" aria-hidden />
@@ -130,7 +139,6 @@ export default function LabsHeader({
               onClick={onNewChat}
               className="labs-header-action-btn"
               aria-label={t.nav.newChat}
-              title={t.nav.newChat}
             >
               <Plus size={15} />
               <span className="hidden sm:inline">{t.nav.newChat}</span>
