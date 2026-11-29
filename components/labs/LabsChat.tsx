@@ -1725,7 +1725,7 @@ export default function LabsChat() {
                 }
               }}
               disabled={!isStreaming && !input.trim()}
-              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""}`}
+              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""}`}
               aria-label={isStreaming ? (isSv ? "Stoppa" : "Stop generating") : t.chat.send}
               title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : t.chat.send}
             >
