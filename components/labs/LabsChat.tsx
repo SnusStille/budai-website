@@ -56,6 +56,7 @@ import ProactiveInsights from "./ProactiveInsights";
 import BriefProgress from "./BriefProgress";
 import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
+import QuickReplyChips from "./QuickReplyChips";
 
 type Message = {
   id?: string;
@@ -481,6 +482,12 @@ export default function LabsChat() {
 
         const userMsgs = cleanMessages.filter((m: Message) => m.role === "user");
         setUserMessageCount(userMsgs.length);
+
+        // Scroll to latest message after load (after render)
+        setTimeout(() => {
+          isAtBottomRef.current = true;
+          messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+        }, 100);
       }
     } catch { /* silent */ }
   };
@@ -1415,8 +1422,20 @@ export default function LabsChat() {
                   </div>
                 </div>
               ); })}
-              <div ref={messagesEndRef} className="labs-messages-end" />
+              <div className="labs-messages-end" />
             </div>
+
+            {/* Quick-reply chips (click-first) for natural multiple-choice questions */}
+            {isChatActive && liveProfile && !isStreaming && !summaryShown && (
+              <QuickReplyChips
+                currentStep={liveProfile.current_step || 1}
+                lang={lang}
+                onSelect={(text) => { void sendMessage(text); }}
+                messageCount={messages.filter(m => m.role === "assistant").length}
+                budgetKnown={!!(liveProfile.budget || liveProfile.budget_info?.amount || liveProfile.budget_info?.range?.min)}
+                timelineKnown={!!(liveProfile.timeline || liveProfile.deadline_info?.desired_completion)}
+              />
+            )}
 
             {/* Category chips — shown after first exchange when user hasn't picked a category yet */}
             {isChatActive && !selectedService && messages.length >= 2 && messages.length <= 6 && !summaryShown && (
@@ -1635,6 +1654,9 @@ export default function LabsChat() {
             </div>
           </div>
         </div>
+
+        {/* Scroll anchor — after input so scrollIntoView shows input in view */}
+        <div ref={messagesEndRef} className="labs-messages-end" aria-hidden />
 
         {/* Copied-to-clipboard toast */}
         <AnimatePresence>
