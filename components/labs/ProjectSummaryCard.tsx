@@ -9,7 +9,7 @@
  * Inline edit buttons pre-fill the input with correction prompts.
  */
 import { motion } from "framer-motion";
-import { Check, Pencil, Plus, AlertCircle, Sparkles } from "lucide-react";
+import { Check, Pencil, Plus, AlertCircle, Sparkles, User } from "lucide-react";
 import { useState } from "react";
 
 export interface SummaryData {
@@ -177,14 +177,24 @@ export default function ProjectSummaryCard({
           </div>
 
           {!submitted && !confirmed && (
-            <div className="psc-actions">
-              <button type="button" className="psc-btn psc-btn-primary" onClick={onConfirm}>
-                <Check size={14} /> {labels.confirm}
-              </button>
-              <button type="button" className="psc-btn psc-btn-secondary" onClick={onAddInfo}>
-                <Plus size={12} /> {labels.addInfo}
-              </button>
-            </div>
+            <>
+              <div className="psc-actions">
+                <button type="button" className="psc-btn psc-btn-primary" onClick={onConfirm}>
+                  <Check size={14} /> {labels.confirm}
+                </button>
+                <button type="button" className="psc-btn psc-btn-secondary" onClick={onAddInfo}>
+                  <Plus size={12} /> {labels.addInfo}
+                </button>
+              </div>
+              <div className="psc-personal-note">
+                <User size={13} />
+                <span>
+                  {lang === "sv"
+                    ? "Oliver granskar alla projektbrief personligen. Han återkommer inom 1 arbetsdag."
+                    : "Oliver reviews every project brief personally. He'll get back to you within 1 working day."}
+                </span>
+              </div>
+            </>
           )}
           {confirmed && !submitted && (
             <div className="psc-confirmed">
