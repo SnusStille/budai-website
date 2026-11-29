@@ -4180,6 +4180,14 @@ body:has([data-labs-root]) {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   font-style: normal;
+  position: relative;
+  display: inline-block;
+  filter: drop-shadow(0 0 24px rgba(0,229,255,0.35));
+  animation: hero-accent-glow 4s ease-in-out infinite alternate;
+}
+@keyframes hero-accent-glow {
+  0%   { filter: drop-shadow(0 0 20px rgba(0,229,255,0.25)); }
+  100% { filter: drop-shadow(0 0 32px rgba(124,92,255,0.4)); }
 }
 .labs-hero-subtitle {
   color: var(--labs-text-muted);
@@ -4271,15 +4279,7 @@ body:has([data-labs-root]) {
   box-shadow: none;
 }
 
-/* ── Sticky input gradient fade: more premium, softer edge ── */
-.labs-input-wrap {
-  padding: 14px 0 18px;
-  background: linear-gradient(to top,
-    var(--labs-bg) 50%,
-    color-mix(in srgb, var(--labs-bg) 92%, transparent) 75%,
-    transparent 100%);
-  z-index: 20;
-}
+/* ── Sticky input gradient fade (legacy — input is now in-flow, no sticky) ── */
 
 /* ── Message bubbles — premium glass ── */
 .labs-message {
@@ -5086,17 +5086,31 @@ body:has([data-labs-root]) {
 
 /* User message pop-in when sent */
 .labs-message-sending {
-  animation: user-send-in 0.4s cubic-bezier(.22,1,.36,1) both;
+  animation: user-send-in 0.5s cubic-bezier(.22,1.3,.36,1) both;
 }
 @keyframes user-send-in {
-  0%   { opacity: 0; transform: translateY(24px) scale(0.96); }
-  60%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  0%   { opacity: 0; transform: translateY(18px) scale(0.9); }
+  45%  { opacity: 1; transform: translateY(-4px) scale(1.03); }
+  75%  { transform: translateY(1px) scale(0.99); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Assistant message entrance — softer, delayed from the user bubble */
+.labs-message.assistant {
+  animation: asst-msg-in 0.4s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes asst-msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 /* Stagger subsequent messages when not streaming */
-.labs-message:not(.labs-thinking) {
+.labs-message:not(.labs-thinking):not(.assistant) {
   animation: labs-msg-in 0.35s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes labs-msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Top nav back link slide-in */
@@ -8249,6 +8263,15 @@ body:has([data-labs-root]) {
   background: #00e5ff;
   transform: scale(1.6);
   box-shadow: 0 0 8px rgba(0,229,255,0.6);
+  animation: sp-dot-pulse 2s ease-in-out infinite;
+}
+@keyframes sp-dot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(0,229,255,0.6), 0 0 0 0 rgba(0,229,255,0.3);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(0,229,255,0.8), 0 0 0 5px rgba(0,229,255,0);
+  }
 }
 .sp-label {
   display: flex;
@@ -8326,3 +8349,80 @@ body:has([data-labs-root]) {
 
 /* Reaction buttons — hide old thumbs up/down since we now have cleaner message actions */
 .labs-react-btn { display: none; }
+
+/* ── Step Transition Toast ── */
+.stt-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 8px;
+  margin: 4px auto 8px;
+  background: rgba(10,14,22,0.85);
+  border: 1px solid rgba(0,229,255,0.25);
+  border-radius: 999px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(0,229,255,0.12), 0 0 0 1px rgba(0,229,255,0.05);
+  font-size: 12px;
+  width: fit-content;
+  position: relative;
+  z-index: 5;
+}
+.stt-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00e5ff 0%, #7c5cff 100%);
+  color: #0a0a0f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.stt-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stt-label {
+  font-family: var(--labs-mono, monospace);
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.02em;
+}
+.stt-sep {
+  color: rgba(0,229,255,0.5);
+  display: inline-flex;
+}
+.stt-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: -0.005em;
+}
+
+/* ── Streaming top bar (shazam-style thinking bar) ── */
+.labs-streaming-bar-top {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  max-width: 480px;
+  margin: 4px auto 2px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 999px;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.labs-streaming-bar-top-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #00e5ff, #7c5cff, transparent);
+  border-radius: 999px;
+  animation: labs-stream-bar-move 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes labs-stream-bar-move {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
