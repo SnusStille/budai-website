@@ -6,7 +6,7 @@ import { ArrowLeft, Save, RefreshCw, Inbox, BarChart3, Gift, Edit3, Check, Lock,
 
 type Status = "draft" | "published" | "disabled";
 type DoorType = "offer" | "free" | "exclusive" | "digital" | "interactive" | "bonus";
-type Accent = "cyan" | "purple" | "gold" | "emerald" | "rose" | "amber";
+type Accent = "gold" | "emerald" | "berry" | "ice" | "candle" | "purple";
 
 interface AdminDoor {
   day: number;
@@ -152,9 +152,9 @@ export default function AdminChristmasPage() {
                         </select>
                         <select value={d.accent} onChange={e => updateDoor(d.day,{accent:e.target.value as Accent})}
                           className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-xs">
-                          <option value="cyan">Cyan</option><option value="purple">Purple</option>
                           <option value="gold">Gold</option><option value="emerald">Emerald</option>
-                          <option value="rose">Rose</option><option value="amber">Amber</option>
+                          <option value="berry">Berry</option><option value="ice">Ice</option>
+                          <option value="candle">Candle</option><option value="purple">Purple</option>
                         </select>
                         <span className="text-xs text-white/40 font-mono">{d.unlock_date}</span>
                         {d.status === "published" && <span className="text-xs text-emerald-400 inline-flex items-center gap-1"><Unlock size={10}/> Live</span>}
