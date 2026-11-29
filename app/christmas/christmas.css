@@ -1,0 +1,512 @@
+/* ── Stilledev Christmas 2026 — 24 Days of Opportunity ──
+   Subtle dark + gold/green/emerald/red accents over Stilledev's cyan/purple brand.
+   Clean, minimalist, premium. Over-the-top Christmas decor is deliberately avoided. */
+
+:root {
+  --xmas-bg: #07090f;
+  --xmas-bg-elev: #0c1018;
+  --xmas-gold: #e2b25a;
+  --xmas-gold-soft: rgba(226,178,90,0.15);
+  --xmas-emerald: #2f8f67;
+  --xmas-berry: #c8464f;
+  --xmas-ice: #9cd1ff;
+}
+
+html, body { background: var(--xmas-bg); }
+body { color: #eaeef3; margin: 0; }
+body.xmas-page { background: var(--xmas-bg); color: #eaeef3; }
+*, *::before, *::after { box-sizing: border-box; }
+button { font-family: inherit; }
+a { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Snow canvas (behind everything) ── */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.5;
+}
+
+/* ── Header ── */
+.xmas-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(7,9,15,0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.xmas-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.xmas-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.xmas-christmas-tag {
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--xmas-gold);
+  opacity: 0.85;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(226,178,90,0.25);
+  background: rgba(226,178,90,0.06);
+}
+.xmas-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.xmas-nav-link {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.xmas-nav-link:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── Hero ── */
+.xmas-main {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.xmas-hero {
+  text-align: center;
+  padding: 72px 20px 40px;
+  position: relative;
+}
+.xmas-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--xmas-gold);
+  padding: 6px 14px;
+  border: 1px solid rgba(226,178,90,0.25);
+  border-radius: 999px;
+  background: rgba(226,178,90,0.06);
+  margin-bottom: 24px;
+}
+.xmas-hero-title {
+  font-size: clamp(40px, 7vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  margin: 0 0 18px;
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.xmas-hero-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--xmas-gold) 0%, #f4d490 50%, var(--xmas-berry) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.xmas-hero-sub {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.55);
+}
+.xmas-hero-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.xmas-hero-count strong {
+  color: var(--xmas-gold);
+  font-weight: 700;
+}
+
+/* ── Calendar grid ── */
+.xmas-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 40px;
+}
+@media (max-width: 900px) { .xmas-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 560px) {
+  .xmas-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .xmas-main { padding: 0 16px 60px; }
+  .xmas-hero { padding: 48px 10px 28px; }
+  .xmas-header-inner { padding: 12px 16px; }
+}
+
+/* ── Door ── */
+.xmas-door {
+  position: relative;
+  aspect-ratio: 3/4;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(155deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  text-align: left;
+  color: #fff;
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), border-color 0.3s, box-shadow 0.3s;
+  outline: none;
+}
+.xmas-door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 0%, var(--door-glow, rgba(0,229,255,0.15)), transparent 55%);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.xmas-door:hover:not(:disabled):not(.locked) {
+  transform: translateY(-4px) scale(1.01);
+  border-color: rgba(255,255,255,0.16);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--door-border-glow, rgba(0,229,255,0.2));
+}
+.xmas-door:hover:not(:disabled):not(.locked)::before { opacity: 1; }
+.xmas-door.locked {
+  cursor: not-allowed;
+  background: rgba(255,255,255,0.015);
+  border-color: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.25);
+}
+.xmas-door.opened {
+  border-color: var(--door-border, rgba(0,229,255,0.2));
+  background: var(--door-bg, linear-gradient(155deg, rgba(0,229,255,0.05), rgba(124,92,255,0.03)));
+}
+
+.xmas-door-num {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  position: relative;
+  z-index: 1;
+}
+.xmas-door.locked .xmas-door-num { color: rgba(255,255,255,0.15); }
+.xmas-door.opened .xmas-door-num { color: var(--door-color, #00e5ff); }
+
+.xmas-door-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  opacity: 0.35;
+  z-index: 1;
+}
+.xmas-door.opened .xmas-door-icon { opacity: 0.8; color: var(--door-color, #00e5ff); }
+.xmas-door.locked .xmas-door-icon { opacity: 0.2; }
+
+.xmas-door-label {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.35);
+}
+.xmas-door.opened .xmas-door-label { color: var(--door-color, #00e5ff); opacity: 0.8; }
+
+/* Door color themes */
+.xmas-door.accent-cyan    { --door-color:#00e5ff; --door-glow:rgba(0,229,255,0.2); --door-border:rgba(0,229,255,0.25); --door-border-glow:rgba(0,229,255,0.35); --door-bg:linear-gradient(155deg,rgba(0,229,255,0.05),rgba(0,229,255,0.01)); }
+.xmas-door.accent-purple  { --door-color:#a78bfa; --door-glow:rgba(124,92,255,0.2); --door-border:rgba(124,92,255,0.25); --door-border-glow:rgba(124,92,255,0.35); --door-bg:linear-gradient(155deg,rgba(124,92,255,0.06),rgba(124,92,255,0.01)); }
+.xmas-door.accent-gold    { --door-color:var(--xmas-gold); --door-glow:rgba(226,178,90,0.2); --door-border:rgba(226,178,90,0.28); --door-border-glow:rgba(226,178,90,0.35); --door-bg:linear-gradient(155deg,rgba(226,178,90,0.07),rgba(226,178,90,0.01)); }
+.xmas-door.accent-emerald { --door-color:#34d399; --door-glow:rgba(52,211,153,0.18); --door-border:rgba(52,211,153,0.25); --door-border-glow:rgba(52,211,153,0.3); --door-bg:linear-gradient(155deg,rgba(52,211,153,0.06),rgba(52,211,153,0.01)); }
+.xmas-door.accent-rose    { --door-color:#f472b6; --door-glow:rgba(244,114,182,0.18); --door-border:rgba(244,114,182,0.25); --door-border-glow:rgba(244,114,182,0.3); --door-bg:linear-gradient(155deg,rgba(244,114,182,0.06),rgba(244,114,182,0.01)); }
+.xmas-door.accent-amber   { --door-color:#fbbf24; --door-glow:rgba(251,191,36,0.15); --door-border:rgba(251,191,36,0.22); --door-border-glow:rgba(251,191,36,0.3); --door-bg:linear-gradient(155deg,rgba(251,191,36,0.06),rgba(251,191,36,0.01)); }
+
+/* ── Door modal ── */
+.xmas-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.xmas-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(10,13,20,0.95);
+  border: 1px solid var(--modal-border, rgba(255,255,255,0.08));
+  border-radius: 20px;
+  padding: 0;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.xmas-modal::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--modal-gradient, linear-gradient(90deg, var(--xmas-gold), #fff4d6));
+  border-radius: 20px 20px 0 0;
+}
+.xmas-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 5;
+}
+.xmas-modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.xmas-modal-inner { padding: 28px 28px 24px; }
+
+.xmas-modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--modal-color, var(--xmas-gold));
+  padding: 4px 10px;
+  border: 1px solid var(--modal-border-accent, rgba(226,178,90,0.25));
+  background: var(--modal-bg-accent, rgba(226,178,90,0.08));
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.xmas-modal-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: #fff;
+  padding-right: 40px;
+}
+.xmas-modal-subtitle {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.55);
+  margin: 0 0 18px;
+}
+.xmas-modal-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Coupon */
+.xmas-coupon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(226,178,90,0.35);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.xmas-coupon-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--xmas-gold);
+}
+.xmas-coupon-copy {
+  padding: 7px 14px;
+  background: linear-gradient(135deg, var(--xmas-gold), #d49a40);
+  color: #0a0a0f;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.xmas-coupon-copy:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(226,178,90,0.3); }
+.xmas-coupon-uses {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Form */
+.xmas-form { display: grid; gap: 10px; margin-top: 12px; }
+.xmas-field { display: flex; flex-direction: column; gap: 5px; }
+.xmas-field label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.01em;
+}
+.xmas-field input, .xmas-field textarea {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.xmas-field input:focus, .xmas-field textarea:focus {
+  border-color: var(--xmas-gold);
+  box-shadow: 0 0 0 3px rgba(226,178,90,0.1);
+}
+.xmas-field textarea { resize: vertical; min-height: 70px; }
+.xmas-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.xmas-consent input { margin-top: 2px; accent-color: var(--xmas-gold); }
+.xmas-submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--xmas-gold), #d49a40);
+  color: #0a0a0f;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s cubic-bezier(.22,1,.36,1);
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.xmas-submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(226,178,90,0.35); }
+.xmas-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.xmas-success { text-align: center; padding: 20px; }
+.xmas-success-check {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(52,211,153,0.15);
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+.xmas-success h3 { color: #fff; font-size: 18px; margin: 0 0 6px; }
+.xmas-success p { color: rgba(255,255,255,0.55); font-size: 13.5px; line-height: 1.55; margin: 0; }
+
+/* ── Teaser ── */
+.xmas-teaser { text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.5); font-size: 14px; }
+.xmas-countdown { display: inline-flex; gap: 14px; margin-top: 20px; }
+.xmas-countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 56px;
+  padding: 12px 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+}
+.xmas-countdown-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--xmas-gold);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.xmas-countdown-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+  margin-top: 2px;
+}
+
+/* ── Footer ── */
+.xmas-footer {
+  text-align: center;
+  padding: 40px 20px 30px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  margin-top: 60px;
+}
+.xmas-footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+.xmas-footer a:hover { color: var(--xmas-gold); }

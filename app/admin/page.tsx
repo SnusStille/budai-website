@@ -5,6 +5,7 @@ import {
   Lock, Eye, EyeOff, RefreshCw, Download, Search, LayoutDashboard, Users, BarChart3,
   Inbox, MessageSquare, MessagesSquare, Globe, Shield, ScrollText, Cpu, FileDown,
   Bell, X, Menu, LogOut, Check, Megaphone, Wrench, ExternalLink, Trash2, FlaskConical,
+  Gift,
 } from "lucide-react";
 import StatsCards from "@/components/admin/StatsCards";
 import UserTable from "@/components/admin/UserTable";
@@ -17,11 +18,12 @@ import Link from "next/link";
 import { getWaitlistUsers, getWaitlistStats } from "@/lib/data";
 import type { WaitlistUser } from "@/types";
 
-type Section = "overview"|"analytics"|"waitlist"|"contact"|"chats"|"feedback"|"labs"|"content"|"users"|"audit"|"system"|"export";
-const NAV: {id:Section;label:string;icon:typeof Users}[] = [
+type Section = "overview"|"analytics"|"waitlist"|"contact"|"chats"|"feedback"|"labs"|"content"|"users"|"audit"|"system"|"export"|"christmas";
+const NAV: {id:Section;label:string;icon:typeof Users; href?:string}[] = [
   {id:"overview",label:"Overview",icon:LayoutDashboard},{id:"analytics",label:"Analytics",icon:BarChart3},
   {id:"waitlist",label:"Waitlist",icon:Users},{id:"contact",label:"Contact / Leads",icon:Inbox},
   {id:"chats",label:"Conversations",icon:MessagesSquare},{id:"labs",label:"Labs Projects",icon:FlaskConical},{id:"feedback",label:"Feedback",icon:MessageSquare},{id:"content",label:"Website & Content",icon:Globe},
+  {id:"christmas",label:"🎄 Christmas",icon:Gift, href:"/admin/christmas"},
   {id:"users",label:"Users & Access",icon:Shield},{id:"audit",label:"Audit Log",icon:ScrollText},
   {id:"system",label:"System",icon:Cpu},{id:"export",label:"Export",icon:FileDown},
 ];
@@ -146,7 +148,13 @@ export default function AdminPage(){
       {/* Sidebar */}
       <aside className="fixed left-0 top-0 z-40 hidden h-full w-64 flex-col border-r border-white/[0.08] bg-[#07070e] lg:flex">
         <div className="flex items-center gap-2.5 border-b border-white/[0.08] p-5"><BudAILogo size="sm" animated/><div><p className="text-sm font-bold leading-tight">Stilledev</p><p className="font-mono text-[10px] text-muted">Control Center 2.0</p></div></div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin sections">{NAV.map(item=>(<button key={item.id} type="button" onClick={()=>setSection(item.id)} aria-current={section===item.id?"page":undefined} className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${section===item.id?"border-accent-cyan/20 bg-accent-cyan/10 text-accent-cyan":"border-transparent text-muted hover:bg-white/5 hover:text-white"}`}><item.icon className="h-4 w-4"/>{item.label}{item.id==="contact"&&typeof totals.unreadContacts==="number"&&totals.unreadContacts>0&&<span className="ml-auto rounded-full bg-accent-cyan px-2 py-0.5 text-[10px] font-bold text-black">{totals.unreadContacts}</span>}</button>))}
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin sections">{NAV.map(item=>{
+          const cls=`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${section===item.id?"border-accent-cyan/20 bg-accent-cyan/10 text-accent-cyan":"border-transparent text-muted hover:bg-white/5 hover:text-white"}`;
+          if (item.href) {
+            return (<Link key={item.id} href={item.href} className={cls}><item.icon className="h-4 w-4"/>{item.label}</Link>);
+          }
+          return (<button key={item.id} type="button" onClick={()=>setSection(item.id)} aria-current={section===item.id?"page":undefined} className={cls}><item.icon className="h-4 w-4"/>{item.label}{item.id==="contact"&&typeof totals.unreadContacts==="number"&&totals.unreadContacts>0&&<span className="ml-auto rounded-full bg-accent-cyan px-2 py-0.5 text-[10px] font-bold text-black">{totals.unreadContacts}</span>}</button>);
+        })}
           <button type="button" onClick={()=>setPalette(true)} className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-sm text-muted transition hover:bg-white/5 hover:text-white"><Search className="h-4 w-4"/>Search <kbd className="ml-auto rounded border border-white/15 px-1.5 font-mono text-[10px]">⌘K</kbd></button>
         </nav>
         <div className="space-y-1 border-t border-white/[0.08] p-3"><Link href="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-muted hover:bg-white/5 hover:text-white"><ExternalLink className="h-4 w-4"/>View website</Link><button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-muted hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4"/>Sign out</button></div>
