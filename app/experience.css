@@ -1302,29 +1302,34 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
   align-items: center;
   gap: 2px;
   padding: 3px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
-  margin-left: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 9px;
+  margin-left: 10px;
 }
 .budai-switch-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 500;
   color: rgba(255,255,255,0.5);
   text-decoration: none;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
   white-space: nowrap;
 }
-.budai-switch-btn:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.05); }
+.budai-switch-btn:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
 .budai-switch-btn.budai-switch-active {
-  background: rgba(0,229,255,0.12);
+  background: rgba(255,255,255,0.1);
   color: #fff;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 1px 2px rgba(0,0,0,0.2);
 }
-@media (max-width: 520px) {
+.budai-switch-btn svg { flex-shrink: 0; opacity: 0.8; }
+.budai-switch-btn.budai-switch-active svg { opacity: 1; }
+@media (max-width: 640px) {
   .budai-labs-switcher .budai-switch-btn span { display: none; }
+  .budai-switch-btn { padding: 5px 8px; gap: 0; }
+  .budai-labs-switcher { margin-left: 6px; }
 }

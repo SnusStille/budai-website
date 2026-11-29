@@ -72,3 +72,37 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({ conversations: conversations || [] });
 }
+
+export async function DELETE(req: NextRequest) {
+  const sb = serviceClient();
+  if (!sb) {
+    return NextResponse.json({ error: "Database unavailable." }, { status: 503 });
+  }
+  const sessionId = getSessionFromRequest(req);
+  if (!sessionId) {
+    return NextResponse.json({ error: "Session required." }, { status: 400 });
+  }
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id || !isValidConversationId(id)) {
+    return NextResponse.json({ error: "Invalid conversation id." }, { status: 400 });
+  }
+  // Verify ownership
+  const { data: conv } = await sb
+    .from("labs_conversations")
+    .select("id")
+    .eq("id", id)
+    .eq("session_id", sessionId)
+    .maybeSingle();
+  if (!conv) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+  // Cascade: messages are deleted by FK, labs_projects also FK; if no FK cascade, delete manually
+  await sb.from("labs_messages").delete().eq("conversation_id", id);
+  await sb.from("labs_projects").delete().eq("conversation_id", id);
+  const { error } = await sb.from("labs_conversations").delete().eq("id", id).eq("session_id", sessionId);
+  if (error) {
+    return NextResponse.json({ error: "Could not delete." }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
+}

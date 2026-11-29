@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
@@ -502,6 +502,18 @@ export default function LabsChat() {
     setHistoryOpen(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
+  };
+
+  const deleteConversation = async (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!confirm(isSv ? "Ta bort denna konversation? Detta går inte att ångra." : "Delete this conversation? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`/api/labs/conversations?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        setConversations((cs) => cs.filter((c) => c.id !== id));
+        if (conversationId === id) startNewChat();
+      }
+    } catch { /* silent */ }
   };
 
   // Global keyboard shortcuts: Esc closes modals, ⌘/Ctrl+K new chat, / focuses input
@@ -1523,33 +1535,6 @@ export default function LabsChat() {
           </motion.div>
         )}
 
-        {/* Continue last conversation — small link ABOVE the textarea on welcome */}
-        {isWelcome && conversations.length > 0 && (() => {
-          const last = conversations[0];
-          const diff = Date.now() - new Date(last.updated_at).getTime();
-          const mins = Math.floor(diff / 60000);
-          const timeAgo = mins < 1 ? (isSv ? "alldeles nyss" : "just now")
-            : mins < 60 ? (isSv ? `${mins} min sedan` : `${mins} min ago`)
-            : (() => { const h = Math.floor(mins/60); return h < 24 ? (isSv ? `${h} h sedan` : `${h} h ago`) : (isSv ? `${Math.floor(h/24)} d sedan` : `${Math.floor(h/24)} d ago`); })();
-          return (
-            <motion.button
-              type="button"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.4 }}
-              className="labs-continue-prev-inline"
-              onClick={() => void openConversation(last.id)}
-            >
-              <MessageSquare size={13} aria-hidden />
-              <span>
-                {isSv ? "Fortsätt" : "Continue"}: <strong>{last.title || (isSv ? "Tidigare konversation" : "Previous conversation")}</strong>
-              </span>
-              <span className="labs-continue-meta">{last.message_count} {isSv ? "medd" : "msg"} · {timeAgo}</span>
-              <ChevronRight size={13} aria-hidden />
-            </motion.button>
-          );
-        })()}
-
         {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
         <div className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
@@ -1593,6 +1578,28 @@ export default function LabsChat() {
           </div>
           <div className="labs-input-footer">
             <div className="labs-input-footer-left">
+              {isWelcome && conversations.length > 0 && (() => {
+                const last = conversations[0];
+                const diff = Date.now() - new Date(last.updated_at).getTime();
+                const mins = Math.floor(diff / 60000);
+                const timeAgo = mins < 1 ? (isSv ? "nu" : "now")
+                  : mins < 60 ? `${mins}m`
+                  : (() => { const h = Math.floor(mins/60); return h < 24 ? `${h}h` : `${Math.floor(h/24)}d`; })();
+                return (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 0.4 }}
+                    className="labs-continue-later"
+                    onClick={() => void openConversation(last.id)}
+                    title={isSv ? "Fortsätt tidigare konversation" : "Continue previous conversation"}
+                  >
+                    <MessageSquare size={11} aria-hidden />
+                    {last.title || (isSv ? "Tidigare" : "Previous")} · {timeAgo}
+                  </motion.button>
+                );
+              })()}
               {conversationId && isChatActive && (
                 <button
                   type="button"
@@ -1753,7 +1760,7 @@ export default function LabsChat() {
                       return `${days}d`;
                     })();
                     return (
-                      <li key={c.id}>
+                      <li key={c.id} className="labs-history-item-wrap">
                         <button
                           type="button"
                           onClick={() => void openConversation(c.id)}
@@ -1770,6 +1777,15 @@ export default function LabsChat() {
                             <span>{c.message_count} msg</span>
                             <span style={{ marginLeft: "auto" }}>{timeAgo}</span>
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => void deleteConversation(c.id, e)}
+                          className="labs-history-delete"
+                          aria-label={isSv ? "Ta bort konversation" : "Delete conversation"}
+                          title={isSv ? "Ta bort" : "Delete"}
+                        >
+                          <Trash2 size={13} aria-hidden />
                         </button>
                       </li>
                     );
