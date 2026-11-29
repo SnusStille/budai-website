@@ -6,7 +6,6 @@ import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquar
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
-import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import {
   WELCOME_MESSAGE_SV,
   WELCOME_MESSAGE_EN,
@@ -37,30 +36,24 @@ import ProjectBriefCard from "./ProjectBriefCard";
 import RequirementsMap from "./RequirementsMap";
 import MissingPieces from "./MissingPieces";
 import WhatsNew from "@/components/ui/WhatsNew";
-import BackToBudAI from "@/components/ui/BackToBudAI";
 import LabsFooter from "./LabsFooter";
 import ProjectDNA from "./ProjectDNA";
 import OpportunityChips from "./OpportunityChips";
 import ConceptWireframe from "./ConceptWireframe";
-import StarterPrompts from "./StarterPrompts";
 import RealityCheck from "./RealityCheck";
 import Confetti from "./Confetti";
 import PhaseToast from "./PhaseToast";
 import QuickAnswerChips from "./QuickAnswerChips";
 import ProjectRoadmap from "./ProjectRoadmap";
 import SolutionComparison from "./SolutionComparison";
-import CostCalculator from "./CostCalculator";
 import IdeaCard from "./IdeaCard";
 import BudgetBreakdown from "./BudgetBreakdown";
 import LeadScoreBar from "./LeadScoreBar";
 import FeaturePicker from "./FeaturePicker";
-import SolutionDemoCard from "./SolutionDemoCard";
-import ROICalculator from "./ROICalculator";
 import CareTiers from "./CareTiers";
 import ProjectShareBar from "./ProjectShareBar";
 import ProactiveInsights from "./ProactiveInsights";
 import BriefProgress from "./BriefProgress";
-import SocialProof from "./SocialProof";
 import KeyboardHints from "./KeyboardHints";
 
 type Message = {
@@ -335,34 +328,29 @@ export default function LabsChat() {
   useEffect(() => { void loadConversations(); }, [loadConversations]);
 
   useEffect(() => {
+    // Ensure page starts at the very top FIRST to prevent mid-page landing
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (typeof document !== "undefined") {
+      document.documentElement.scrollTop = 0;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (document as any).body.scrollTop = 0;
+    }
+
     const match = window.location.pathname.match(/\/(?:sv\/)?labs\/([a-f0-9-]+)/i);
     if (match) { void openConversation(match[1]); return; }
+
     // Handle URL intent: ?intent=existing or ?intent=idea
-    const intent = searchParams.get("intent");
+    const sp = new URLSearchParams(window.location.search);
+    const intent = sp.get("intent");
     if (intent === "existing" || intent === "idea") {
       const flow = t.scenarios.dedicatedFlows?.[intent as "existing" | "idea"];
       if (flow) {
-        setTimeout(() => {
-          setInput(flow.prompt);
-          setTimeout(() => textareaRef.current?.focus(), 100);
-        }, 600);
+        setTimeout(() => setInput(flow.prompt), 300);
       }
     }
-    const ref = searchParams.get("ref");
-    if (ref) {
-      sessionStorage.setItem("labs_ref", ref);
-    }
-    // Auto-focus textarea on desktop after hero animations
-    const isMobile = window.matchMedia("(max-width: 640px)").matches;
-    if (!isMobile) {
-      setTimeout(() => textareaRef.current?.focus(), 800);
-    }
+    const ref = sp.get("ref");
+    if (ref) sessionStorage.setItem("labs_ref", ref);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Ensure page starts at the very top on mount (not mid-page)
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   // Smooth Back-to-BudAI page transition: intercept clicks, fade+slide out, then navigate
@@ -1073,6 +1061,7 @@ export default function LabsChat() {
       <LabsHeader
         onToggleHistory={() => setHistoryOpen(true)}
         onNewChat={startNewChat}
+        onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         showHistoryButton={conversations.length > 0 || isChatActive}
         scrolled={scrolled}
         scrollProgress={scrollProgress}
@@ -1136,107 +1125,19 @@ export default function LabsChat() {
           </div>
         )}
 
-        {/* Top nav — Back to BudAI, same position/vibe as Contact & Oliver Stille pages */}
-        <nav className="labs-top-nav" aria-label={isSv ? "Sidnavigering" : "Page navigation"}>
-          <BackToBudAI href={isSv ? "/sv" : "/"} lang={lang} />
-        </nav>
-
         {isWelcome ? (
-          <div className="labs-welcome-state">
-            {/* Welcome back banner — continue last conversation */}
-            {conversations.length > 0 && (() => {
-              const last = conversations[0];
-              const timeAgo = (() => {
-                const diff = Date.now() - new Date(last.updated_at).getTime();
-                const mins = Math.floor(diff / 60000);
-                if (mins < 1) return isSv ? "alldeles nyss" : "just now";
-                if (mins < 60) return isSv ? `${mins} min sedan` : `${mins} min ago`;
-                const hours = Math.floor(mins / 60);
-                if (hours < 24) return isSv ? `${hours} h sedan` : `${hours} h ago`;
-                const days = Math.floor(hours / 24);
-                return isSv ? `${days} dag${days !== 1 ? "ar" : ""} sedan` : `${days} day${days !== 1 ? "s" : ""} ago`;
-              })();
-              return (
-                <motion.button
-                  type="button"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.15 }}
-                  className="labs-welcome-back"
-                  onClick={() => void openConversation(last.id)}
-                >
-                  <div className="labs-welcome-back-icon" aria-hidden>
-                    <MessageSquare size={14} />
-                  </div>
-                  <div className="labs-welcome-back-body">
-                    <div className="labs-welcome-back-label">{isSv ? "Fortsätt där du slutade" : "Continue where you left off"}</div>
-                    <div className="labs-welcome-back-title">{last.title || (isSv ? "Tidigare konversation" : "Previous conversation")}</div>
-                    <div className="labs-welcome-back-meta">{last.message_count} {isSv ? "meddelanden" : "messages"} · {timeAgo}</div>
-                  </div>
-                  <ChevronRight size={16} className="labs-welcome-back-arrow" aria-hidden />
-                </motion.button>
-              );
-            })()}
-
-            {/* Hero section */}
+          <div className="labs-welcome-state labs-welcome-minimal">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.36, 1] }}
-              className="labs-hero"
+              className="labs-hero labs-hero-minimal"
             >
-              <div className="labs-hero-mark">
-                <StilledevWordmark size="xl" showTagline={false} suffix="Labs" />
-              </div>
-              <span className="labs-hero-eyebrow">{t.hero.eyebrow}</span>
               <h1 className="labs-hero-title">
                 {t.hero.title}{" "}
                 <em>{t.hero.titleAccent}</em>
               </h1>
               <p className="labs-hero-subtitle">{t.hero.subtitle}</p>
-
-              {/* How it works — 3 clear steps */}
-              <div className="labs-how-it-works">
-                {t.howItWorks.steps.map((step, i) => {
-                  const icons = [<MessageSquare key="0" size={12} />, <Lightbulb key="1" size={12} />, <UserCheck key="2" size={12} />];
-                  return (
-                    <div key={i} className="labs-hiw-step">
-                      <span className="labs-hiw-icon">{icons[i]}</span>
-                      <span className="labs-hiw-num">{i + 1}</span>
-                      <span className="labs-hiw-title">{step.title}</span>
-                      <span className="labs-hiw-desc">{step.desc}</span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Starter prompt cards — concrete examples to get the user writing */}
-              <StarterPrompts
-                lang={lang}
-                onPick={(text) => {
-                  void sendMessage(text);
-                }}
-              />
-
-              {/* Interactive cost calculator — immediate value for curious visitors */}
-              <CostCalculator lang={lang} />
-
-              {/* ROI calculator — shows payback period BEFORE starting chat */}
-              <ROICalculator lang={lang} />
-
-              {/* Social proof ticker — recent project examples */}
-              <SocialProof lang={lang} />
-
-              {/* Interactive concept demo — shows an example of what we build, CSS-only */}
-              <div className="labs-demo-welcome">
-                <SolutionDemoCard
-                  category="web_application"
-                  lang={lang}
-                  onExplore={() => {
-                    void sendMessage(isSv ? "Jag är nyfiken på en anpassad webbapp/dashboard. Visa hur det kan se ut." : "I'm curious about a custom web app/dashboard. Show me what it could look like.");
-                  }}
-                />
-              </div>
             </motion.div>
           </div>
         ) : (
@@ -1622,9 +1523,36 @@ export default function LabsChat() {
           </motion.div>
         )}
 
+        {/* Continue last conversation — small link ABOVE the textarea on welcome */}
+        {isWelcome && conversations.length > 0 && (() => {
+          const last = conversations[0];
+          const diff = Date.now() - new Date(last.updated_at).getTime();
+          const mins = Math.floor(diff / 60000);
+          const timeAgo = mins < 1 ? (isSv ? "alldeles nyss" : "just now")
+            : mins < 60 ? (isSv ? `${mins} min sedan` : `${mins} min ago`)
+            : (() => { const h = Math.floor(mins/60); return h < 24 ? (isSv ? `${h} h sedan` : `${h} h ago`) : (isSv ? `${Math.floor(h/24)} d sedan` : `${Math.floor(h/24)} d ago`); })();
+          return (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.4 }}
+              className="labs-continue-prev-inline"
+              onClick={() => void openConversation(last.id)}
+            >
+              <MessageSquare size={13} aria-hidden />
+              <span>
+                {isSv ? "Fortsätt" : "Continue"}: <strong>{last.title || (isSv ? "Tidigare konversation" : "Previous conversation")}</strong>
+              </span>
+              <span className="labs-continue-meta">{last.message_count} {isSv ? "medd" : "msg"} · {timeAgo}</span>
+              <ChevronRight size={13} aria-hidden />
+            </motion.button>
+          );
+        })()}
+
         {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
         <div className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
-          <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "600px", margin: "0 auto" } : undefined}>
+          <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
               value={input}

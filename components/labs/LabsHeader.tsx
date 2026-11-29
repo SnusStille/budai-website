@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, Plus, ArrowLeft, Bell } from "lucide-react";
+import { Menu, Plus, Bell, Sparkles, MessageSquare } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
-import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import { useLabsTranslation } from "@/lib/labs/i18n";
 
 interface LabsHeaderProps {
   onToggleHistory?: () => void;
   onNewChat?: () => void;
+  onScrollToTop?: () => void;
   showHistoryButton?: boolean;
-  compact?: boolean;
   scrolled?: boolean;
   scrollProgress?: number;
 }
@@ -21,8 +20,8 @@ interface LabsHeaderProps {
 export default function LabsHeader({
   onToggleHistory,
   onNewChat,
+  onScrollToTop,
   showHistoryButton = true,
-  compact = false,
   scrolled = false,
   scrollProgress = 0,
 }: LabsHeaderProps) {
@@ -32,18 +31,27 @@ export default function LabsHeader({
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
 
+  const isSv = lang === "sv";
+  const isOnLabs = /\/labs/.test(pathname);
   const isOnDeepLink = pathname.match(/\/(?:sv\/)?labs\/[a-f0-9-]+$/i);
-  const backHref = lang === "sv" ? "/sv/labs" : "/labs";
-  const budaiHref = lang === "sv" ? "/sv" : "/";
+  const labsHref = isSv ? "/sv/labs" : "/labs";
+  const budaiHref = isSv ? "/sv" : "/";
 
-  const handleBackToBudai = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Smooth fade-out transition before navigating
+  const handleBudaiClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     if (leaving) return;
     setLeaving(true);
-    setTimeout(() => {
-      router.push(budaiHref);
-    }, 280);
+    setTimeout(() => router.push(budaiHref), 240);
+  };
+
+  const handleLabsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isOnLabs) {
+      e.preventDefault();
+      // If we're already on labs, just scroll to top
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      onScrollToTop?.();
+    }
+    // Otherwise navigate normally
   };
 
   return (
@@ -57,15 +65,15 @@ export default function LabsHeader({
         aria-hidden
       />
       <div className="labs-header-inner">
-        {/* Left side */}
+        {/* Left side: nav toggle + dual switcher buttons */}
         <div className="labs-header-left">
           {isOnDeepLink ? (
             <Link
-              href={backHref}
+              href={labsHref}
               className="labs-header-icon-btn"
               aria-label={t.nav.backToSite}
             >
-              <ArrowLeft size={16} />
+              <Menu size={16} style={{ transform: "rotate(180deg)" }} aria-hidden />
             </Link>
           ) : showHistoryButton && onToggleHistory ? (
             <button
@@ -78,21 +86,33 @@ export default function LabsHeader({
             </button>
           ) : null}
 
-          {/* Brand — Stilledev.Labs */}
-          <Link
-            href={budaiHref}
-            className="labs-header-brand"
-            aria-label="Stilledev — home"
-            onClick={handleBackToBudai}
-          >
-            <StilledevWordmark size="sm" suffix="Labs" />
-            <span className="labs-header-pulse-dot" aria-hidden title={lang === "sv" ? "Live" : "Live"} />
-          </Link>
+          {/* Dual switch: BudAI / Labs */}
+          <nav className="labs-switcher" aria-label={isSv ? "Sidonavigering" : "Site navigation"}>
+            <Link
+              href={budaiHref}
+              className={`labs-switcher-btn ${!isOnLabs ? "labs-switcher-active" : ""}`}
+              onClick={handleBudaiClick}
+              aria-label="BudAI"
+              title="BudAI"
+            >
+              <Sparkles size={14} aria-hidden />
+              <span className="labs-switcher-label">BudAI</span>
+            </Link>
+            <Link
+              href={labsHref}
+              className={`labs-switcher-btn ${isOnLabs ? "labs-switcher-active" : ""}`}
+              onClick={handleLabsClick}
+              aria-label="Labs"
+              title="Labs"
+            >
+              <MessageSquare size={13} aria-hidden />
+              <span className="labs-switcher-label">Labs</span>
+            </Link>
+          </nav>
         </div>
 
         {/* Right side */}
         <div className="labs-header-right">
-          {/* What's new (bell) — dispatches the same event as BudAI navbar */}
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
