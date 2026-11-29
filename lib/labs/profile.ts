@@ -175,6 +175,7 @@ export interface ProjectProfile {
   unanswered_questions: string[];
   decision_maker: string | null;
   conversation_stage: ConversationStage;
+  current_step: number; // 1-12 per the 12-step program
   priority_score: number;
   priority_strengths: string[];
   priority_concerns: string[];
@@ -581,6 +582,7 @@ export function extractProfile(text: string): {
         unanswered_questions: safeArray(parsed.unanswered_questions, 12),
         decision_maker: safeString(parsed.decision_maker, 200),
         conversation_stage: safeStage(parsed.conversation_stage),
+        current_step: typeof parsed.current_step === "number" && parsed.current_step >= 1 && parsed.current_step <= 12 ? parsed.current_step : 1,
         priority_score: safeScore(parsed.priority_score),
         priority_strengths: safeArray(parsed.priority_strengths, 5),
         priority_concerns: safeArray(parsed.priority_concerns, 5),
@@ -656,6 +658,7 @@ export function extractSummary(text: string): {
         unanswered_questions: safeArray(parsed.unanswered_questions, 12),
         decision_maker: safeString(parsed.decision_maker, 200),
         conversation_stage: "contact_ready" as ConversationStage,
+        current_step: typeof parsed.current_step === "number" && parsed.current_step >= 1 && parsed.current_step <= 12 ? parsed.current_step : 1,
         priority_score: safeScore(parsed.priority_score),
         priority_strengths: safeArray(parsed.priority_strengths, 5),
         priority_concerns: safeArray(parsed.priority_concerns, 5),

@@ -55,6 +55,7 @@ import ProjectShareBar from "./ProjectShareBar";
 import ProactiveInsights from "./ProactiveInsights";
 import BriefProgress from "./BriefProgress";
 import KeyboardHints from "./KeyboardHints";
+import StepProgram from "./StepProgram";
 
 type Message = {
   id?: string;
@@ -1173,9 +1174,16 @@ export default function LabsChat() {
               </div>
             )}
 
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            {/* 12-step progress indicator */}
+            {isChatActive && liveProfile && (
+              <StepProgram
+                currentStep={liveProfile.current_step || 1}
+                lang={lang}
+              />
+            )}
+
+            <div style={{ display: isChatActive ? "none" : "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
               <ProjectJourney stage={journeyStage} lang={lang} visible={isChatActive} />
-              {isChatActive && liveProfile && <BriefProgress profile={liveProfile} lang={lang} />}
             </div>
 
             {/* Compact dock — visible when scrolled, keeps key brief data in view */}
@@ -1214,43 +1222,38 @@ export default function LabsChat() {
               <ProjectBriefCard data={liveProfile} lang={lang} isStreaming={isStreaming} />
             )}
 
-            {/* Reality Check — surfaces budget/timeline/technical risk warnings inline */}
-            {isChatActive && liveProfile && !isStreaming && (
+            {/* Reality Check — only after budget/timeline context starts emerging (step 8+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 7 && (
               <RealityCheck data={liveProfile} lang={lang} />
             )}
 
-            {/* Lead Score Bar — live project readiness meter + book-consultation CTA */}
-            {isChatActive && liveProfile && !isStreaming && (
+            {/* Lead Score Bar — becomes useful once we have 3+ data points (step 5+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 5 && (
               <LeadScoreBar profile={liveProfile} messageCount={messages.filter(m => m.role === "user").length} lang={lang} />
             )}
 
-            {/* Solution Comparison — 2-3 side-by-side approach options */}
-            {isChatActive && liveProfile && !isStreaming && liveProfile.solution_options && liveProfile.solution_options.length >= 2 && (
+            {/* Solution Comparison — AI generates these around step 9+ (assessment) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 9 && liveProfile.solution_options && liveProfile.solution_options.length >= 2 && (
               <SolutionComparison options={liveProfile.solution_options} lang={lang} />
             )}
 
-            {/* Project Roadmap — visual phased Gantt timeline */}
-            {isChatActive && liveProfile && !isStreaming && liveProfile.phases && liveProfile.phases.length >= 2 && (
+            {/* Project Roadmap — visible once phases are emitted (step 10+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 9 && liveProfile.phases && liveProfile.phases.length >= 2 && (
               <ProjectRoadmap phases={liveProfile.phases} lang={lang} />
             )}
 
-            {/* Budget Breakdown — donut chart of where budget goes */}
-            {isChatActive && liveProfile && !isStreaming && (liveProfile.budget || (liveProfile.budget_info && (liveProfile.budget_info.range?.min || liveProfile.budget_info.range?.max)) || liveProfile.project_category) && (
+            {/* Budget Breakdown — once budget is discussed (step 8+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 8 && (liveProfile.budget || (liveProfile.budget_info && (liveProfile.budget_info.range?.min || liveProfile.budget_info.range?.max)) || liveProfile.project_category) && (
               <BudgetBreakdown profile={liveProfile} lang={lang} />
             )}
 
-            {/* Feature Picker — interactive scope builder */}
-            {isChatActive && liveProfile && !isStreaming && liveProfile.key_features && liveProfile.key_features.length >= 2 && (
+            {/* Feature Picker — once core features known (step 7+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 7 && liveProfile.key_features && liveProfile.key_features.length >= 2 && (
               <FeaturePicker profile={liveProfile} lang={lang} />
             )}
 
-            {/* Idea Card — polished shareable project brief at blueprint stage */}
-            {isChatActive && liveProfile && !isStreaming && blueprintShown && (liveProfile.executive_summary || liveProfile.recommended_mvp) && (
-              <IdeaCard profile={liveProfile} lang={lang} />
-            )}
-
-            {/* Proactive Insights — strategic observations BudAI made */}
-            {isChatActive && liveProfile && !isStreaming && messages.filter((m) => m.role === "user").length >= 2 && (
+            {/* Proactive Insights — once we have enough to form opinions (step 6+) */}
+            {isChatActive && liveProfile && !isStreaming && (liveProfile.current_step || 1) >= 6 && messages.filter((m) => m.role === "user").length >= 2 && (
               <ProactiveInsights
                 profile={liveProfile}
                 lang={lang}
@@ -1258,8 +1261,13 @@ export default function LabsChat() {
               />
             )}
 
-            {/* Care Tiers — retainer packages shown when blueprint is ready */}
-            {isChatActive && liveProfile && !isStreaming && blueprintShown && (
+            {/* Idea Card — blueprint stage only (step 12) */}
+            {isChatActive && liveProfile && !isStreaming && blueprintShown && (liveProfile.current_step || 1) >= 11 && (liveProfile.executive_summary || liveProfile.recommended_mvp) && (
+              <IdeaCard profile={liveProfile} lang={lang} />
+            )}
+
+            {/* Care Tiers — blueprint ready (step 12) */}
+            {isChatActive && liveProfile && !isStreaming && blueprintShown && (liveProfile.current_step || 1) >= 12 && (
               <CareTiers lang={lang} />
             )}
 
