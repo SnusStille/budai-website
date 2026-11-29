@@ -1182,12 +1182,21 @@ export default function LabsChat() {
 
       {/* Ambient floating particles — subtle, calming, adds life without distraction */}
       <div className="labs-ambient-particles" aria-hidden="true">
-        {Array.from({ length: 14 }).map((_, i) => {
-          const size = 2 + Math.random() * 4;
+        {Array.from({ length: 22 }).map((_, i) => {
+          const size = 2 + Math.random() * 5;
           const left = Math.random() * 100;
           const delay = Math.random() * 25;
-          const duration = 22 + Math.random() * 25;
-          const opacity = 0.3 + Math.random() * 0.4;
+          const duration = 22 + Math.random() * 28;
+          const opacity = 0.25 + Math.random() * 0.5;
+          // Sprinkle some colored particles among mostly-white ones
+          const colors = [
+            "rgba(255,255,255,0.9)",
+            "rgba(255,255,255,0.7)",
+            "rgba(0,229,255,0.7)",
+            "rgba(124,92,255,0.6)",
+            "rgba(52,211,153,0.5)",
+          ];
+          const c = colors[i % colors.length];
           return (
             <span
               key={i}
@@ -1198,6 +1207,9 @@ export default function LabsChat() {
                 animationDelay: `${delay}s`,
                 animationDuration: `${duration}s`,
                 opacity,
+                background: `radial-gradient(circle, ${c} 0%, transparent 70%)`,
+                boxShadow: size > 3 ? `0 0 ${size * 3}px ${c}` : "none",
+                borderRadius: "50%",
               }}
             />
           );

@@ -29,9 +29,9 @@ export default function Confetti({ onDone, duration = 2200 }: Props) {
 
   const pieces = useMemo(() => {
     if (reduced) return [];
-    return Array.from({ length: 36 }, (_, i) => {
+    return Array.from({ length: 58 }, (_, i) => {
       const angle = Math.random() * Math.PI * 2;
-      const distance = 120 + Math.random() * 180;
+      const distance = 130 + Math.random() * 230;
       return {
         id: i,
         x: Math.cos(angle) * distance,
