@@ -60,6 +60,17 @@
   border: 2px solid #020205;
   box-shadow: 0 0 12px rgba(0,229,255,0.5);
 }
+.xmas-fab-badge.xmas-fab-teaser {
+  background: linear-gradient(135deg, #c9a86a, #8a6d3b);
+  color: #fff;
+  font-size: 9px;
+  animation: xmas-teaser-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(201,168,106,0.5);
+}
+@keyframes xmas-teaser-pulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
 
 @media (max-width: 640px) {
   .xmas-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; }

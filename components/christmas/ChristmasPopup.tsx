@@ -92,8 +92,16 @@ export default function ChristmasPopup() {
   const [form, setForm] = useState({ name: "", email: "", marketing: false });
 
   const today = currentDay();
-  const season = new Date().getFullYear() === 2026 && new Date().getMonth() === 11;
-  // Only show the popup during Dec 2026 (or in dev for review)
+  const n = new Date();
+  const year = n.getFullYear();
+  const month = n.getMonth();
+  // Show from Nov 25 to Dec 31 (teaser before Dec 1, full calendar Dec 1-24, afterglow to Dec 31)
+  const season =
+    year === 2026 &&
+    ((month === 10 && n.getDate() >= 25) || // Nov 25-30 teaser
+     (month === 11));                     // Dec 1-31
+  const daysUntilDec1 = month === 10 ? 30 - n.getDate() + 1 : month === 11 ? 0 : 999;
+  // Only show the popup during the teaser + season window (or in dev for review)
   const visible = season || process.env.NODE_ENV !== "production";
   useEffect(() => {
     if (!visible) return;
@@ -178,9 +186,11 @@ export default function ChristmasPopup() {
       >
         <Gift size={20} strokeWidth={1.8} />
         {showPulse && <span className="xmas-fab-pulse" aria-hidden />}
-        {today > 0 && today <= 24 && (
+        {today > 0 && today <= 24 ? (
           <span className="xmas-fab-badge">{today}</span>
-        )}
+        ) : daysUntilDec1 <= 7 && daysUntilDec1 > 0 ? (
+          <span className="xmas-fab-badge xmas-fab-teaser">{daysUntilDec1}d</span>
+        ) : null}
       </motion.button>
 
       {/* Calendar modal */}
@@ -217,8 +227,8 @@ export default function ChristmasPopup() {
                     {sv ? <>24 dagar av <em>möjligheter</em>.</> : <>24 days of <em>opportunity</em>.</>}
                   </h2>
                   <p className="xmas-cal-sub">
-                    {today === 0
-                      ? (sv ? "Öppnar 1 december. En lucka per dag ända till julafton." : "Opens December 1. One door per day until Christmas Eve.")
+                    {daysUntilDec1 > 0
+                      ? (sv ? <>Öppnar <b>1 december</b> — om <b>{daysUntilDec1} {daysUntilDec1 === 1 ? "dag" : "dagar"}</b>. En lucka per dag med erbjudanden och överraskningar ända till julafton.</> : <>Opens <b>December 1</b> — in <b>{daysUntilDec1} {daysUntilDec1 === 1 ? "day" : "days"}</b>. One door per day with offers and surprises through Christmas Eve.</>)
                       : today > 24
                         ? (sv ? "Alla luckor är öppnade." : "All doors have been opened.")
                         : (sv ? <>Idag är det <b>dag {today}</b>. En ny lucka öppnas varje midnatt.</> : <>Today is <b>day {today}</b>. A new door opens every midnight.</>)}
