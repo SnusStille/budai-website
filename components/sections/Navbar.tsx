@@ -4,11 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, MessageSquare, Sparkles, Bell, ArrowUpRight } from "lucide-react";
+import { Menu, X, MessageSquare, Sparkles, Bell } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
-import SwedishClock from "@/components/ui/SwedishClock";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { subscribeJourney } from "@/lib/experience/scroll";
@@ -70,7 +69,7 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  // 2 links to the left of the clock, 2 to the right — perfect symmetry
+  // 2+2 nav split for symmetric placement in the 1fr side columns
   const linksLeft = [
     { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
@@ -79,6 +78,7 @@ export default function Navbar() {
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
   ];
+  const allLinks = [...linksLeft, ...linksRight];
   const labsHref = lang === "sv" ? "/sv/labs" : "/labs";
   const isOnBudai = !/\/labs/.test(pathname);
 
@@ -100,7 +100,10 @@ export default function Navbar() {
             aria-hidden
           />
 
-          {/* LEFT: wordmark + switcher + 2 nav links */}
+          {/* LEFT 1fr column: wordmark + switcher + 2 nav links pushed flush-right
+              against the center of the page. Because this column is 1fr and the
+              right column is 1fr, the right edge of this column IS the page's
+              visual center line. */}
           <div className="platform-topbar-left">
             <Link
               href={lang === "sv" ? "/sv" : "/"}
@@ -149,7 +152,7 @@ export default function Navbar() {
               </Link>
             </nav>
 
-            {/* Left nav group — 2 links, desktop only */}
+            {/* Left 2 nav links: pushed flush to the center with margin-left:auto */}
             <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (left)">
               <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
               {linksLeft.map((l) => (
@@ -166,14 +169,15 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* CENTER: Swedish clock — true visual center via grid middle column */}
-          <div className="platform-topbar-center">
-            <SwedishClock className="hidden sm:inline-flex" />
-          </div>
+          {/* CENTER auto column: intentionally empty. The boundary between the
+              two 1fr side columns is the page's true visual center, and that is
+              where the left/right nav pairs meet. */}
+          <div className="platform-topbar-center" aria-hidden />
 
-          {/* RIGHT: 2 nav links + bell + lang + CTA */}
+          {/* RIGHT 1fr column: 2 nav links flush-left (at center), then a spacer
+              pushes bell/lang/CTA to the far right. */}
           <div className="platform-topbar-right">
-            {/* Right nav group — 2 links, desktop only */}
+            {/* Right 2 nav links: sit flush against the center */}
             <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (right)">
               <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
               {linksRight.map((l) => (
@@ -188,6 +192,10 @@ export default function Navbar() {
                 </a>
               ))}
             </nav>
+
+            {/* Flexible spacer: pushes bell/lang/CTA to the right edge while
+                letting the nav links stay flush against center */}
+            <span className="platform-topbar-right-spacer" aria-hidden />
 
             <button
               type="button"
@@ -236,7 +244,7 @@ export default function Navbar() {
             />
             <div ref={mobileMenu} id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="relative pt-24 px-6 flex flex-col gap-1 max-h-screen overflow-y-auto pb-10">
 
-              {[...linksLeft, ...linksRight].map((l, i) => (
+              {allLinks.map((l, i) => (
                 <motion.a
                   key={l.href}
                   href={l.href}
