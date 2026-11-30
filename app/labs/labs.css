@@ -226,7 +226,7 @@ body:has([data-labs-root]) {
 .labs-header-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
   justify-self: end;
 }

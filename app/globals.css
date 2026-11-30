@@ -1308,7 +1308,9 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   gap: 8px;
   min-width: 0;
 }
+.platform-topbar-left { justify-self: start; gap: 10px; }
 .platform-topbar-right {
+  justify-self: end;
   justify-content: flex-end;
   gap: 6px;
 }
@@ -2020,3 +2022,327 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   color: var(--text-primary);
 }
 
+
+/* ==========================================================================
+   PLAYGROUND 2.0 — minimal, Labs-inspired, less noise, clearer hierarchy
+   ========================================================================== */
+
+/* Outer shell — reduce the heavy glow, let the surface breathe */
+.playground-surface {
+  border: 1px solid var(--border-subtle) !important;
+  background: linear-gradient(180deg, rgba(14,18,28,0.85), rgba(8,11,20,0.92)) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.55),
+    var(--glass-inner-highlight) !important;
+}
+.playground-surface > div:first-child {
+  /* The old bright cyan top-glow is toned down to a subtle top-edge */
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), rgba(124,92,255,0.05), transparent) !important;
+  height: 1px !important;
+  top: 0 !important;
+}
+
+/* Intro header above the surface — tighter, lighter */
+.playground-introduction {
+  padding-top: 10px !important;
+}
+.playground-introduction h2 {
+  font-weight: 500 !important;
+  letter-spacing: -0.035em !important;
+  color: var(--text-primary) !important;
+}
+.playground-introduction p {
+  color: var(--text-muted) !important;
+  font-size: 13px !important;
+}
+
+/* ── Mode/intent strip — cleaner, subtler ── */
+/* The intent pills container */
+.playground-surface [role="group"][aria-label$="mode"],
+.playground-surface [class*="flex flex-wrap items-center gap-1.5"][class*="border-b"] {
+  /* reduce the heavy bg gradient */
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-ghost) !important;
+  padding: 10px 14px !important;
+}
+
+/* Intent pills (Chat / Research / Create / Analyze / 2 angles) */
+.playground-surface button[aria-pressed] {
+  border-radius: var(--radius-sm) !important;
+  padding: 5px 11px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em !important;
+  transition: all 0.2s ease !important;
+}
+.playground-surface button[aria-pressed="false"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-muted) !important;
+}
+.playground-surface button[aria-pressed="false"]:hover {
+  color: var(--text-primary) !important;
+  background: rgba(255,255,255,0.04) !important;
+  border-color: var(--border-ghost) !important;
+}
+.playground-surface button[aria-pressed="true"] {
+  background: rgba(0,229,255,0.08) !important;
+  border-color: rgba(0,229,255,0.2) !important;
+  color: var(--aqua-bright) !important;
+  box-shadow: none !important;
+}
+
+/* Model badge (BudAI Core / Kvalitet / Snabb) — slimmer */
+.playground-surface .pg-model-picker {
+  font-weight: 500 !important;
+  color: var(--text-secondary) !important;
+}
+.playground-surface span:has(.animate-pulse):has(select),
+.playground-surface span.inline-flex:has(span.animate-pulse) {
+  background: rgba(255,255,255,0.03) !important;
+  border-color: var(--border-ghost) !important;
+  color: var(--text-secondary) !important;
+  padding: 4px 10px !important;
+  gap: 6px !important;
+}
+.playground-surface .animate-pulse {
+  background: var(--green) !important;
+  box-shadow: 0 0 6px rgba(52,211,153,0.3) !important;
+}
+
+/* Language toggle (SV/EN) — cleaner */
+.playground-surface [role="group"][aria-label*="language"],
+.playground-surface [role="group"][aria-label*="Svarspråk"] {
+  background: rgba(255,255,255,0.02) !important;
+  border-color: var(--border-ghost) !important;
+  padding: 2px !important;
+  gap: 0 !important;
+}
+.playground-surface [role="group"][aria-label*="language"] button,
+.playground-surface [role="group"][aria-label*="Svarspråk"] button {
+  padding: 3px 8px !important;
+  font-size: 10.5px !important;
+}
+.playground-surface [role="group"][aria-label*="language"] button[aria-pressed="true"],
+.playground-surface [role="group"][aria-label*="Svarspråk"] button[aria-pressed="true"] {
+  background: rgba(0,229,255,0.12) !important;
+  color: var(--aqua) !important;
+  border-radius: var(--radius-sm);
+}
+
+/* Short/Kort toggle */
+.playground-surface button[aria-pressed][title*="Concise"],
+.playground-surface button[aria-pressed][title*="Korta"] {
+  border-radius: var(--radius-sm) !important;
+  padding: 4px 10px !important;
+}
+
+/* Hint line under modes */
+.playground-surface [class*="flex items-center gap-2"][class*="text-muted/50"] {
+  padding: 2px 4px 0 !important;
+  font-size: 11px !important;
+  color: var(--text-faint) !important;
+}
+
+/* ── Empty state: less loud, more Labs-like ── */
+.playground-surface [class*="flex flex-col items-center justify-center"]:has(.pg-suggest-chip),
+.playground-surface [data-phone-empty] {
+  min-height: auto !important;
+  padding: 24px 8px !important;
+}
+/* Big glow behind empty state — reduce */
+.playground-surface [class*="absolute inset-0 pointer-events-none"] {
+  opacity: 0.3 !important;
+}
+.playground-surface [class*="absolute inset-0 pointer-events-none"] .rounded-full {
+  filter: blur(80px) !important;
+}
+/* "Developer preview" badge — smaller, less dominant */
+.playground-surface .inline-flex:has(.animate-pulse) {
+  font-size: 9.5px !important;
+  padding: 3px 9px !important;
+  letter-spacing: 0.06em !important;
+  border-radius: 999px !important;
+}
+/* Empty-state heading */
+.playground-surface h3:has(+ p) {
+  font-weight: 550 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Suggestion chips (capability cards) — flatter, less border noise */
+.pg-suggest-chip {
+  border-radius: var(--radius-lg) !important;
+  padding: 14px !important;
+  background: var(--gradient-surface) !important;
+  border: 1px solid var(--border-ghost) !important;
+  transition: all 0.25s var(--ease-smooth) !important;
+}
+.pg-suggest-chip:hover {
+  border-color: var(--border-accent) !important;
+  background: linear-gradient(145deg, rgba(0,229,255,0.04), rgba(124,92,255,0.02)) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,229,255,0.1) !important;
+  transform: translateY(-2px) !important;
+}
+.pg-suggest-chip [class*="w-8 h-8"] {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Messages area — slightly more padding, calmer bubbles ── */
+.playground-surface [role="log"] {
+  padding: 20px 24px !important;
+}
+
+/* ── Input form — floating glass, clean ── */
+.playground-surface form:has(textarea) {
+  padding: 6px 8px 8px;
+  gap: 6px !important;
+}
+/* Tools (+) button */
+.playground-surface form button[aria-label*="Tools"],
+.playground-surface form button[aria-label*="Verktyg"] {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: var(--radius-md) !important;
+  background: rgba(255,255,255,0.02) !important;
+  border-color: var(--border-ghost) !important;
+  color: var(--text-muted) !important;
+  transition: all 0.2s ease !important;
+}
+.playground-surface form button[aria-label*="Tools"]:hover,
+.playground-surface form button[aria-label*="Verktyg"]:hover {
+  background: rgba(0,229,255,0.06) !important;
+  border-color: rgba(0,229,255,0.2) !important;
+  color: var(--aqua) !important;
+}
+.playground-surface form button[aria-expanded="true"] {
+  background: rgba(0,229,255,0.08) !important;
+  border-color: rgba(0,229,255,0.25) !important;
+  color: var(--aqua) !important;
+}
+
+/* Textarea — refined */
+.playground-surface form textarea {
+  background: rgba(255,255,255,0.025) !important;
+  border: 1px solid var(--border-ghost) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 10px 14px !important;
+  font-size: 14.5px !important;
+  line-height: 1.6 !important;
+  letter-spacing: -0.005em !important;
+  color: var(--text-primary) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+  min-height: 40px !important;
+}
+.playground-surface form textarea::placeholder { color: var(--text-faint) !important; }
+.playground-surface form textarea:focus {
+  outline: none !important;
+  border-color: var(--border-accent) !important;
+  background: rgba(255,255,255,0.04) !important;
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.06) !important;
+}
+
+/* Surprise (inspire) and other composer buttons */
+.playground-surface form button:has(.animate-spin),
+.playground-surface form button[title*="Surprise"],
+.playground-surface form button[title*="Inspirera"] {
+  height: 38px !important;
+  border-radius: var(--radius-md) !important;
+  background: rgba(255,255,255,0.02) !important;
+  border-color: var(--border-ghost) !important;
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+}
+.playground-surface form button[title*="Surprise"]:hover,
+.playground-surface form button[title*="Inspirera"]:hover {
+  color: var(--purple) !important;
+  border-color: rgba(124,92,255,0.3) !important;
+  background: rgba(124,92,255,0.06) !important;
+}
+
+/* Send button — match the new system */
+.playground-surface form button[type="submit"],
+.playground-surface form button[aria-label*="Send"],
+.playground-surface form button[aria-label*="Skicka"] {
+  height: 38px !important;
+  width: 38px !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--gradient-accent) !important;
+  border: none !important;
+  color: #04111a !important;
+  box-shadow: 0 2px 12px rgba(0,229,255,0.25) !important;
+  transition: all 0.2s ease !important;
+}
+.playground-surface form button[type="submit"]:hover:not(:disabled) {
+  box-shadow: 0 4px 20px rgba(0,229,255,0.45) !important;
+  transform: translateY(-1px);
+}
+.playground-surface form button[type="submit"]:active { transform: scale(0.95); }
+.playground-surface form button[type="submit"]:disabled {
+  background: rgba(255,255,255,0.04) !important;
+  color: var(--text-faint) !important;
+  box-shadow: none !important;
+}
+
+/* Stop button — clean red */
+.playground-surface form button[aria-label*="Cancel"],
+.playground-surface form button[aria-label*="Avbryt"] {
+  height: 38px !important;
+  border-radius: var(--radius-md) !important;
+  padding: 0 14px !important;
+  background: rgba(248,113,113,0.08) !important;
+  border-color: rgba(248,113,113,0.2) !important;
+  color: #fca5a5 !important;
+}
+
+/* ── Persona/tools row below textarea — tighten ── */
+.playground-surface [data-phone-more-options],
+.playground-surface [role="group"][aria-label*="Persona"] {
+  padding: 0 4px !important;
+  gap: 6px !important;
+}
+.playground-surface [role="group"][aria-label*="Persona"] label {
+  background: rgba(255,255,255,0.02) !important;
+  border-color: var(--border-ghost) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 11px !important;
+}
+.playground-surface [role="group"][aria-label*="Persona"] select {
+  color: var(--aqua) !important;
+  font-size: 11px !important;
+}
+.playground-surface [role="group"][aria-label*="Persona"] button {
+  border-radius: var(--radius-sm) !important;
+  border-color: var(--border-ghost) !important;
+  background: transparent !important;
+  font-size: 11px !important;
+  padding: 4px 10px !important;
+}
+.playground-surface [role="group"][aria-label*="Persona"] button:hover {
+  border-color: var(--border-subtle) !important;
+  background: rgba(255,255,255,0.03) !important;
+}
+
+/* Workspace return / research disclaimer / saved draft row */
+.playground-surface [data-workspace-return],
+.playground-surface p[role="status"]:not(#composer-limit) {
+  background: rgba(0,229,255,0.03) !important;
+  border-bottom-color: var(--border-ghost) !important;
+  color: var(--text-secondary) !important;
+  font-size: 11px !important;
+}
+.playground-surface [data-workspace-return] button {
+  font-size: 11px !important;
+}
+
+/* Routine chips */
+.playground-surface [class*="routine"] button {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Phone refinements */
+@media (max-width: 767px) {
+  .playground-surface form textarea { font-size: 16px !important; } /* prevent iOS zoom */
+  .playground-surface [role="log"] { padding: 12px 14px !important; }
+}
