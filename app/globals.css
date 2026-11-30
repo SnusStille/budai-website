@@ -2236,6 +2236,10 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   gap: 6px !important;
 }
 
+/* Hide scrollbar utility */
+.scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
 /* ── Send button — clean solid aqua circle ── */
 .pg-send-btn {
   background: var(--aqua);
