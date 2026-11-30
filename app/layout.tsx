@@ -239,6 +239,47 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         {!phoneGate && <script id="budai-intro-policy" nonce={nonce} dangerouslySetInnerHTML={{ __html: introBootstrap }} />}
+        {/* Prevent the browser's native hash scroll from jumping to the wrong position
+            before React mounts. The BudAI home has a -110svh negative margin on
+            playground + arrival transforms that shift positions after hydration,
+            so native scroll restoration always lands wrong. We reset scroll to 0
+            immediately and let AnchorScrollManager drive the real scroll after
+            layout has settled. */}
+        <script id="budai-scroll-policy" nonce={nonce} dangerouslySetInnerHTML={{ __html: `
+          if('scrollRestoration'in history){try{history.scrollRestoration='manual';}catch(e){}}
+          window.__budaiScrollDone = false;
+          (function(){
+            var h=location.hash;
+            if(!h || h.length<2){ window.__budaiScrollDone=true; return; }
+            window.__budaiPendingHash = h.slice(1);
+
+            // The browser tries to jump to the anchor as soon as the element is
+            // parsed, before JS hydrates and before the -110svh margin /
+            // perspective transforms settle. We aggressively pull scrollY back
+            // to 0 until React's AnchorScrollManager takes over.
+            function reset(){ if(!window.__budaiScrollDone) window.scrollTo(0,0); }
+
+            // Intercept scroll events and reset — catches the browser's native jump
+            window.addEventListener('scroll', reset, {passive:true,capture:true});
+            // Also on every animation frame for the first second
+            var frames=0;
+            function tick(){
+              if(window.__budaiScrollDone){
+                window.removeEventListener('scroll', reset, {capture:true});
+                return;
+              }
+              reset();
+              frames++;
+              if(frames<120) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            // Hard release after 3s if React never mounts (so the page is at least usable)
+            setTimeout(function(){
+              window.__budaiScrollDone=true;
+              window.removeEventListener('scroll', reset, {capture:true});
+            }, 3000);
+          })();
+        ` }} />
       </head>
       <body className="antialiased noise-overlay bg-background text-white">
         <a
