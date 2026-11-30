@@ -133,6 +133,12 @@ export default function StarterPrompts({ lang, onPick }: Props) {
               }}
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
               whileTap={{ scale: 0.98 }}
+              onMouseMove={(e) => {
+                const el = e.currentTarget;
+                const r = el.getBoundingClientRect();
+                el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                el.style.setProperty("--my", `${e.clientY - r.top}px`);
+              }}
               className={`starter-prompt-card bg-gradient-to-br ${s.accent}`}
               onClick={() => onPick(isSv ? s.promptSv : s.promptEn)}
             >
