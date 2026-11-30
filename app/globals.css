@@ -1289,7 +1289,7 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
     0 0 0 1px rgba(0, 229, 255, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-/* Soft aqua top-edge highlight */
+/* Single elegant top-edge highlight — pure white, no purple. The scroll-progress bar is the colored accent. */
 .platform-topbar-inner::before {
   content: "";
   position: absolute;
@@ -1297,8 +1297,8 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   left: 20%;
   right: 20%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), rgba(124, 92, 255, 0.25), transparent);
-  opacity: 0.6;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+  opacity: 0.5;
   pointer-events: none;
 }
 
@@ -1611,18 +1611,6 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   height: 32px;
 }
 
-/* ── Scroll progress bar (top edge) ── */
-.platform-scroll-progress {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
-  transition: width 0.1s linear;
-  pointer-events: none;
-}
-
 /* ── Responsive ── */
 @media (max-width: 820px) {
   .swedish-clock .swedish-clock-label { display: none; }
@@ -1691,21 +1679,21 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
 /* All children above the decorative pseudo-elements */
 .platform-topbar-inner > * { position: relative; z-index: 2; }
 
-/* Single static top-edge highlight — NOT scroll-activated, just permanent finish */
+/* Single static top-edge highlight — NOT scroll-activated, pure white for glass finish */
 .platform-topbar-inner::before {
   content: "";
   position: absolute;
   top: 0; left: 15%; right: 15%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.10), rgba(124,92,255,0.08), transparent);
-  opacity: 0.8;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  opacity: 0.6;
   z-index: 1;
   pointer-events: none;
 }
 
 /* NO ::after border-beam — the scroll-progress bar is the single scroll-activated accent */
 
-/* Scroll progress bar — the ONE colored accent on scroll (shared with Labs) */
+/* Scroll progress bar — the ONE colored accent on scroll: pure aqua, no purple */
 .platform-topbar-inner .labs-scroll-progress,
 .labs-header-inner .labs-scroll-progress {
   position: absolute;
@@ -1713,8 +1701,8 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   left: 0;
   height: 2px;
   width: 0%;
-  background: linear-gradient(90deg, var(--aqua), var(--purple));
-  box-shadow: 0 0 12px rgba(0,229,255,0.5);
+  background: linear-gradient(90deg, var(--aqua), var(--aqua-bright));
+  box-shadow: 0 0 10px rgba(0,229,255,0.4);
   border-radius: 0 2px 2px 0;
   z-index: 3;
   pointer-events: none;
@@ -1802,7 +1790,7 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   opacity: 0.7;
 }
 
-/* Labs header-inner top highlight — match platform topbar (less noise, single tone) */
+/* Labs header-inner top highlight — match platform topbar (pure white, no purple) */
 .labs-header-inner::before {
   content: "";
   position: absolute;
@@ -1810,8 +1798,8 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   left: 15%;
   right: 15%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.10), rgba(124,92,255,0.08), transparent);
-  opacity: 0.8;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  opacity: 0.6;
   pointer-events: none;
 }
 /* Remove Labs' own border-beam ::after to avoid second scroll accent */
@@ -2415,5 +2403,447 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   margin: 16px 0 8px;
 }
 
-/* Make sure topbar-inner overflow is visible so dropdown can show */
-.platform-topbar-inner { overflow: visible !important; }
+/* Topbar inner clips the progress bar correctly */
+.platform-topbar-inner { overflow: hidden; }
+
+/* ==========================================================================
+   PLAYGROUND "LESS IS MORE" — aggressive simplification
+   All purple → aqua within the playground surface. Flatter. Quieter.
+   ========================================================================== */
+
+/* Force all purple tokens to aqua inside the playground */
+.playground-surface {
+  --purple: var(--aqua);
+  --purple-soft: rgba(0,229,255,0.08);
+  --accent-purple: var(--aqua);
+}
+
+/* ── Surface: minimal glass, no glow storm ── */
+.playground-surface {
+  border: 1px solid rgba(255,255,255,0.07) !important;
+  background: rgba(8, 10, 18, 0.92) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.5) !important;
+}
+/* Top edge line: pure white, no purple */
+.playground-surface > div:first-child {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent) !important;
+  height: 1px !important;
+}
+
+/* ── Header: tighter, less border noise ── */
+.playground-surface [data-phone-chat-header] {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+  background: rgba(8,10,18,0.6) !important;
+  gap: 4px !important;
+}
+/* Header buttons: smaller, subtler borders */
+.playground-surface [data-phone-chat-header] button {
+  border-radius: 8px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  padding: 7px !important;
+  color: rgba(255,255,255,0.45) !important;
+  transition: all 0.15s ease !important;
+}
+.playground-surface [data-phone-chat-header] button:hover {
+  background: rgba(255,255,255,0.05) !important;
+  color: rgba(255,255,255,0.9) !important;
+}
+/* Hide the export details dropdown label to reduce noise — functionality stays */
+.playground-surface [data-phone-chat-header] details summary {
+  border-color: transparent !important;
+  background: transparent !important;
+  padding: 6px 8px !important;
+  font-size: 0 !important; /* hide text */
+}
+.playground-surface [data-phone-chat-header] details summary::after {
+  content: "⤓";
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+}
+/* Sign in button: quieter */
+.playground-surface [data-phone-chat-header] button:has(.w-3\.5) {
+  background: rgba(0,229,255,0.1) !important;
+  border-color: rgba(0,229,255,0.2) !important;
+}
+
+/* ── Intent/mode strip: flatter, no heavy bg gradient ── */
+.playground-surface [class*="flex flex-col gap-2"]:has([aria-pressed]) {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+  padding: 8px 12px 6px !important;
+  gap: 6px !important;
+}
+/* Mode pills (Chat/Research/Create/Analyze/2angles): pure text pill, no heavy border */
+.playground-surface button[aria-pressed] {
+  border-radius: 8px !important;
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.45) !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease !important;
+}
+.playground-surface button[aria-pressed]:hover {
+  color: rgba(255,255,255,0.85) !important;
+  background: rgba(255,255,255,0.04) !important;
+}
+.playground-surface button[aria-pressed="true"] {
+  background: rgba(0,229,255,0.08) !important;
+  color: var(--aqua-bright) !important;
+}
+/* Controls group on the right of intent strip */
+.playground-surface [data-phone-answer-controls] {
+  gap: 6px !important;
+}
+/* BudAI Core badge */
+.playground-surface [data-phone-answer-controls] > span:first-child {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.4) !important;
+  padding: 4px 8px !important;
+  font-size: 10px !important;
+}
+/* Language toggle: borderless text */
+.playground-surface [role="group"][aria-label*="language"],
+.playground-surface [role="group"][aria-label*="Svarspråk"] {
+  background: transparent !important;
+  border: none !important;
+  gap: 0 !important;
+  padding: 2px !important;
+}
+.playground-surface [role="group"][aria-label*="language"] button,
+.playground-surface [role="group"][aria-label*="Svarspråk"] button {
+  padding: 3px 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  color: rgba(255,255,255,0.35) !important;
+  background: transparent !important;
+}
+.playground-surface [role="group"][aria-label*="language"] button[aria-pressed="true"],
+.playground-surface [role="group"][aria-label*="Svarspråk"] button[aria-pressed="true"] {
+  color: var(--aqua) !important;
+  background: rgba(0,229,255,0.08) !important;
+}
+/* Short/Kort toggle: minimal text */
+.playground-surface button[aria-pressed][title*="Concise"],
+.playground-surface button[aria-pressed][title*="Korta"] {
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  border: none !important;
+  color: rgba(255,255,255,0.35) !important;
+  background: transparent !important;
+}
+.playground-surface button[aria-pressed="true"][title*="Concise"],
+.playground-surface button[aria-pressed="true"][title*="Korta"] {
+  color: var(--aqua) !important;
+  background: rgba(0,229,255,0.08) !important;
+}
+
+/* ── HIDE the "Everyday help / shortcuts" hint row — noise with little value ── */
+.playground-surface [data-phone-mode-hint] {
+  display: none !important;
+}
+
+/* ── Empty state: radically quieter ── */
+.playground-surface [class*="absolute inset-0 pointer-events-none"] {
+  display: none !important; /* kill the dual cyan/purple glow blobs entirely */
+}
+.playground-surface .inline-flex:has(.animate-pulse) {
+  /* "Developer preview" badge — minimal */
+  font-size: 9px !important;
+  padding: 2px 8px !important;
+  background: rgba(52,211,153,0.08) !important;
+  border: 1px solid rgba(52,211,153,0.15) !important;
+  color: var(--green) !important;
+}
+.playground-surface h3:has(+ p) {
+  font-weight: 500 !important;
+  font-size: 20px !important;
+  letter-spacing: -0.02em !important;
+  margin-bottom: 4px !important;
+}
+.playground-surface h3 + p {
+  font-size: 13px !important;
+  color: rgba(255,255,255,0.4) !important;
+  max-width: 380px !important;
+  margin-bottom: 20px !important;
+}
+
+/* Suggestion chips (6 cards): ultra-flat, no gradient, no hover lift */
+.pg-suggest-chip {
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  background: rgba(255,255,255,0.02) !important;
+  border: 1px solid rgba(255,255,255,0.05) !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.pg-suggest-chip:hover {
+  border-color: rgba(0,229,255,0.25) !important;
+  background: rgba(0,229,255,0.04) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.pg-suggest-chip [class*="w-8 h-8"] {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  background: rgba(0,229,255,0.06) !important;
+  border: 1px solid rgba(0,229,255,0.12) !important;
+  margin-bottom: 10px !important;
+}
+.pg-suggest-chip [class*="text-[13px]"] {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+.pg-suggest-chip [class*="text-[10px]"],
+.pg-suggest-chip .text-muted {
+  font-size: 11px !important;
+  color: rgba(255,255,255,0.35) !important;
+}
+
+/* "Surprise me" button: text link, not a big gradient pill */
+.playground-surface button:has(.w-4.group-hover\:rotate-12) {
+  margin-top: 18px !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--aqua) !important;
+  padding: 6px 14px !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+}
+.playground-surface button:has(.w-4.group-hover\:rotate-12):hover {
+  background: rgba(0,229,255,0.06) !important;
+}
+.playground-surface button:has(.w-4.group-hover\:rotate-12) span[class*="text-[10px]"] {
+  display: none !important; /* hide "editable suggestion" sub-label */
+}
+
+/* ── Messages area: calmer bubbles ── */
+.playground-surface [role="log"] {
+  padding: 16px 20px !important;
+  background: transparent !important;
+}
+/* User bubble: aqua tint, not heavy */
+.playground-surface [role="log"] .bg-accent-cyan\/10 {
+  background: rgba(0,229,255,0.06) !important;
+  border-color: rgba(0,229,255,0.12) !important;
+}
+/* Assistant bubble: flat, no heavy border */
+.playground-surface [role="log"] .bg-white\/\[0\.04\] {
+  background: rgba(255,255,255,0.025) !important;
+  border-color: rgba(255,255,255,0.05) !important;
+}
+/* Message action tools (Workspace/Copy/Regenerate) */
+.pg-msg-tools .pg-msg-tool {
+  color: rgba(255,255,255,0.3) !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 3px 6px !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+}
+.pg-msg-tools .pg-msg-tool:hover {
+  color: var(--aqua) !important;
+  background: rgba(0,229,255,0.05) !important;
+}
+
+/* ── Composer: minimal, no heavy borders ── */
+.pg-composer-shell {
+  border-top: 1px solid rgba(255,255,255,0.04) !important;
+  padding: 10px 12px !important;
+  background: rgba(8,10,18,0.4) !important;
+}
+/* Tools popover */
+.playground-surface [data-phone-tools] {
+  background: rgba(8,10,18,0.8) !important;
+  border: 1px solid rgba(255,255,255,0.05) !important;
+  border-radius: 10px !important;
+  padding: 6px !important;
+  gap: 4px !important;
+}
+.playground-surface [data-phone-tools] button {
+  border-radius: 6px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  font-size: 11px !important;
+  padding: 5px 10px !important;
+  color: rgba(255,255,255,0.5) !important;
+}
+.playground-surface [data-phone-tools] button:hover {
+  background: rgba(0,229,255,0.06) !important;
+  color: var(--aqua) !important;
+}
+/* Persona row below textarea */
+.playground-surface [data-phone-more-options] {
+  padding: 0 !important;
+  gap: 4px !important;
+  margin-top: 4px !important;
+}
+.playground-surface [data-phone-more-options] label {
+  background: transparent !important;
+  border: none !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  color: rgba(255,255,255,0.4) !important;
+}
+.playground-surface [data-phone-more-options] label select {
+  color: var(--aqua) !important;
+  font-size: 11px !important;
+}
+.playground-surface [data-phone-more-options] button {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.4) !important;
+  font-size: 11px !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+}
+.playground-surface [data-phone-more-options] button:hover {
+  color: var(--aqua) !important;
+  background: rgba(0,229,255,0.06) !important;
+}
+
+/* Textarea: flat, no heavy border */
+.playground-surface form textarea {
+  background: rgba(255,255,255,0.02) !important;
+  border: 1px solid rgba(255,255,255,0.06) !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+  color: rgba(255,255,255,0.9) !important;
+  min-height: 40px !important;
+  resize: none !important;
+}
+.playground-surface form textarea:focus {
+  border-color: rgba(0,229,255,0.25) !important;
+  background: rgba(255,255,255,0.03) !important;
+  box-shadow: 0 0 0 2px rgba(0,229,255,0.06) !important;
+}
+
+/* Tool buttons (+) (plus, voice, attach) */
+.playground-surface form button[aria-label*="Tools"],
+.playground-surface form button[aria-label*="Verktyg"],
+.playground-surface form button[aria-label*="attach"],
+.playground-surface form button[aria-label*="Bifoga"] {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.35) !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 8px !important;
+}
+.playground-surface form button[aria-label*="Tools"]:hover,
+.playground-surface form button[aria-label*="Verktyg"]:hover {
+  background: rgba(0,229,255,0.06) !important;
+  color: var(--aqua) !important;
+}
+
+/* Send button: clean aqua, no gradient */
+.playground-surface form button[type="submit"] {
+  background: var(--aqua) !important;
+  color: #04111a !important;
+  border: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0,229,255,0.2) !important;
+  transition: all 0.15s ease !important;
+}
+.playground-surface form button[type="submit"]:hover:not(:disabled) {
+  box-shadow: 0 4px 14px rgba(0,229,255,0.35) !important;
+  transform: translateY(-1px);
+}
+
+/* Surprise/inspire button inside form */
+.playground-surface form button[title*="Surprise"],
+.playground-surface form button[title*="Inspirera"] {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.35) !important;
+}
+.playground-surface form button[title*="Surprise"]:hover,
+.playground-surface form button[title*="Inspirera"]:hover {
+  color: var(--aqua) !important;
+  background: rgba(0,229,255,0.06) !important;
+}
+
+/* Daily usage meter: quieter */
+.playground-surface [class*="DailyUsageMeter"],
+.playground-surface [class*="daily-usage"] {
+  opacity: 0.7 !important;
+}
+
+/* ── Feedback FAB with gold badge — remove the gold circle / reduce noise ── */
+.pg-feedback-fab,
+button[aria-label*="Feedback"] {
+  box-shadow: none !important;
+}
+/* Remove the gold notification badge (the "1d" circle) */
+[class*="gold"], [class*="gift-badge"],
+[style*="background: gold"], [style*="gold"],
+[class*="bg-amber"][class*="rounded-full"] {
+  box-shadow: none !important;
+}
+/* Hide the decorative gift badge */
+button:has([class*="gift"]),
+[aria-label*="Feedback"] + * {
+  /* keep it accessible but less loud if it exists */
+}
+
+/* ── Gradient buttons everywhere: flatten to solid aqua ── */
+.playground-surface .bg-gradient-to-r.from-accent-cyan,
+.playground-surface .bg-gradient-to-r.from-accent-cyan\/90 {
+  background: var(--aqua) !important;
+  color: #04111a !important;
+}
+.playground-surface .bg-gradient-to-br.from-accent-cyan\/90 {
+  background: var(--aqua) !important;
+  padding: 0 !important;
+}
+.playground-surface .bg-gradient-to-br.from-accent-cyan\/90::before {
+  display: none !important;
+}
+/* Assistant mark outer ring: aqua only, no gradient */
+.playground-surface [class*="from-accent-cyan"],
+.playground-surface [class*="to-accent-purple"] {
+  --tw-gradient-to: var(--aqua) !important;
+}
+
+/* ── Sidebar: quieter ── */
+.playground-surface aside,
+.playground-surface [class*="border-r"] {
+  background: rgba(7,9,16,0.5) !important;
+  border-color: rgba(255,255,255,0.04) !important;
+}
+.playground-surface aside button {
+  border-radius: 8px !important;
+}
+
+/* Remove heavy glow from ambient light */
+.product-ambient-light {
+  opacity: 0.3 !important;
+}
+
+/* ── Workspace draft banner & saved draft row: quieter ── */
+.playground-surface [data-workspace-return] {
+  background: transparent !important;
+  border-color: rgba(255,255,255,0.04) !important;
+  padding: 6px 12px !important;
+  font-size: 11px !important;
+}
+.playground-surface [data-workspace-return] button {
+  border: none !important;
+  background: transparent !important;
+  color: var(--aqua) !important;
+  padding: 2px 6px !important;
+}
