@@ -9,6 +9,8 @@ import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SwedishClock from "@/components/ui/SwedishClock";
+import SlidingIndicator from "@/components/ui/SlidingIndicator";
+import MagneticButton from "@/components/ui/MagneticButton";
 import { subscribeJourney } from "@/lib/experience/scroll";
 
 export default function Navbar() {
@@ -22,22 +24,32 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState("");
+  const [scrollProgress, setScrollProgress] = useState(0);
   const { lang, t } = useLang();
   const pathname = usePathname();
   const mobileMenu = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
-  // Sliding indicator for the switcher
-  const switcherRef = useRef<HTMLElement | null>(null);
-  const budaiBtnRef = useRef<HTMLAnchorElement | null>(null);
-  const labsBtnRef = useRef<HTMLAnchorElement | null>(null);
-  const [budaiRect, setBudaiRect] = useState<{ left: number; width: number } | null>(null);
-  const [labsRect, setLabsRect] = useState<{ left: number; width: number } | null>(null);
-
   useEffect(() => subscribeJourney((frame) => {
     setScrolled(frame.y > 40);
     setActive(frame.active);
   }), []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const y = window.scrollY;
+      setScrollProgress(total > 0 ? Math.min(100, (y / total) * 100) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -69,30 +81,6 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  // Measure switcher buttons for the sliding indicator
-  useEffect(() => {
-    const measure = () => {
-      const sw = switcherRef.current;
-      const bb = budaiBtnRef.current;
-      const lb = labsBtnRef.current;
-      if (!sw || !bb || !lb) return;
-      const sr = sw.getBoundingClientRect();
-      const br = bb.getBoundingClientRect();
-      const lr = lb.getBoundingClientRect();
-      setBudaiRect({ left: br.left - sr.left, width: br.width });
-      setLabsRect({ left: lr.left - sr.left, width: lr.width });
-    };
-    // Run after layout settles
-    const raf = requestAnimationFrame(measure);
-    const t = setTimeout(measure, 200);
-    window.addEventListener("resize", measure);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(t);
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
   const links = [
     { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
@@ -103,17 +91,6 @@ export default function Navbar() {
   const isOnBudai = !/\/labs/.test(pathname);
 
   const isLinkActive = (id: string) => active === id;
-  const indicator = (() => {
-    const r = isOnBudai ? budaiRect : labsRect;
-    if (!r) return null;
-    return (
-      <span
-        className="labs-switcher-indicator"
-        style={{ left: r.left, width: r.width }}
-        aria-hidden
-      />
-    );
-  })();
 
   return (
     <>
@@ -125,6 +102,11 @@ export default function Navbar() {
         aria-label="Main navigation"
       >
         <div className={`platform-topbar-inner ${scrolled ? "scrolled" : ""}`}>
+          <div
+            className="labs-scroll-progress"
+            style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
+            aria-hidden
+          />
           {/* Left: wordmark + switcher */}
           <div className="platform-topbar-left">
             <Link
@@ -147,13 +129,15 @@ export default function Navbar() {
             </Link>
 
             <nav
-              ref={switcherRef}
               className="labs-switcher"
               aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}
             >
-              {indicator}
+              <SlidingIndicator
+                itemSelector=".labs-switcher-btn"
+                activeClass="labs-switcher-active"
+                indicatorClass="labs-switcher-indicator"
+              />
               <Link
-                ref={budaiBtnRef}
                 href={lang === "sv" ? "/sv" : "/"}
                 className={`labs-switcher-btn ${isOnBudai ? "labs-switcher-active" : ""}`}
                 aria-label="BudAI"
@@ -162,7 +146,6 @@ export default function Navbar() {
                 <span>BudAI</span>
               </Link>
               <Link
-                ref={labsBtnRef}
                 href={labsHref}
                 className={`labs-switcher-btn ${!isOnBudai ? "labs-switcher-active" : ""}`}
                 aria-label="Labs"
@@ -173,15 +156,10 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Center: Swedish clock */}
+          {/* Center: nav links (desktop) with sliding indicator */}
           <div className="platform-topbar-center">
-            <SwedishClock />
-          </div>
-
-          {/* Right: nav links (desktop), CTA */}
-          <div className="platform-topbar-right">
-            {/* Center nav links */}
-            <div className="hidden lg:flex items-center justify-center gap-0.5">
+            <nav className="platform-nav-group hidden lg:flex" aria-label="Primary navigation">
+              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
               {links.map((l) => (
                 <a
                   key={l.href}
@@ -193,23 +171,27 @@ export default function Navbar() {
                   {l.label}
                 </a>
               ))}
-            </div>
+            </nav>
+          </div>
 
-            <div className="hidden md:flex items-center gap-1">
-              <LangSwitcher variant="dropdown" />
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
-                aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
-                className="platform-icon-btn"
-              >
-                <Bell size={15} />
-                <span className="icon-dot" aria-hidden />
-              </button>
-              <a href="#waitlist" className="btn-primary">
+          {/* Right: clock, icons, CTA */}
+          <div className="platform-topbar-right">
+            <SwedishClock className="hidden sm:inline-flex" compact />
+            <LangSwitcher variant="dropdown" />
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
+              aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
+              className="platform-icon-btn hidden sm:inline-flex"
+            >
+              <Bell size={15} />
+              <span className="icon-dot" aria-hidden />
+            </button>
+            <MagneticButton strength={5} radius={60}>
+              <a href="#waitlist" className="btn-primary hidden sm:inline-flex">
                 <span>{t.nav.requestAccess}</span>
               </a>
-            </div>
+            </MagneticButton>
 
             {/* Mobile controls */}
             <div className="flex items-center gap-1 md:hidden">
