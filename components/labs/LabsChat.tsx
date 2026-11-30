@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
+import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LabsHeader from "@/components/labs/LabsHeader";
 import {
   WELCOME_MESSAGE_SV,
@@ -1259,15 +1260,14 @@ export default function LabsChat() {
               className="labs-hero labs-hero-minimal"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.36, 1] }}
-                className="labs-hero-orb"
+                className="labs-hero-wordmark"
                 aria-hidden
               >
-                <span className="labs-hero-orb-inner">S</span>
+                <StilledevWordmark size="lg" />
               </motion.div>
-              <SwedishTimePill isSv={isSv} />
               <h1 className="labs-hero-title">
                 {t.hero.title}{" "}
                 <em>{t.hero.titleAccent}</em>
