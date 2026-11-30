@@ -1,57 +1,75 @@
 "use client";
 
 /**
- * SwedishClock — tiny monospace "SWE · hh:mm" pill that lives in the center
- * of the shared top bar. Cyan dot that subtly pulses. Ticks every 30s.
- * Renders nothing during SSR / until first client effect to avoid hydration mismatch.
+ * SwedishClock — tiny monospace time pill that lives dead-center in the topbar.
  *
- * Shared between BudAI (site navbar) and Stilledev.Labs (labs header).
+ * - Uses Intl.DateTimeFormat with timeZone "Europe/Stockholm" (handles CET/CEST DST automatically)
+ * - Ticks exactly on minute boundaries to avoid unnecessary renders
+ * - Renders a placeholder during SSR to prevent hydration mismatch and layout shift
+ * - Shared verbatim between BudAI (site navbar) and Stilledev.Labs (labs header)
  */
 import { useEffect, useState } from "react";
 
 interface Props {
-  compact?: boolean; // hide label on very small screens
+  compact?: boolean; // hide "SWE" label on very small screens
   className?: string;
+}
+
+function formatSwedishTime(now: Date): string {
+  // Europe/Stockholm handles CET (UTC+1) and CEST (UTC+2) automatically
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(now);
 }
 
 export default function SwedishClock({ compact = false, className = "" }: Props) {
   const [time, setTime] = useState<string>("");
 
   useEffect(() => {
-    const fmt = () => {
-      const d = new Date();
-      // Swedish time = CET/CEST — this simple offset matches the rest of the site
-      const se = new Date(d.getTime() + (60 + d.getTimezoneOffset()) * 60000);
-      const h = String(se.getHours()).padStart(2, "0");
-      const m = String(se.getMinutes()).padStart(2, "0");
-      setTime(`${h}:${m}`);
+    let rafId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const tick = () => {
+      setTime(formatSwedishTime(new Date()));
+      // Align the next tick to the next minute boundary (sub-second accuracy, no drift)
+      const now = new Date();
+      const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
+      timeoutId = setTimeout(tick, msUntilNextMinute);
     };
-    fmt();
-    const id = setInterval(fmt, 30000); // tick every 30s is enough for a clock in the header
-    return () => clearInterval(id);
+
+    // First paint
+    tick();
+
+    // Also re-sync when the tab regains focus (covers sleep / timezone change)
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
-  if (!time) {
-    // Reserve space on first paint to avoid layout shift
-    return (
-      <div className={`swedish-clock swedish-clock-placeholder ${className}`} aria-hidden>
-        <span className="swedish-clock-label">SWE</span>
-        <span className="swedish-clock-time">--:--</span>
-      </div>
-    );
-  }
-
+  // Always render a structural element (same DOM shape hydrated vs not) to avoid shift
   return (
     <div
       className={`swedish-clock ${className}`}
       role="timer"
       aria-live="off"
-      aria-label={`Swedish time ${time}`}
-      title={`Swedish time · ${time}`}
+      aria-label={`Svensk tid ${time || "--:--"}`}
+      title={`Svensk tid · ${time || "--:--"}`}
     >
       <span className="swedish-clock-dot" aria-hidden />
       <span className={`swedish-clock-label ${compact ? "hidden sm:inline" : ""}`}>SWE</span>
-      <span className="swedish-clock-time">{time}</span>
+      <span className="swedish-clock-time">{time || "--:--"}</span>
     </div>
   );
 }

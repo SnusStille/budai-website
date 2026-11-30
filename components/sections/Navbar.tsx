@@ -156,9 +156,14 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Center: nav links (desktop) with sliding indicator */}
+          {/* Center: Swedish clock — absolutely positioned for true visual center */}
           <div className="platform-topbar-center">
-            <nav className="platform-nav-group hidden lg:flex" aria-label="Primary navigation">
+            <SwedishClock className="hidden sm:inline-flex" />
+          </div>
+
+          {/* Right: nav links + icons + CTA */}
+          <div className="platform-topbar-right">
+            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation">
               <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
               {links.map((l) => (
                 <a
@@ -172,11 +177,6 @@ export default function Navbar() {
                 </a>
               ))}
             </nav>
-          </div>
-
-          {/* Right: clock, icons, CTA */}
-          <div className="platform-topbar-right">
-            <SwedishClock className="hidden sm:inline-flex" compact />
             <LangSwitcher variant="dropdown" />
             <button
               type="button"
