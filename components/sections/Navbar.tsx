@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, MessageSquare, Sparkles, Bell } from "lucide-react";
+import { Menu, X, Bell } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -69,16 +69,14 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  // 2+2 nav split for symmetric placement in the 1fr side columns
-  const linksLeft = [
+  // All 4 nav links — now placed TOGETHER in the center column for
+  // guaranteed symmetric placement regardless of left/right contents.
+  const navLinks = [
     { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
-  ];
-  const linksRight = [
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
   ];
-  const allLinks = [...linksLeft, ...linksRight];
   const labsHref = lang === "sv" ? "/sv/labs" : "/labs";
   const isOnBudai = !/\/labs/.test(pathname);
 
@@ -100,10 +98,7 @@ export default function Navbar() {
             aria-hidden
           />
 
-          {/* LEFT 1fr column: wordmark + switcher + 2 nav links pushed flush-right
-              against the center of the page. Because this column is 1fr and the
-              right column is 1fr, the right edge of this column IS the page's
-              visual center line. */}
+          {/* LEFT column: wordmark + switcher (no nav links here) */}
           <div className="platform-topbar-left">
             <Link
               href={lang === "sv" ? "/sv" : "/"}
@@ -124,7 +119,11 @@ export default function Navbar() {
               <StilledevWordmark size="sm" />
               {busy && <span className="platform-busy-dot" aria-label="Thinking" />}
             </Link>
+          </div>
 
+          {/* CENTER column: site switcher (BudAI / Labs) + ALL 4 nav links,
+              absolutely centered in the viewport via grid 1fr-auto-1fr. */}
+          <div className="platform-topbar-center">
             <nav
               className="labs-switcher"
               aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}
@@ -139,7 +138,6 @@ export default function Navbar() {
                 className={`labs-switcher-btn ${isOnBudai ? "labs-switcher-active" : ""}`}
                 aria-label="BudAI"
               >
-                <Sparkles size={13} aria-hidden />
                 <span>BudAI</span>
               </Link>
               <Link
@@ -147,15 +145,13 @@ export default function Navbar() {
                 className={`labs-switcher-btn ${!isOnBudai ? "labs-switcher-active" : ""}`}
                 aria-label="Labs"
               >
-                <MessageSquare size={12} aria-hidden />
                 <span>Labs</span>
               </Link>
             </nav>
 
-            {/* Left 2 nav links: pushed flush to the center with margin-left:auto */}
-            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (left)">
-              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
-              {linksLeft.map((l) => (
+            <nav className="platform-nav-center hidden md:flex" aria-label="Primary navigation">
+              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" indicatorClass="platform-nav-indicator" />
+              {navLinks.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
@@ -169,34 +165,8 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* CENTER auto column: intentionally empty. The boundary between the
-              two 1fr side columns is the page's true visual center, and that is
-              where the left/right nav pairs meet. */}
-          <div className="platform-topbar-center" aria-hidden />
-
-          {/* RIGHT 1fr column: 2 nav links flush-left (at center), then a spacer
-              pushes bell/lang/CTA to the far right. */}
+          {/* RIGHT column: bell + lang + CTA (no nav links here) */}
           <div className="platform-topbar-right">
-            {/* Right 2 nav links: sit flush against the center */}
-            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (right)">
-              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
-              {linksRight.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={closeAll}
-                  aria-current={isLinkActive(l.id) ? "location" : undefined}
-                  className={`platform-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
-                >
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-
-            {/* Flexible spacer: pushes bell/lang/CTA to the right edge while
-                letting the nav links stay flush against center */}
-            <span className="platform-topbar-right-spacer" aria-hidden />
-
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
@@ -244,7 +214,7 @@ export default function Navbar() {
             />
             <div ref={mobileMenu} id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="relative pt-24 px-6 flex flex-col gap-1 max-h-screen overflow-y-auto pb-10">
 
-              {allLinks.map((l, i) => (
+              {navLinks.map((l, i) => (
                 <motion.a
                   key={l.href}
                   href={l.href}
