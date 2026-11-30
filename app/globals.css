@@ -2346,3 +2346,85 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   .playground-surface form textarea { font-size: 16px !important; } /* prevent iOS zoom */
   .playground-surface [role="log"] { padding: 12px 14px !important; }
 }
+
+/* ==========================================================================
+   PLATFORM DROPDOWN — clean desktop menu from the hamburger/menu button
+   ========================================================================== */
+.platform-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  padding: 6px;
+  background: rgba(10, 13, 22, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.55), var(--glass-inner-highlight);
+  z-index: 60;
+  transform-origin: top right;
+}
+.platform-dropdown-group {
+  display: flex;
+  flex-direction: column;
+}
+.platform-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+.platform-dropdown-item:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+}
+.platform-dropdown-item.active {
+  color: var(--aqua-bright);
+  background: rgba(0,229,255,0.07);
+}
+.platform-dropdown-sep {
+  height: 1px;
+  background: var(--border-ghost);
+  margin: 4px 2px;
+}
+
+/* Mobile nav links */
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 4px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-ghost);
+  text-decoration: none;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.mobile-nav-link.active { color: var(--aqua-bright); }
+.mobile-nav-sep {
+  height: 1px;
+  background: var(--border-ghost);
+  margin: 16px 0 8px;
+}
+
+/* Make sure topbar-inner overflow is visible so dropdown can show */
+.platform-topbar-inner { overflow: visible !important; }

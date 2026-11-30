@@ -33,6 +33,8 @@ interface LangSwitcherProps {
   className?: string;
   /** Button class override (for pill variant) */
   buttonClassName?: string;
+  /** Render as a menu item for platform dropdowns */
+  inMenu?: boolean;
 }
 
 export default function LangSwitcher({
@@ -40,6 +42,7 @@ export default function LangSwitcher({
   labsContext = false,
   className = "",
   buttonClassName = "",
+  inMenu = false,
 }: LangSwitcherProps) {
   const { lang, setLang } = useLang();
   const pathname = usePathname();
@@ -120,6 +123,31 @@ export default function LangSwitcher({
             {code.toUpperCase()}
           </button>
         ))}
+      </div>
+    );
+  }
+
+  // In-menu variant: inline segmented control for platform dropdowns
+  if (inMenu) {
+    return (
+      <div className={`px-2 py-1.5 ${className}`} role="group" aria-label="Language">
+        <div className="flex items-center gap-1 px-1 py-1 rounded-lg bg-black/30 border border-white/[0.06]">
+          {(["en", "sv"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => doLangChange(code)}
+              aria-pressed={lang === code}
+              className={`flex-1 px-2 py-1 text-[11px] font-semibold rounded-md tracking-wider transition-colors ${
+                lang === code
+                  ? "bg-accent-cyan/15 text-accent-cyan"
+                  : "text-white/50 hover:text-white/80"
+              }`}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
