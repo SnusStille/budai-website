@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import ScrollProgress from "@/components/ui/ScrollProgress";
 import SectionDots from "@/components/ui/SectionDots";
 import BackToTop from "@/components/ui/BackToTop";
 import SurpriseToasts from "@/components/ui/SurpriseToasts";
@@ -82,7 +81,6 @@ export default function Home() {
     <main id="main" tabIndex={-1} className="journey-page relative min-h-screen text-white">
       <AnchorScrollManager />
       <WorldStage />
-      <ScrollProgress />
       <SectionDots />
       <div className="universe-atmosphere" aria-hidden="true" />
       <AmbientDepthField />
