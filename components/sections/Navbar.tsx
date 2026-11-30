@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, Bell, ArrowUpRight, MessageSquareText, MessageSquare, Sparkles } from "lucide-react";
+import { Menu, X, MessageSquare, Sparkles, Bell, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -51,39 +51,31 @@ export default function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    if (mobileOpen) document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, [mobileOpen]);
+  const closeAll = () => setMobileOpen(false);
 
+  // Focus trap / close for mobile menu
   useEffect(() => {
     if (!mobileOpen) return;
-    const toggle = menuToggle.current;
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const focusable = () => [toggle, ...Array.from(mobileMenu.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? [])].filter((element): element is HTMLElement => !!element);
-    mobileMenu.current?.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); setMobileOpen(false); }
-      if (event.key !== "Tab") return;
-      const items = focusable();
-      const first = items[0], last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        menuToggle.current?.focus({ preventScroll: true });
+      }
     };
-    const onWide = () => { if (wide.matches) setMobileOpen(false); };
-    window.addEventListener("keydown", onKey);
-    wide.addEventListener("change", onWide);
+    document.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onWide);
-      toggle?.focus({ preventScroll: true });
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
     };
   }, [mobileOpen]);
 
-  const links = [
+  // 2 links to the left of the clock, 2 to the right — perfect symmetry
+  const linksLeft = [
     { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
+  ];
+  const linksRight = [
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
   ];
@@ -107,7 +99,8 @@ export default function Navbar() {
             style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
             aria-hidden
           />
-          {/* Left: wordmark + switcher */}
+
+          {/* LEFT: wordmark + switcher + 2 nav links */}
           <div className="platform-topbar-left">
             <Link
               href={lang === "sv" ? "/sv" : "/"}
@@ -122,6 +115,7 @@ export default function Navbar() {
                 }
                 (e.currentTarget as HTMLElement).blur();
                 window.dispatchEvent(new CustomEvent("budai:logo-click", { detail: { el: e.currentTarget } }));
+                closeAll();
               }}
             >
               <StilledevWordmark size="sm" />
@@ -154,22 +148,15 @@ export default function Navbar() {
                 <span>Labs</span>
               </Link>
             </nav>
-          </div>
 
-          {/* Center: Swedish clock — absolutely positioned for true visual center */}
-          <div className="platform-topbar-center">
-            <SwedishClock className="hidden sm:inline-flex" />
-          </div>
-
-          {/* Right: nav links + icons + CTA */}
-          <div className="platform-topbar-right">
-            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation">
+            {/* Left nav group — 2 links, desktop only */}
+            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (left)">
               <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
-              {links.map((l) => (
+              {linksLeft.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={closeAll}
                   aria-current={isLinkActive(l.id) ? "location" : undefined}
                   className={`platform-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
                 >
@@ -177,7 +164,31 @@ export default function Navbar() {
                 </a>
               ))}
             </nav>
-            <LangSwitcher variant="dropdown" />
+          </div>
+
+          {/* CENTER: Swedish clock — true visual center via grid middle column */}
+          <div className="platform-topbar-center">
+            <SwedishClock className="hidden sm:inline-flex" />
+          </div>
+
+          {/* RIGHT: 2 nav links + bell + lang + CTA */}
+          <div className="platform-topbar-right">
+            {/* Right nav group — 2 links, desktop only */}
+            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (right)">
+              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
+              {linksRight.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={closeAll}
+                  aria-current={isLinkActive(l.id) ? "location" : undefined}
+                  className={`platform-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
@@ -187,28 +198,26 @@ export default function Navbar() {
               <Bell size={15} />
               <span className="icon-dot" aria-hidden />
             </button>
+
+            <LangSwitcher variant="dropdown" className="hidden sm:inline-flex" />
+
             <MagneticButton strength={5} radius={60}>
-              <a href="#waitlist" className="btn-primary hidden sm:inline-flex">
+              <a href="#waitlist" className="btn-primary hidden sm:inline-flex" onClick={closeAll}>
                 <span>{t.nav.requestAccess}</span>
               </a>
             </MagneticButton>
 
-            {/* Mobile controls */}
-            <div className="flex items-center gap-1 md:hidden">
-              <a href="#playground" className="platform-action-btn primary" style={{ height: 30, padding: "0 10px", fontSize: 12 }}>
-                {lang === "sv" ? "Prova" : "Try"}
-              </a>
-              <button
-                ref={menuToggle}
-                aria-controls="mobile-navigation"
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className="platform-icon-btn"
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileOpen}
-              >
-                {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
+            {/* Mobile: hamburger */}
+            <button
+              ref={menuToggle}
+              aria-controls="mobile-navigation"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="platform-icon-btn md:hidden"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
       </motion.nav>
@@ -219,73 +228,42 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[55] md:hidden"
+            className="fixed inset-0 z-[55] sm:hidden"
           >
             <div
               className="absolute inset-0 bg-[#020205]/85 backdrop-blur-2xl"
               onClick={() => setMobileOpen(false)}
             />
             <div ref={mobileMenu} id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="relative pt-24 px-6 flex flex-col gap-1 max-h-screen overflow-y-auto pb-10">
-              {links.map((l, i) => (
+
+              {[...linksLeft, ...linksRight].map((l, i) => (
                 <motion.a
                   key={l.href}
                   href={l.href}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.04 }}
+                  transition={{ duration: 0.35, delay: 0.08 + i * 0.05, ease: [0.16, 1, 0.36, 1] }}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-4 py-3.5 text-lg rounded-xl transition-colors ${isLinkActive(l.id) ? "text-white bg-white/5 border border-accent-cyan/20" : "text-white/80 hover:text-white hover:bg-white/5"}`}
+                  className={`mobile-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
                 >
                   {l.label}
                 </motion.a>
               ))}
-              <motion.a
-                href={labsHref}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: links.length * 0.04 }}
-                onClick={() => setMobileOpen(false)}
-                className="px-4 py-3.5 text-lg rounded-xl transition-colors nav-labs-mobile"
+              <div className="mobile-nav-sep" />
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new Event("budai:whats-new"));
+                  setMobileOpen(false);
+                }}
+                className="mobile-nav-link"
               >
-                <span className="nav-labs-chip"><i aria-hidden="true" />Labs<ArrowUpRight size={15} aria-hidden="true" /></span>
-              </motion.a>
-
-              <div className="flex items-center gap-3 mt-4 px-4">
-                <Globe className="w-4 h-4 text-muted" />
-                <LangSwitcher variant="pill" />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 mt-3 px-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    window.dispatchEvent(new Event("budai:whats-new"));
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-white/85 hover:text-white"
-                >
-                  <Bell className="h-3.5 w-3.5 text-accent-cyan" />
-                  {lang === "sv" ? "Vad är nytt" : "What's new"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    window.dispatchEvent(new Event("budai:feedback"));
-                  }}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#82dce6]/25 bg-gradient-to-r from-[#82dce6]/[.09] to-white/[.025] px-3.5 py-2 text-xs font-medium text-white/90 transition-colors hover:border-[#82dce6]/45 hover:text-white"
-                >
-                  <MessageSquareText className="h-3.5 w-3.5 text-[#91e2e8]" aria-hidden="true" />
-                  {lang === "sv" ? "Skicka feedback" : "Send feedback"}
-                </button>
-              </div>
-
-              <a
-                href="#waitlist"
-                onClick={() => setMobileOpen(false)}
-                className="mt-4 btn-primary !py-3.5 text-center"
-              >
-                <span>{t.nav.requestAccess}</span>
+                <Bell size={16} aria-hidden />
+                <span>{lang === "sv" ? "Vad är nytt" : "What's new"}</span>
+              </button>
+              <LangSwitcher variant="dropdown" />
+              <a href="#waitlist" onClick={() => setMobileOpen(false)} className="btn-primary mt-3 justify-center">
+                {t.nav.requestAccess}
               </a>
             </div>
           </motion.div>

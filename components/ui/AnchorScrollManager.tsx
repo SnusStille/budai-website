@@ -4,22 +4,23 @@
  * AnchorScrollManager — reliable in-page anchor navigation for the BudAI home.
  *
  * Problem: native #hash scroll fires before the cinematic intro finishes and
- * before hero/playground layout settles, landing the user at the wrong offset.
+ * before hero/playground layout settles (negative margins, transforms,
+ * animation states all shift positions post-hydration).
  *
  * Strategy:
- *  - Disable automatic scroll restoration while the intro is playing so the
- *    browser can't yank us to a wrong position.
- *  - On mount and on hashchange, if there's an in-page hash, wait for the intro
- *    to finish (or run immediately if already done), then scroll cleanly with
- *    the correct topbar offset.
- *  - Intercept clicks on in-page anchor links so we drive all scroll motion,
- *    never the browser. Update URL via pushState (no native jump).
+ *  - Disable automatic scroll restoration so the browser can't pre-empt us.
+ *  - Intercept clicks on in-page anchors and drive the scroll ourselves.
+ *  - For the initial hash scroll: wait for intro to finish, then measure and
+ *    scroll in a tight rAF loop until the element's getBoundingClientRect
+ *    stabilizes (i.e. post-hydration transforms/margins have settled).
+ *  - Account for floating topbar with TOPBAR_OFFSET.
+ *  - Handle back/forward (popstate).
  *  - Respect prefers-reduced-motion.
  */
 import { useEffect, useRef } from "react";
 import { subscribeIntro, isIntroDone } from "@/components/effects/introState";
 
-const TOPBAR_OFFSET = 76; // 56px topbar + 20px breathing room
+const TOPBAR_OFFSET = 76;
 
 function scrollToId(id: string, behavior: ScrollBehavior) {
   const el = document.getElementById(id);
@@ -27,11 +28,6 @@ function scrollToId(id: string, behavior: ScrollBehavior) {
   const r = el.getBoundingClientRect();
   const y = Math.max(0, window.scrollY + r.top - TOPBAR_OFFSET);
   window.scrollTo({ top: y, behavior });
-  // Move focus for accessibility without triggering scroll
-  const prevTabIndex = el.getAttribute("tabindex");
-  el.setAttribute("tabindex", "-1");
-  (el as HTMLElement).focus({ preventScroll: true });
-  if (prevTabIndex === null) el.removeAttribute("tabindex");
   return true;
 }
 
@@ -41,11 +37,39 @@ function currentHashId(): string | null {
   return h.slice(1);
 }
 
+/** Scroll to target and keep re-checking position until it stabilizes or we time out.
+ *  Needed because the playground has a -110svh negative margin and transforms that
+ *  are applied post-hydration. */
+function scrollToIdStable(id: string, behavior: ScrollBehavior) {
+  let tries = 0;
+  let lastY = -1;
+  const attempt = () => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const y = Math.max(0, window.scrollY + r.top - TOPBAR_OFFSET);
+    // On first try, do smooth scroll; subsequent tries just correct if it drifted.
+    if (tries === 0) {
+      window.scrollTo({ top: y, behavior });
+    } else if (Math.abs(y - window.scrollY) > 8 && Math.abs(y - lastY) > 2) {
+      // Position moved — correct it
+      window.scrollTo({ top: y, behavior: "auto" });
+    } else {
+      return; // stable
+    }
+    lastY = y;
+    tries++;
+    if (tries < 20) {
+      requestAnimationFrame(attempt);
+    }
+  };
+  requestAnimationFrame(attempt);
+}
+
 export default function AnchorScrollManager() {
   const handledInitialRef = useRef(false);
 
   useEffect(() => {
-    // Disable automatic browser scroll restoration while we're managing it.
     if ("scrollRestoration" in history) {
       const prev = history.scrollRestoration;
       history.scrollRestoration = "manual";
@@ -58,24 +82,28 @@ export default function AnchorScrollManager() {
   useEffect(() => {
     const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const go = (behavior: ScrollBehavior) => {
+    const goInitial = () => {
+      if (handledInitialRef.current) return;
+      handledInitialRef.current = true;
       const id = currentHashId();
-      if (id) {
-        // Double rAF so rendering/layout settles
-        requestAnimationFrame(() => requestAnimationFrame(() => scrollToId(id, behavior)));
-      }
+      if (!id) return;
+      const behavior = reduced() ? "auto" : "smooth";
+      // Multiple attempts: immediately, after a tick, after delays to catch layout shifts
+      const doScroll = () => scrollToIdStable(id, behavior);
+      requestAnimationFrame(doScroll);
+      setTimeout(doScroll, 100);
+      setTimeout(doScroll, 400);
+      setTimeout(doScroll, 900);
+      setTimeout(doScroll, 1500);
     };
 
-    // Initial scroll
     if (!handledInitialRef.current && currentHashId()) {
-      handledInitialRef.current = true;
-      const behavior = reduced() ? "auto" : "smooth";
+      // Wait for intro to finish before scrolling
       if (isIntroDone()) {
-        setTimeout(() => go(behavior), 30);
+        goInitial();
       } else {
-        // Wait for cinematic intro to finish, then scroll
         const unsub = subscribeIntro(() => {
-          setTimeout(() => go(behavior), 150);
+          setTimeout(goInitial, 200);
           unsub();
         });
         return unsub;
@@ -97,14 +125,18 @@ export default function AnchorScrollManager() {
       if (window.location.hash !== href) {
         history.pushState(null, "", href);
       }
-      scrollToId(id, reduced() ? "auto" : "smooth");
+      scrollToIdStable(id, reduced() ? "auto" : "smooth");
     };
     document.addEventListener("click", onClick, true);
 
     // Handle back/forward to a hash
     const onPop = () => {
       const id = currentHashId();
-      if (id) requestAnimationFrame(() => requestAnimationFrame(() => scrollToId(id, "auto")));
+      if (id) {
+        requestAnimationFrame(() => {
+          setTimeout(() => scrollToIdStable(id, "auto"), 50);
+        });
+      }
     };
     window.addEventListener("popstate", onPop);
 
