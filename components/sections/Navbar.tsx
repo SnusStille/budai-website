@@ -23,13 +23,10 @@ export default function Navbar() {
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("");
   const [scrollProgress, setScrollProgress] = useState(0);
   const { lang, t } = useLang();
   const pathname = usePathname();
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const mobileMenu = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
@@ -54,22 +51,7 @@ export default function Navbar() {
     };
   }, []);
 
-  // Close menu on outside click or Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
+  const closeAll = () => setMobileOpen(false);
 
   // Focus trap / close for mobile menu
   useEffect(() => {
@@ -88,9 +70,12 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  const links = [
+  // 2 links to the left of the clock, 2 to the right — perfect symmetry
+  const linksLeft = [
     { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
+  ];
+  const linksRight = [
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
   ];
@@ -98,11 +83,6 @@ export default function Navbar() {
   const isOnBudai = !/\/labs/.test(pathname);
 
   const isLinkActive = (id: string) => active === id;
-
-  const closeAll = () => {
-    setMenuOpen(false);
-    setMobileOpen(false);
-  };
 
   return (
     <>
@@ -120,7 +100,7 @@ export default function Navbar() {
             aria-hidden
           />
 
-          {/* LEFT: 2 items (wordmark + switcher) */}
+          {/* LEFT: wordmark + switcher + 2 nav links */}
           <div className="platform-topbar-left">
             <Link
               href={lang === "sv" ? "/sv" : "/"}
@@ -168,71 +148,58 @@ export default function Navbar() {
                 <span>Labs</span>
               </Link>
             </nav>
+
+            {/* Left nav group — 2 links, desktop only */}
+            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (left)">
+              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
+              {linksLeft.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={closeAll}
+                  aria-current={isLinkActive(l.id) ? "location" : undefined}
+                  className={`platform-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
           </div>
 
-          {/* CENTER: Swedish clock, absolutely positioned for true visual center */}
+          {/* CENTER: Swedish clock — true visual center via grid middle column */}
           <div className="platform-topbar-center">
             <SwedishClock className="hidden sm:inline-flex" />
           </div>
 
-          {/* RIGHT: 2 items (menu button + primary CTA) */}
+          {/* RIGHT: 2 nav links + bell + lang + CTA */}
           <div className="platform-topbar-right">
-            {/* Desktop: menu dropdown */}
-            <div className="relative hidden sm:block" ref={menuRef}>
-              <button
-                ref={menuBtnRef}
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                className="platform-icon-btn"
-                aria-label={lang === "sv" ? "Meny" : "Menu"}
-                aria-expanded={menuOpen}
-                aria-haspopup="true"
-              >
-                {menuOpen ? <X size={17} /> : <Menu size={17} />}
-              </button>
-              <AnimatePresence>
-                {menuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.36, 1] }}
-                    className="platform-dropdown"
-                    role="menu"
-                  >
-                    {/* Section links */}
-                    <div className="platform-dropdown-group" role="group">
-                      {links.map((l) => (
-                        <a
-                          key={l.href}
-                          href={l.href}
-                          role="menuitem"
-                          onClick={closeAll}
-                          className={`platform-dropdown-item ${isLinkActive(l.id) ? "active" : ""}`}
-                        >
-                          {l.label}
-                        </a>
-                      ))}
-                    </div>
-                    <div className="platform-dropdown-sep" />
-                    {/* Secondary items */}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        window.dispatchEvent(new Event("budai:whats-new"));
-                        closeAll();
-                      }}
-                      className="platform-dropdown-item"
-                    >
-                      <Bell size={14} aria-hidden />
-                      <span>{lang === "sv" ? "Vad är nytt" : "What's new"}</span>
-                    </button>
-                    <LangSwitcher variant="dropdown" inMenu />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            {/* Right nav group — 2 links, desktop only */}
+            <nav className="platform-nav-group hidden md:flex" aria-label="Primary navigation (right)">
+              <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" />
+              {linksRight.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={closeAll}
+                  aria-current={isLinkActive(l.id) ? "location" : undefined}
+                  className={`platform-nav-link ${isLinkActive(l.id) ? "active" : ""}`}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
+              aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
+              className="platform-icon-btn hidden sm:inline-flex"
+            >
+              <Bell size={15} />
+              <span className="icon-dot" aria-hidden />
+            </button>
+
+            <LangSwitcher variant="dropdown" className="hidden sm:inline-flex" />
 
             <MagneticButton strength={5} radius={60}>
               <a href="#waitlist" className="btn-primary hidden sm:inline-flex" onClick={closeAll}>
@@ -245,7 +212,7 @@ export default function Navbar() {
               ref={menuToggle}
               aria-controls="mobile-navigation"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="platform-icon-btn sm:hidden"
+              className="platform-icon-btn md:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
             >
@@ -268,7 +235,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
             />
             <div ref={mobileMenu} id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="relative pt-24 px-6 flex flex-col gap-1 max-h-screen overflow-y-auto pb-10">
-              {links.map((l, i) => (
+
+              {[...linksLeft, ...linksRight].map((l, i) => (
                 <motion.a
                   key={l.href}
                   href={l.href}
