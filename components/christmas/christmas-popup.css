@@ -1,72 +1,36 @@
 /* Stilledev Christmas popup — matches existing dark glass / cyan / purple brand */
 
-/* ── Floating action button ── */
+/* ── Floating action button — toned down (less is more): dark glass, subtle gold, no loud badge/pulse.
+    Sits above the Feedback FAB so they don't overlap. ── */
 .xmas-fab {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 72px;
   z-index: 70;
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(232, 194, 120, 0.35);
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255,241,207,0.3), transparent 50%),
-    linear-gradient(135deg, #e8c278, #b8892e);
-  color: #1a0f00;
+  border: 1px solid rgba(232, 194, 120, 0.2);
+  background: rgba(8, 10, 18, 0.8);
+  color: rgba(232, 194, 120, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow:
-    0 8px 32px rgba(232, 194, 120, 0.35),
-    0 2px 8px rgba(0,0,0,0.4),
-    inset 0 1px 0 rgba(255,255,255,0.3);
-  transition: box-shadow 0.3s, border-color 0.3s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.2s ease;
 }
 .xmas-fab:hover {
-  box-shadow:
-    0 12px 40px rgba(232, 194, 120, 0.5),
-    0 4px 12px rgba(0,0,0,0.4),
-    inset 0 1px 0 rgba(255,255,255,0.4);
+  color: rgba(232, 194, 120, 1);
+  border-color: rgba(232, 194, 120, 0.4);
+  background: rgba(14, 16, 24, 0.9);
 }
-.xmas-fab-pulse {
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px solid rgba(232, 194, 120, 0.5);
-  animation: fab-pulse 2s ease-out infinite;
-}
-@keyframes fab-pulse {
-  0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-.xmas-fab-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #00e5ff, #7c5cff);
-  color: #000;
-  font-size: 10px;
-  font-weight: 800;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #020205;
-  box-shadow: 0 0 12px rgba(0,229,255,0.5);
-}
-.xmas-fab-badge.xmas-fab-teaser {
-  background: linear-gradient(135deg, #c9a86a, #8a6d3b);
-  color: #fff;
-  font-size: 9px;
-  animation: xmas-teaser-pulse 2s ease-in-out infinite;
-  box-shadow: 0 0 10px rgba(201,168,106,0.5);
-}
+.xmas-fab svg { width: 18px; height: 18px; }
+/* Pulse and badges removed — visual noise */
+.xmas-fab-pulse { display: none !important; }
+.xmas-fab-badge { display: none !important; }
 @keyframes xmas-teaser-pulse {
   0%,100% { transform: scale(1); }
   50% { transform: scale(1.08); }
