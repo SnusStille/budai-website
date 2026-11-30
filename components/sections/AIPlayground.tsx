@@ -60,7 +60,6 @@ import {
   ThumbsUp,
   ThumbsDown,
   Share2,
-  Globe2,
   Settings2,
   ChevronDown,
   Command,
@@ -686,6 +685,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
     }
   }, [workspaceOwner]);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [phoneOptionsOpen, setPhoneOptionsOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -2232,7 +2232,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                       type="button"
                       onClick={() => stopAll()}
                       aria-label={lang === "sv" ? "Stoppa svaret" : "Stop response"}
-                      className="p-2 rounded-lg border border-red-500/25 text-red-300"
+                      className="p-2 rounded-lg text-red-300/80 hover:text-red-200 hover:bg-red-500/10"
                       title="Stop"
                     >
                       <StopCircle className="w-4 h-4" />
@@ -2242,68 +2242,13 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                       type="button"
                       onClick={() => void newChat()}
                       aria-label={lang === "sv" ? "Starta ny chatt" : "Start new chat"}
-                      className="p-2 rounded-lg border border-white/[0.06] text-muted hover:text-white"
+                      className="p-2 rounded-lg text-muted hover:text-white hover:bg-white/5"
                       title={lang === "sv" ? "Ny chatt" : "New chat"}
                     >
                       <MessageSquarePlus className="w-4 h-4" />
                     </button>
                   )}
-                  {!phoneOnly && <button
-                    type="button"
-                    onClick={exportThread}
-                    disabled={!messages.length}
-                    aria-label={lang === "sv" ? "Exportera tråd (.md)" : "Export thread (.md)"}
-                    className="p-2 rounded-lg border border-white/[0.06] text-muted hover:text-white disabled:opacity-30"
-                    title={lang === "sv" ? "Exportera tråd (.md) · ⌘E" : "Export thread (.md) · ⌘E"}
-                  >
-                    <Download className="w-4 h-4" />
-                  </button>}
-                  <details className="relative hidden sm:block">
-                    <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg border border-white/[0.06] px-2.5 py-2 text-[11px] font-medium text-muted hover:text-white [&::-webkit-details-marker]:hidden">
-                      {lang === "sv" ? "Exportera" : "Export"} ▾
-                    </summary>
-                    <div className="absolute right-0 z-30 mt-1 w-40 rounded-xl border border-white/10 bg-[#07070e]/95 p-1 shadow-2xl backdrop-blur-xl">
-                      {[
-                        { label: lang === "sv" ? "Kopiera chatt (privat)" : "Copy chat (private)", run: () => void copyThread() },
-                        { label: "Word (.doc)", run: () => exportRich("doc") },
-                        { label: "PDF", run: () => exportRich("pdf") },
-                        { label: lang === "sv" ? "Dela länk" : "Share link", run: () => void shareThread() },
-                      ].map((it) => (
-                        <button
-                          key={it.label}
-                          type="button"
-                          disabled={!messages.length}
-                          onClick={(e) => {
-                            it.run();
-                            e.currentTarget.closest("details")?.removeAttribute("open");
-                          }}
-                          className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white/85 hover:bg-white/5 disabled:opacity-30"
-                        >
-                          {it.label}
-                        </button>
-                      ))}
-                    </div>
-                  </details>
-                  <button
-                    type="button"
-                    onClick={() => setShowShortcuts(true)}
-                    aria-label={lang === "sv" ? "Tangentbordsgenvägar" : "Keyboard shortcuts"}
-                    className="hidden sm:inline-flex p-2 rounded-lg border border-white/[0.06] text-muted hover:text-white"
-                    title={lang === "sv" ? "Genvägar · ⌘/" : "Shortcuts · ⌘/"}
-                  >
-                    <Command className="w-4 h-4" />
-                  </button>
-                  {auth.isMember ? (
-                    <button
-                      type="button"
-                      onClick={() => void auth.signOut()}
-                      aria-label={lang === "sv" ? "Logga ut" : "Sign out"}
-                      className="p-2 rounded-lg border border-white/[0.06] text-muted hover:text-white"
-                      title="Sign out"
-                    >
-                      <LogOut className="w-4 h-4" />
-                    </button>
-                  ) : (
+                  {!auth.isMember && !phoneOnly && (
                     <button
                       type="button"
                       onClick={() => auth.openAuth()}
@@ -2316,12 +2261,64 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                   )}
                   <button
                     type="button"
-                    aria-label={expanded ? "Minimize Playground" : "Expand Playground"}
+                    aria-label={expanded ? "Minimera" : "Maximera"}
                     onClick={() => setExpanded((e) => !e)}
-                    className="p-2 rounded-lg border border-white/[0.06] text-muted hover:text-white inline-flex"
+                    className="p-2 rounded-lg text-muted hover:text-white hover:bg-white/5"
                   >
                     {expanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                   </button>
+                  {/* Meatball menu — secondary actions tucked away to reduce noise */}
+                  <details className="relative pg-header-more">
+                    <summary
+                      className="flex cursor-pointer list-none items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-white hover:bg-white/5 [&::-webkit-details-marker]:hidden"
+                      aria-label={lang === "sv" ? "Fler alternativ" : "More options"}
+                    >
+                      <span className="flex gap-0.5" aria-hidden>
+                        <span className="w-1 h-1 rounded-full bg-current" />
+                        <span className="w-1 h-1 rounded-full bg-current" />
+                        <span className="w-1 h-1 rounded-full bg-current" />
+                      </span>
+                    </summary>
+                    <div className="absolute right-0 z-30 mt-1 w-48 rounded-xl border border-white/[0.08] bg-[#07070e]/95 p-1 shadow-2xl backdrop-blur-xl">
+                      {auth.isMember && (
+                        <button
+                          type="button"
+                          onClick={(e) => { void auth.signOut(); e.currentTarget.closest("details")?.removeAttribute("open"); }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-white/80 hover:bg-white/5"
+                        >
+                          <LogOut className="w-3.5 h-3.5 opacity-70" />
+                          {lang === "sv" ? "Logga ut" : "Sign out"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={!messages.length}
+                        onClick={(e) => { exportThread(); e.currentTarget.closest("details")?.removeAttribute("open"); }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-white/80 hover:bg-white/5 disabled:opacity-30"
+                      >
+                        <Download className="w-3.5 h-3.5 opacity-70" />
+                        {lang === "sv" ? "Exportera (.md)" : "Export (.md)"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!messages.length}
+                        onClick={(e) => { void copyThread(); e.currentTarget.closest("details")?.removeAttribute("open"); }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-white/80 hover:bg-white/5 disabled:opacity-30"
+                      >
+                        <Copy className="w-3.5 h-3.5 opacity-70" />
+                        {lang === "sv" ? "Kopiera chatt" : "Copy chat"}
+                      </button>
+                      <div className="my-1 h-px bg-white/5" />
+                      <button
+                        type="button"
+                        onClick={(e) => { setShowShortcuts(true); e.currentTarget.closest("details")?.removeAttribute("open"); }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-white/80 hover:bg-white/5"
+                      >
+                        <Command className="w-3.5 h-3.5 opacity-70" />
+                        {lang === "sv" ? "Genvägar" : "Shortcuts"} <span className="ml-auto text-[10px] text-muted/50 font-mono">⌘/</span>
+                      </button>
+                    </div>
+                  </details>
                 </div>
               </div>
 
@@ -2330,84 +2327,89 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                 {savedWorkspace && !temporary && <><button type="button" className="text-accent-cyan hover:text-white" onClick={resumeSavedDraft}>{lang === "sv" ? "Öppna sparat utkast" : "Open saved draft"}</button><button type="button" className="text-white/60 hover:text-white" onClick={removeSavedDraft}>{lang === "sv" ? "Radera sparat" : "Delete saved"}</button><span className="hidden sm:inline">{lang === "sv" ? "Endast på denna enhet" : "On this device only"}</span></>}
               </div>}
               {intentId === "research" && <p className="px-3 py-2 text-xs text-white/70 border-b border-white/[0.06]" role="status">{lang === "sv" ? "Research strukturerar analysen men söker inte på webben. Kontrollera fakta och källor själv." : "Research structures the analysis but does not search the web. Verify facts and sources yourself."}</p>}
-              {/* Intent + controls strip — ChatGPT/Claude/Perplexity-inspired, honest */}
-              <div className="flex flex-col gap-2 px-2.5 sm:px-3 py-2 border-b border-white/[0.06] bg-gradient-to-b from-black/35 to-black/15 shrink-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div className={phoneOnly ? "phone-intent-list" : "contents"} role={phoneOnly ? "group" : undefined} aria-label={phoneOnly ? (lang === "sv" ? "Välj läge" : "Choose mode") : undefined}>
-                  {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).map((it) => (
-                    <button
-                      key={it.id}
-                      type="button"
-                      title={it.hint}
-                      aria-pressed={intentId === it.id}
-                      onClick={() => {
-                        setIntentId(it.id);
-                        setMode(it.id === "dual" ? "dual" : mode === "concise" ? "concise" : "single");
-                      }}
-                      className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
-                        intentId === it.id
-                          ? "bg-gradient-to-r from-accent-cyan/20 to-accent-purple/20 border-accent-cyan/40 text-white shadow-[0_0_20px_rgba(0,229,255,0.12)]"
-                          : "border-white/[0.08] text-muted hover:text-white hover:border-white/20 bg-white/[0.02]"
-                      }`}
-                    >
-                      {it.label}
-                    </button>
-                  ))}
-                  </div>
-                  <div className="ml-auto flex items-center gap-1.5" data-phone-answer-controls={phoneOnly || undefined}>
-                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono text-accent-cyan/80 border border-accent-cyan/20 bg-accent-cyan/5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />
-                      {modelOptions.length>1?<select aria-label={lang==="sv"?"AI-modell":"AI model"} value={modelTier} onChange={e=>{const id=e.target.value as "quality"|"fast"|"deep";setModelTier(id);try{localStorage.setItem("budai_model_tier",id);}catch{/* optional */}}} className="pg-model-picker">{modelOptions.map(o=><option key={o.id} value={o.id}>{lang==="sv"?({quality:"Kvalitet",fast:"Snabb",deep:"Djup"}[o.id]):o.label}</option>)}</select>:"BudAI Core"}
-                    </span>
-                    <div
-                      className="flex p-0.5 rounded-full bg-black/50 border border-white/[0.08]"
-                      role="group"
-                      aria-label={lang === "sv" ? "Svarspråk" : "Answer language"}
-                    >
-                      {(["en", "sv"] as const).map((code) => (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => setAnswerLang(code)}
-                          aria-pressed={answerLang === code}
-                          className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                            answerLang === code
-                              ? "bg-gradient-to-r from-accent-cyan to-accent-purple text-white"
-                              : "text-muted/70 hover:text-white"
-                          }`}
-                        >
-                          {code.toUpperCase()}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setMode((m) => (m === "concise" ? "single" : "concise"))}
-                      aria-pressed={mode === "concise"}
-                      data-phone-short={phoneOnly || undefined}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-medium border ${
-                        mode === "concise"
-                          ? "border-accent-purple/40 text-accent-purple bg-accent-purple/10"
-                          : "border-white/[0.06] text-muted hover:text-white"
-                      }`}
-                      title={lang === "sv" ? "Korta svar" : "Concise replies"}
-                    >
-                      {lang === "sv" ? "Kort" : "Short"}
-                    </button>
-                  </div>
+              {/* Intent + controls strip — clean 5-mode pill bar. Secondary controls
+                  (model, language, short) are tucked into a single options toggle
+                  accessed via the gear button on the right. */}
+              <div className="flex items-center gap-1.5 px-3 py-2 border-b border-white/[0.04] shrink-0">
+                <div className={phoneOnly ? "phone-intent-list flex-1" : "contents"} role={phoneOnly ? "group" : undefined} aria-label={phoneOnly ? (lang === "sv" ? "Välj läge" : "Choose mode") : undefined}>
+                {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).map((it) => (
+                  <button
+                    key={it.id}
+                    type="button"
+                    title={it.hint}
+                    aria-pressed={intentId === it.id}
+                    onClick={() => {
+                      setIntentId(it.id);
+                      setMode(it.id === "dual" ? "dual" : mode === "concise" ? "concise" : "single");
+                    }}
+                    className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors ${
+                      intentId === it.id
+                        ? "text-accent-cyan"
+                        : "text-muted/60 hover:text-white/90"
+                    }`}
+                  >
+                    {it.label}
+                  </button>
+                ))}
                 </div>
-                <div data-phone-mode-hint={phoneOnly || undefined} className="flex items-center gap-2 text-[10px] text-muted/50 px-0.5">
-                  <Globe2 className="w-3 h-3" />
-                  <span className="truncate">
-                    {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).find((x) => x.id === intentId)?.hint ||
-                      (lang === "sv" ? "Välj läge ovan" : "Pick a mode above")}
-                  </span>
-                  {phoneOnly && <span className="phone-mode-swipe" aria-hidden="true">↔ {lang === "sv" ? "Dra" : "Swipe"}</span>}
-                  <span className="ml-auto font-mono text-muted/40 hidden sm:inline">
-                    {lang === "sv" ? "⌘/ genvägar · ⌘K meny" : "⌘/ shortcuts · ⌘K menu"}
-                  </span>
-                </div>
+                {/* Mode hint (shown when an intent is picked) */}
+                <span className="hidden sm:inline text-[11px] text-muted/40 ml-1 truncate max-w-[200px]">
+                  {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).find((x) => x.id === intentId)?.hint}
+                </span>
+                <span className="flex-1" aria-hidden />
+                {/* Secondary options toggle */}
+                <button
+                  type="button"
+                  aria-pressed={optionsOpen}
+                  onClick={() => setOptionsOpen(v => !v)}
+                  aria-label={lang === "sv" ? "Fler inställningar" : "More settings"}
+                  className={`p-1.5 rounded-lg text-[11px] ${optionsOpen ? "text-accent-cyan bg-accent-cyan/10" : "text-muted/50 hover:text-white/80"}`}
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                </button>
               </div>
+              {/* Expandable secondary options row */}
+              {optionsOpen && (
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-white/[0.04] text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-accent-cyan/80">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
+                    {modelOptions.length>1?<select aria-label={lang==="sv"?"AI-modell":"AI model"} value={modelTier} onChange={e=>{const id=e.target.value as "quality"|"fast"|"deep";setModelTier(id);try{localStorage.setItem("budai_model_tier",id);}catch{/* optional */}}} className="pg-model-picker bg-transparent outline-none">{modelOptions.map(o=><option key={o.id} value={o.id}>{lang==="sv"?({quality:"Kvalitet",fast:"Snabb",deep:"Djup"}[o.id]):o.label}</option>)}</select>:"BudAI Core"}
+                  </span>
+                  <div
+                    className="flex p-0.5 rounded-full bg-white/[0.03] border border-white/[0.06]"
+                    role="group"
+                    aria-label={lang === "sv" ? "Svarspråk" : "Answer language"}
+                  >
+                    {(["en", "sv"] as const).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setAnswerLang(code)}
+                        aria-pressed={answerLang === code}
+                        className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                          answerLang === code
+                            ? "bg-accent-cyan/15 text-accent-cyan"
+                            : "text-muted/60 hover:text-white"
+                        }`}
+                      >
+                        {code.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMode((m) => (m === "concise" ? "single" : "concise"))}
+                    aria-pressed={mode === "concise"}
+                    className={`px-2 py-1 rounded-md text-[10px] font-medium ${
+                      mode === "concise"
+                        ? "text-accent-cyan bg-accent-cyan/10"
+                        : "text-muted/60 hover:text-white"
+                    }`}
+                  >
+                    {lang === "sv" ? "Korta svar" : "Short replies"}
+                  </button>
+                </div>
+              )}
 
               {/* Messages / empty */}
               <div
@@ -3063,6 +3065,16 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                     </button>
                   </div>
                 )}
+                {/* Desktop: compact usage indicator (quiet) */}
+                {!phoneOnly && (
+                  <div className="flex items-center justify-between px-1 pt-1 text-[10px] text-muted/40">
+                    <DailyUsageMeter rem={rem} lim={lim} sv={lang === "sv"} interactive={false} compact />
+                    {persona !== "default" && (
+                      <span className="text-accent-cyan/70">{PERSONAS.find(p => p.id === persona)?.[lang]}</span>
+                    )}
+                  </div>
+                )}
+                {/* Mobile: composer bar */}
                 {phoneOnly && <div className="phone-composer-bar">
                   <button type="button" className="phone-options-toggle" aria-expanded={phoneOptionsOpen} aria-controls="phone-chat-options" onClick={() => setPhoneOptionsOpen(open => !open)}>
                     <Settings2 size={15} aria-hidden="true" />
@@ -3093,7 +3105,6 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                     <button type="button" onClick={() => setVoiceOpen(true)} className="rounded-full border border-white/[0.08] px-3 py-1 text-[11px] text-muted hover:text-white transition-colors">
                       {lang === "sv" ? "Röstläge" : "Voice mode"}
                     </button>
-                    {!phoneOnly && <DailyUsageMeter rem={rem} lim={lim} sv={lang === "sv"} />}
                   </div>
                 </div>
                 <VoiceOrb
@@ -3222,55 +3233,49 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                           : "Message BudAI…"
                     }
                     disabled={busy}
-                    className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.09] text-sm text-white placeholder:text-muted/60 focus:outline-none focus:border-accent-cyan/40 resize-none min-h-[44px] max-h-[140px]"
+                    className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] text-[14px] text-white placeholder:text-muted/50 focus:outline-none focus:border-accent-cyan/30 resize-none min-h-[44px] max-h-[140px]"
                   />
+                  {/* Surprise/inspire — icon-only to save space */}
                   {!phoneOnly && <button
                     type="button"
                     onClick={runInspire}
                     disabled={busy}
-                    title={lang === "sv" ? "Inspirera — överraskningsprompt" : "Surprise — random strong prompt"}
-                    className={`shrink-0 h-11 px-2.5 sm:px-3 rounded-2xl border flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
+                    aria-label={lang === "sv" ? "Inspirera mig" : "Surprise me"}
+                    title={lang === "sv" ? "Inspirera mig" : "Surprise me"}
+                    className={`shrink-0 h-11 w-11 rounded-xl flex items-center justify-center transition-colors ${
                       inspireSpin
-                        ? "border-accent-purple/50 bg-accent-purple/20 text-accent-purple"
-                        : "border-white/[0.1] bg-white/[0.03] text-muted hover:text-accent-cyan hover:border-accent-cyan/30"
+                        ? "text-accent-cyan bg-accent-cyan/10"
+                        : "text-muted/50 hover:text-accent-cyan hover:bg-accent-cyan/5"
                     } disabled:opacity-40`}
                   >
-                    <Dices className={`w-3.5 h-3.5 ${inspireSpin ? "animate-spin" : ""}`} />
-                    <span className="hidden sm:inline">{lang === "sv" ? "Inspirera" : "Surprise"}</span>
+                    <Dices className={`w-4 h-4 ${inspireSpin ? "animate-spin" : ""}`} />
                   </button>}
                   {busy ? (
                     <button
                       type="button"
                       onClick={() => stopAll()}
-                      aria-label={lang === "sv" ? "Avbryt generering" : "Cancel generation"}
-                      className="shrink-0 h-11 px-3.5 rounded-2xl border border-red-400/30 text-red-200"
+                      aria-label={lang === "sv" ? "Avbryt" : "Stop"}
+                      className="shrink-0 h-11 w-11 rounded-xl flex items-center justify-center text-red-300/70 hover:text-red-200 hover:bg-red-500/10"
                     >
                       <StopCircle className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
                       type="submit"
-                      aria-label={lang === "sv" ? "Skicka meddelande" : "Send message"}
+                      aria-label={lang === "sv" ? "Skicka" : "Send"}
                       disabled={(!input.trim() && !attach) || busy}
-                      className="shrink-0 h-11 px-3.5 sm:px-4 rounded-2xl bg-gradient-to-r from-accent-cyan to-accent-purple text-white disabled:opacity-40 flex items-center shadow-[0_0_20px_rgba(0,229,255,0.25)] hover:shadow-[0_0_28px_rgba(0,229,255,0.4)] transition-shadow"
+                      className="pg-send-btn shrink-0 h-11 w-11 rounded-xl flex items-center justify-center disabled:opacity-30"
                     >
                       <Send className="w-4 h-4" />
                     </button>
                   )}
                 </form>
-                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted/40 px-0.5">
-                  <span className="inline-flex items-center gap-1">
-                    <Shield className="w-3 h-3" />
-                    {auth.isGuest
-                      ? lang === "sv"
-                        ? "Gästgräns"
-                        : "Guest limits"
-                      : lang === "sv"
-                        ? "Kontoläge"
-                        : "Account"}
-                  </span>
-                  <span>{lang === "sv" ? "Skriv inga känsliga uppgifter under previewn" : "Don't enter sensitive data during the preview"}</span>
-
+                {/* Footer hints — very subtle, single line */}
+                <div className="mt-1 flex items-center gap-3 text-[10px] text-muted/30 px-1">
+                  {auth.isGuest && (
+                    <span>{rem}/{lim} {lang === "sv" ? "idag" : "today"}</span>
+                  )}
+                  <span className="ml-auto">{lang === "sv" ? "Preview — dela inte känslig data" : "Preview — don't share sensitive data"}</span>
                 </div>
               </div>
             </div>

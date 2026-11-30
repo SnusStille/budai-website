@@ -2235,6 +2235,71 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   padding: 0 4px !important;
   gap: 6px !important;
 }
+
+/* ── Send button — clean solid aqua circle ── */
+.pg-send-btn {
+  background: var(--aqua);
+  color: #04111a;
+  box-shadow: 0 2px 8px rgba(0,229,255,0.2);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.pg-send-btn:hover:not(:disabled) {
+  box-shadow: 0 4px 14px rgba(0,229,255,0.3);
+  transform: translateY(-1px);
+}
+.pg-send-btn:active:not(:disabled) { transform: scale(0.95); }
+
+/* ── Mode pills — text-only, no fill except active ── */
+.playground-surface [role="group"] button[aria-pressed],
+.playground-surface button[aria-pressed][class*="rounded-full"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  box-shadow: none !important;
+  color: rgba(255,255,255,0.5) !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  transition: color 0.15s ease !important;
+}
+.playground-surface button[aria-pressed="true"] {
+  color: var(--aqua) !important;
+  background: transparent !important;
+}
+
+/* ── Header meatball menu positioning ── */
+.pg-header-more[open] summary { color: rgba(255,255,255,0.9); }
+.pg-header-more > div {
+  animation: pg-fade-in 0.15s ease;
+}
+@keyframes pg-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Usage meter in composer: extra quiet ── */
+.playground-surface [class*="DailyUsageMeter"],
+.playground-surface [class*="daily-usage"] {
+  opacity: 0.5 !important;
+}
+.playground-surface [class*="DailyUsageMeter"]:hover {
+  opacity: 1 !important;
+}
+
+/* ── Tools popover (+): flatter ── */
+.playground-surface [data-phone-tools] {
+  background: rgba(8,10,18,0.9) !important;
+  border-radius: 10px !important;
+  padding: 4px !important;
+  gap: 2px !important;
+}
+
+/* ── Empty state: even quieter ── */
+.playground-surface [data-playground-surface] .inline-flex:has(.animate-pulse) {
+  /* "Developer preview" badge even smaller */
+  font-size: 9px !important;
+  opacity: 0.7 !important;
+}
 .playground-surface [role="group"][aria-label*="Persona"] label {
   background: rgba(255,255,255,0.02) !important;
   border-color: var(--border-ghost) !important;
