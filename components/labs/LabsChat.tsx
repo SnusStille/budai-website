@@ -1886,14 +1886,14 @@ export default function LabsChat() {
           </div>
         )}
 
-        {/* Spacer to ensure footer never hides under the sticky input's gradient fade */}
-        <div style={{ height: 32, flexShrink: 0 }} aria-hidden />
-
-        {/* Full Labs footer (inside main so sticky input transitions smoothly into it) */}
-        <div className="labs-footer-breakout">
-          <LabsFooter journeyStage={journeyStage} />
-        </div>
+        {/* Spacer to ensure content never hides under anything */}
+        <div style={{ height: 48, flexShrink: 0 }} aria-hidden />
       </main>
+
+      {/* Full-width footer — outside main (which is capped at 720px) so it spans the page */}
+      <div className="labs-footer-breakout">
+        <LabsFooter journeyStage={journeyStage} />
+      </div>
 
       {/* ⌘K shortcut hint — appears after interaction, hides when chat is active */}
       {isChatActive && (

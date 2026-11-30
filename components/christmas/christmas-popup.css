@@ -1,34 +1,28 @@
 /* Stilledev Christmas popup — matches existing dark glass / cyan / purple brand */
 
-/* ── Floating action button — toned down (less is more): dark glass, subtle gold, no loud badge/pulse.
-    Sits above the Feedback FAB so they don't overlap. ── */
+/* ── Christmas button: subtle top-right icon, next to header buttons ── */
 .xmas-fab {
   position: fixed;
-  right: 20px;
-  bottom: 72px;
-  z-index: 70;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(232, 194, 120, 0.2);
-  background: rgba(8, 10, 18, 0.8);
-  color: rgba(232, 194, 120, 0.7);
+  top: 12px;
+  right: 170px;
+  z-index: 55;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(232, 194, 120, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.2s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 .xmas-fab:hover {
-  color: rgba(232, 194, 120, 1);
-  border-color: rgba(232, 194, 120, 0.4);
-  background: rgba(14, 16, 24, 0.9);
+  color: rgba(232, 194, 120, 0.9);
+  background: rgba(232, 194, 120, 0.08);
 }
-.xmas-fab svg { width: 18px; height: 18px; }
-/* Pulse and badges removed — visual noise */
+.xmas-fab svg { width: 16px; height: 16px; }
 .xmas-fab-pulse { display: none !important; }
 .xmas-fab-badge { display: none !important; }
 @keyframes xmas-teaser-pulse {
@@ -36,8 +30,8 @@
   50% { transform: scale(1.08); }
 }
 
-@media (max-width: 640px) {
-  .xmas-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; }
+@media (max-width: 767px) {
+  .xmas-fab { right: 56px; top: 12px; }
 }
 
 /* ── Backdrop ── */

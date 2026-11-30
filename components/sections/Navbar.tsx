@@ -98,7 +98,7 @@ export default function Navbar() {
             aria-hidden
           />
 
-          {/* LEFT column: wordmark + switcher (no nav links here) */}
+          {/* LEFT column: wordmark + BudAI/Labs switcher, flush together */}
           <div className="platform-topbar-left">
             <Link
               href={lang === "sv" ? "/sv" : "/"}
@@ -119,11 +119,7 @@ export default function Navbar() {
               <StilledevWordmark size="sm" />
               {busy && <span className="platform-busy-dot" aria-label="Thinking" />}
             </Link>
-          </div>
 
-          {/* CENTER column: site switcher (BudAI / Labs) + ALL 4 nav links,
-              absolutely centered in the viewport via grid 1fr-auto-1fr. */}
-          <div className="platform-topbar-center">
             <nav
               className="labs-switcher"
               aria-label={lang === "sv" ? "Sidonavigering" : "Site navigation"}
@@ -148,7 +144,10 @@ export default function Navbar() {
                 <span>Labs</span>
               </Link>
             </nav>
+          </div>
 
+          {/* CENTER column: ALL 4 nav links, centered in the viewport */}
+          <div className="platform-topbar-center">
             <nav className="platform-nav-center hidden md:flex" aria-label="Primary navigation">
               <SlidingIndicator itemSelector=".platform-nav-link" activeClass="active" indicatorClass="platform-nav-indicator" />
               {navLinks.map((l) => (

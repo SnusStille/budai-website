@@ -685,6 +685,8 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
     }
   }, [workspaceOwner]);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeMenuRef = useRef<HTMLDetailsElement | null>(null);
   const [phoneOptionsOpen, setPhoneOptionsOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -1644,6 +1646,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
         if (memoryOpen) { setMemoryOpen(false); return; }
         if (showShortcuts) { setShowShortcuts(false); return; }
         if (toolsOpen) { setToolsOpen(false); return; }
+        if (modeMenuOpen) { setModeMenuOpen(false); if (modeMenuRef.current) modeMenuRef.current.open = false; return; }
         if (workspace && workspaceVisible) { setWorkspaceVisible(false); return; }
         if (mobileDrawer) { setMobileDrawer(false); return; }
         if (activeRequestRef.current) cancelActiveRequest(true);
@@ -2357,31 +2360,50 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                 {savedWorkspace && !temporary && <><button type="button" className="text-accent-cyan hover:text-white" onClick={resumeSavedDraft}>{lang === "sv" ? "Öppna sparat utkast" : "Open saved draft"}</button><button type="button" className="text-white/60 hover:text-white" onClick={removeSavedDraft}>{lang === "sv" ? "Radera sparat" : "Delete saved"}</button><span className="hidden sm:inline">{lang === "sv" ? "Endast på denna enhet" : "On this device only"}</span></>}
               </div>}
               {intentId === "research" && <p className="px-3 py-2 text-xs text-white/70 border-b border-white/[0.06]" role="status">{lang === "sv" ? "Research strukturerar analysen men söker inte på webben. Kontrollera fakta och källor själv." : "Research structures the analysis but does not search the web. Verify facts and sources yourself."}</p>}
-              {/* Intent + controls strip — clean single row:
-                  5 mode pills on the left, model/language/short tucked on the right */}
-              <div className="flex items-center gap-1 px-3 py-1.5 border-b border-white/[0.04] shrink-0 overflow-x-auto scrollbar-none">
-                <div className={phoneOnly ? "phone-intent-list flex items-center gap-0.5" : "flex items-center gap-0.5"} role={phoneOnly ? "group" : undefined} aria-label={phoneOnly ? (lang === "sv" ? "Välj läge" : "Choose mode") : undefined}>
-                {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).map((it) => (
-                  <button
-                    key={it.id}
-                    type="button"
-                    title={it.hint}
-                    aria-pressed={intentId === it.id}
-                    onClick={() => {
-                      setIntentId(it.id);
-                      setMode(it.id === "dual" ? "dual" : mode === "concise" ? "concise" : "single");
-                    }}
-                    className={`px-2.5 py-1 rounded-md text-[12px] font-medium transition-colors whitespace-nowrap ${
-                      intentId === it.id
-                        ? "text-accent-cyan"
-                        : "text-muted/50 hover:text-white/85"
-                    }`}
+              {/* Controls strip: single Mode dropdown + model / language / short on the right */}
+              <div className="flex items-center gap-1 px-3 py-1.5 border-b border-white/[0.04] shrink-0">
+                {/* Single Mode dropdown — replaces the 5-pill clutter */}
+                <details
+                  ref={modeMenuRef}
+                  className="relative pg-mode-menu"
+                  open={modeMenuOpen}
+                  onToggle={(e) => setModeMenuOpen((e.currentTarget as HTMLDetailsElement).open)}
+                >
+                  <summary
+                    className="flex cursor-pointer list-none items-center gap-1 px-2 py-1 rounded-md text-[12px] text-white/80 hover:bg-white/5 [&::-webkit-details-marker]:hidden"
+                    aria-label={lang === "sv" ? "Välj läge" : "Choose mode"}
                   >
-                    {it.label}
-                  </button>
-                ))}
-                </div>
-                <span className="w-px h-3.5 bg-white/[0.06] mx-1.5 shrink-0" aria-hidden />
+                    <span className="text-accent-cyan">
+                      {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).find((x) => x.id === intentId)?.label}
+                    </span>
+                    <ChevronDown className={`w-3 h-3 text-muted/60 transition-transform ${modeMenuOpen ? "rotate-180" : ""}`} />
+                  </summary>
+                  <div className="absolute left-0 z-30 mt-1 w-44 rounded-lg border border-white/[0.08] bg-[#07070e]/95 p-1 shadow-2xl backdrop-blur-xl">
+                    {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).map((it) => (
+                      <button
+                        key={it.id}
+                        type="button"
+                        onClick={() => {
+                          setIntentId(it.id);
+                          setMode(it.id === "dual" ? "dual" : mode === "concise" ? "concise" : "single");
+                          setModeMenuOpen(false);
+                          if (modeMenuRef.current) modeMenuRef.current.open = false;
+                        }}
+                        className={`flex w-full items-start gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] ${
+                          intentId === it.id ? "bg-accent-cyan/10 text-accent-cyan" : "text-white/75 hover:bg-white/5"
+                        }`}
+                      >
+                        <span className="font-medium">{it.label}</span>
+                      </button>
+                    ))}
+                    <p className="px-2.5 pt-1 pb-0.5 text-[10px] text-muted/40 leading-snug">
+                      {(INTENT_PRESETS[lang] || INTENT_PRESETS.en).find((x) => x.id === intentId)?.hint}
+                    </p>
+                  </div>
+                </details>
+
+                <span className="flex-1" aria-hidden />
+
                 {/* Model indicator */}
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono text-muted/50 shrink-0">
                   <span className="w-1 h-1 rounded-full bg-accent-green shrink-0" />

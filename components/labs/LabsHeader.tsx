@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, Plus, Bell, Sparkles, MessageSquare } from "lucide-react";
+import { Menu, Plus, Bell } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
-import SwedishClock from "@/components/ui/SwedishClock";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { useLabsTranslation } from "@/lib/labs/i18n";
@@ -94,7 +93,6 @@ export default function LabsHeader({
               onClick={handleBudaiClick}
               aria-label="BudAI"
             >
-              <Sparkles size={13} aria-hidden />
               <span>BudAI</span>
             </Link>
             <Link
@@ -103,16 +101,13 @@ export default function LabsHeader({
               onClick={handleLabsClick}
               aria-label="Labs"
             >
-              <MessageSquare size={12} aria-hidden />
               <span>Labs</span>
             </Link>
           </nav>
         </div>
 
-        {/* Center: Swedish clock */}
-        <div className="labs-header-center">
-          <SwedishClock compact />
-        </div>
+        {/* Center: intentionally empty for symmetry */}
+        <div className="labs-header-center" aria-hidden />
 
         {/* Right: nav controls */}
         <div className="labs-header-right">
