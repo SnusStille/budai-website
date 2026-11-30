@@ -2973,67 +2973,57 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                 )}
 
                 {toolsOpen && (
-                  <div data-phone-tools={phoneOnly || undefined} className="mb-2 flex flex-wrap gap-1.5 p-2 rounded-xl border border-white/[0.07] bg-black/30">
-                    {phoneOnly && <button
-                      type="button"
-                      onClick={() => { runInspire(); setToolsOpen(false); }}
-                      disabled={busy}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-white/85 border border-white/[0.08] disabled:opacity-40"
-                    >
-                      <Dices className="w-3.5 h-3.5 text-accent-cyan" />
-                      {lang === "sv" ? "Inspirera mig" : "Surprise me"}
-                    </button>}
+                  <div data-phone-tools={phoneOnly || undefined} className="mb-2 flex flex-wrap gap-1 px-2 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+                    {phoneOnly && (
+                      <button
+                        type="button"
+                        onClick={() => { runInspire(); setToolsOpen(false); }}
+                        disabled={busy}
+                        className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted hover:text-accent-cyan disabled:opacity-40"
+                      >
+                        <Dices className="w-3.5 h-3.5" />
+                        {lang === "sv" ? "Inspirera" : "Surprise"}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         fileRef.current?.click();
                         setToolsOpen(false);
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-white/85 border border-white/[0.08] hover:border-accent-cyan/30 hover:bg-accent-cyan/10"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted hover:text-accent-cyan"
                     >
-                      <ImagePlus className="w-3.5 h-3.5 text-accent-cyan" />
-                      {lang === "sv" ? "Bild" : "Image"}
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      {lang === "sv" ? "Bifoga bild" : "Attach image"}
                     </button>
                     <button
                       type="button"
                       onClick={toggleMic}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border ${
+                      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] ${
                         listening
-                          ? "border-accent-green/40 bg-accent-green/10 text-accent-green"
-                          : "text-white/85 border-white/[0.08] hover:border-accent-green/30"
+                          ? "text-accent-green bg-accent-green/10"
+                          : "text-muted hover:text-accent-green"
                       }`}
                     >
                       <Mic className="w-3.5 h-3.5" />
                       {lang === "sv" ? "Röst" : "Voice"}
                     </button>
-                    <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-muted/50 border border-white/[0.05] cursor-default"
-                      title={lang === "sv" ? "PDF/dokument kommer snart" : "PDF/docs coming soon"}
-                    >
-                      <FileDown className="w-3.5 h-3.5 opacity-40" />
-                      {lang === "sv" ? "PDF · snart" : "PDF · soon"}
-                    </span>
-                    {imageGenEnabled ? (
+                    {imageGenEnabled && (
                       <button
                         type="button"
                         onClick={() => {
                           setGenMode((g) => !g);
                           setToolsOpen(false);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] ${
                           genMode
-                            ? "border-accent-purple/40 bg-accent-purple/15 text-accent-purple"
-                            : "text-white/85 border-white/[0.08]"
+                            ? "text-accent-cyan bg-accent-cyan/10"
+                            : "text-muted hover:text-accent-cyan"
                         }`}
                       >
                         <Wand2 className="w-3.5 h-3.5" />
                         {lang === "sv" ? "Skapa bild" : "Create image"}
                       </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-muted/45 border border-white/[0.05]">
-                        <Wand2 className="w-3.5 h-3.5 opacity-40" />
-                        {lang === "sv" ? "Bildgen · snart" : "Image gen · soon"}
-                      </span>
                     )}
                   </div>
                 )}
