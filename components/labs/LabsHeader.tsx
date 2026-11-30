@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { Menu, Plus, Bell, Sparkles, MessageSquare, Trash2 } from "lucide-react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { Menu, Plus, Bell, Sparkles, MessageSquare } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
+import SwedishClock from "@/components/ui/SwedishClock";
 import { useLabsTranslation } from "@/lib/labs/i18n";
 
 interface LabsHeaderProps {
@@ -53,31 +54,74 @@ export default function LabsHeader({
     }
   };
 
+  // Measure BudAI/Labs button widths for the sliding indicator
+  const [budaiRect, setBudaiRect] = useState<{ left: number; width: number } | null>(null);
+  const [labsRect, setLabsRect] = useState<{ left: number; width: number } | null>(null);
+  const switcherRef = useRef<HTMLElement | null>(null);
+  const budaiBtnRef = useRef<HTMLAnchorElement | null>(null);
+  const labsBtnRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    const measure = () => {
+      const sw = switcherRef.current;
+      const bb = budaiBtnRef.current;
+      const lb = labsBtnRef.current;
+      if (!sw || !bb || !lb) return;
+      const sr = sw.getBoundingClientRect();
+      const br = bb.getBoundingClientRect();
+      const lr = lb.getBoundingClientRect();
+      setBudaiRect({ left: br.left - sr.left, width: br.width });
+      setLabsRect({ left: lr.left - sr.left, width: lr.width });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const indicator = useMemo(() => {
+    const r = isOnLabs ? labsRect : budaiRect;
+    if (!r) return null;
+    return (
+      <span
+        className="labs-switcher-indicator"
+        style={{ left: r.left, width: r.width }}
+        aria-hidden
+      />
+    );
+  }, [isOnLabs, budaiRect, labsRect]);
+
   return (
     <header
       className={`labs-header ${scrolled ? "labs-scrolled" : ""} ${leaving ? "labs-header-leaving" : ""} labs-header-animate`}
       role="banner"
     >
-      <div
-        className="labs-scroll-progress"
-        style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
-        aria-hidden
-      />
-      <div className="labs-header-inner">
-        {/* Left: wordmark + BudAI/Labs switcher */}
+      <div className={`labs-header-inner ${scrolled ? "scrolled" : ""}`}>
+        <div
+          className="labs-scroll-progress"
+          style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
+          aria-hidden
+        />
+
+        {/* Left: wordmark + switcher */}
         <div className="labs-header-left">
           <Link
             href={budaiHref}
-            className="labs-header-wordmark"
+            className="labs-header-wordmark platform-wordmark"
             aria-label="Stilledev home"
             onClick={handleBudaiClick}
           >
-              <StilledevWordmark size="sm" />
+            <StilledevWordmark size="sm" />
           </Link>
 
-          {/* BudAI / Labs segmented switcher */}
-          <nav className="labs-switcher" aria-label={isSv ? "Sidonavigering" : "Site navigation"}>
+          <nav
+            ref={switcherRef}
+            className="labs-switcher"
+            aria-label={isSv ? "Sidonavigering" : "Site navigation"}
+          >
+            {indicator}
             <Link
+              ref={budaiBtnRef as unknown as React.Ref<HTMLAnchorElement>}
               href={budaiHref}
               className={`labs-switcher-btn ${!isOnLabs ? "labs-switcher-active" : ""}`}
               onClick={handleBudaiClick}
@@ -87,6 +131,7 @@ export default function LabsHeader({
               <span>BudAI</span>
             </Link>
             <Link
+              ref={labsBtnRef as unknown as React.Ref<HTMLAnchorElement>}
               href={labsHref}
               className={`labs-switcher-btn ${isOnLabs ? "labs-switcher-active" : ""}`}
               onClick={handleLabsClick}
@@ -98,18 +143,17 @@ export default function LabsHeader({
           </nav>
         </div>
 
-        {/* Center: Swedish time */}
+        {/* Center: Swedish clock (shared) */}
         <div className="labs-header-center">
           <SwedishClock />
         </div>
 
         {/* Right: nav controls */}
         <div className="labs-header-right">
-          {/* History / back */}
           {isOnDeepLink ? (
             <Link
               href={labsHref}
-              className="labs-header-icon-btn"
+              className="platform-icon-btn"
               aria-label={t.nav.backToSite}
             >
               <Menu size={16} style={{ transform: "rotate(180deg)" }} aria-hidden />
@@ -118,7 +162,7 @@ export default function LabsHeader({
             <button
               type="button"
               onClick={onToggleHistory}
-              className="labs-header-icon-btn"
+              className="platform-icon-btn"
               aria-label={t.nav.history}
             >
               <Menu size={16} />
@@ -128,18 +172,18 @@ export default function LabsHeader({
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
-            className="labs-header-bell-btn"
+            className="platform-icon-btn"
             aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
           >
             <Bell size={15} />
-            <span className="labs-header-bell-dot" aria-hidden />
+            <span className="icon-dot" aria-hidden />
           </button>
 
           {onNewChat && (
             <button
               type="button"
               onClick={onNewChat}
-              className="labs-header-action-btn"
+              className="platform-action-btn"
               aria-label={t.nav.newChat}
             >
               <Plus size={15} />
@@ -151,26 +195,5 @@ export default function LabsHeader({
         </div>
       </div>
     </header>
-  );
-}
-
-/** Small Swedish time display in the header (monospace, subtle). */
-function SwedishClock() {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const fmt = () => {
-      const d = new Date();
-      const se = new Date(d.getTime() + (60 + d.getTimezoneOffset()) * 60000);
-      setTime(`${String(se.getHours()).padStart(2, "0")}:${String(se.getMinutes()).padStart(2, "0")}`);
-    };
-    fmt();
-    const id = setInterval(fmt, 30000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="labs-header-clock" aria-label="Swedish time">
-      <span className="labs-header-clock-label">SWE</span>
-      <span className="labs-header-clock-time">{time}</span>
-    </div>
   );
 }

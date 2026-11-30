@@ -26,7 +26,7 @@
 html {
   /* Initial fragments/history must settle immediately, not race hydration. */
   scroll-behavior: auto;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 88px; /* 10px gap + 58px floating topbar + 20px breathing */
 }
 
 /* Smooth native navigation only after an actual in-page link receives focus.
@@ -1100,47 +1100,445 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
 .bud-codescan { background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.1), transparent); border-bottom: 1px solid rgba(0, 229, 255, 0.25); animation: bud-codescan 6.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .bud-codescan { animation: none; opacity: 0; } }
 
-/* Shared BudAI ↔ Labs segmented switcher — same look in both navbars (mirrors app/labs/labs.css) */
+/* ==========================================================================
+   SHARED PLATFORM DESIGN SYSTEM — Top bars, switcher, clock, icons, buttons
+   Used by BudAI (site nav) AND Stilledev.Labs (labs header).
+   Goal: identical premium, light, elegant floating-glass top bar.
+   ========================================================================== */
+
+/* ── Platform top bar heights ── */
+:root {
+  --topbar-h: 58px;
+  --topbar-h-mobile: 52px;
+  --accent-cyan: #00e5ff;
+  --accent-purple: #7c5cff;
+  --accent-green: #34d399;
+}
+
+/* ── Shared top bar shell (applied to both .site-navigation on BudAI and .labs-header on Labs) ── */
+.platform-topbar {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* children re-enable */
+}
+.platform-topbar-inner {
+  pointer-events: auto;
+  width: min(1280px, calc(100% - 24px));
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px 0 10px;
+  background: rgba(6, 8, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 229, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.platform-topbar-inner.scrolled,
+.platform-topbar-inner:hover {
+  background: rgba(6, 8, 16, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 229, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+/* Soft aqua top-edge highlight */
+.platform-topbar-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), rgba(124, 92, 255, 0.25), transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.platform-topbar-left,
+.platform-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.platform-topbar-right {
+  justify-content: flex-end;
+}
+.platform-topbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Wordmark link ── */
+.platform-wordmark {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #fff;
+  padding: 5px 4px 4px;
+  border-radius: 8px;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+.platform-wordmark:hover { opacity: 0.85; }
+.platform-wordmark:focus-visible {
+  outline: 2px solid rgba(0, 229, 255, 0.5);
+  outline-offset: 2px;
+}
+.platform-busy-dot {
+  display: inline-flex;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  margin-left: 3px;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+  animation: pdot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pdot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* ── Segmented product switcher (BudAI ↔ Labs) — premium pill ── */
 .labs-switcher {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 3px;
-  margin-left: 2px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 9px;
+  margin-left: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 10px;
   line-height: 1;
+  position: relative;
+  flex-shrink: 0;
 }
 .labs-switcher-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255,255,255,0.5);
+  font-family: inherit;
+  color: rgba(255, 255, 255, 0.5);
   background: transparent;
   border: none;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: color 0.2s ease, background 0.2s ease;
   white-space: nowrap;
+  z-index: 1;
 }
 .labs-switcher-btn:hover {
-  color: rgba(255,255,255,0.8);
-  background: rgba(255,255,255,0.04);
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.04);
+}
+.labs-switcher-btn svg {
+  flex-shrink: 0;
+  opacity: 0.75;
+  transition: opacity 0.2s, color 0.2s;
 }
 .labs-switcher-btn.labs-switcher-active {
-  background: rgba(255,255,255,0.1);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 1px 2px rgba(0,0,0,0.2);
 }
-.labs-switcher-btn svg { flex-shrink: 0; opacity: 0.8; }
-.labs-switcher-btn.labs-switcher-active svg { opacity: 1; color: #00e5ff; }
+.labs-switcher-btn.labs-switcher-active svg {
+  opacity: 1;
+  color: var(--accent-cyan);
+}
+/* Active pill slider */
+.labs-switcher-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(0, 229, 255, 0.06);
+  transition: left 0.3s cubic-bezier(0.16, 1, 0.36, 1), width 0.3s cubic-bezier(0.16, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Swedish clock in center ── */
+.swedish-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.04em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-variant-numeric: tabular-nums;
+  transition: all 0.2s;
+  cursor: default;
+  user-select: none;
+}
+.swedish-clock:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.swedish-clock-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(0, 229, 255, 0.55);
+  letter-spacing: 0.12em;
+}
+.swedish-clock-time {
+  color: rgba(255, 255, 255, 0.75);
+}
+.swedish-clock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  animation: swedot-pulse 2.4s ease-in-out infinite;
+}
+@keyframes swedot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+.swedish-clock-placeholder .swedish-clock-time { color: rgba(255, 255, 255, 0.2); }
+.swedish-clock-placeholder .swedish-clock-dot { display: none; }
+
+/* ── Top bar nav links (center links on BudAI) ── */
+.platform-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.platform-nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+.platform-nav-link.active {
+  color: #fff;
+}
+.platform-nav-link.active::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+}
+
+/* ── Top bar icon buttons ── */
+.platform-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+}
+.platform-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.platform-icon-btn:focus-visible {
+  outline: 2px solid rgba(0, 229, 255, 0.5);
+  outline-offset: 2px;
+}
+.platform-icon-btn .icon-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.7);
+}
+
+/* ── Action button (e.g. New chat, Request access) ── */
+.platform-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: rgba(0, 229, 255, 0.08);
+  color: var(--accent-cyan);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.36, 1);
+}
+.platform-action-btn:hover {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.4);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 229, 255, 0.2);
+  transform: translateY(-1px);
+}
+.platform-action-btn.primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #4cd8ff);
+  border-color: transparent;
+  color: #04111a;
+  font-weight: 600;
+}
+.platform-action-btn.primary:hover {
+  box-shadow: 0 4px 18px rgba(0, 229, 255, 0.4);
+  color: #000;
+}
+
+/* ── CTA primary button (big waitlist, etc.) ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-cyan), #4ad5ff);
+  color: #04111a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.36, 1);
+  box-shadow: 0 2px 10px rgba(0, 229, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 229, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn-primary:active { transform: translateY(0); }
+
+/* ── Language switcher container (to match sizing) ── */
+.platform-lang {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+}
+
+/* ── Scroll progress bar (top edge) ── */
+.platform-scroll-progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 820px) {
+  .swedish-clock .swedish-clock-label { display: none; }
+  .swedish-clock { gap: 6px; padding: 4px 9px; font-size: 10.5px; }
+}
 @media (max-width: 640px) {
-  .labs-switcher { padding: 2px; }
-  .labs-switcher-btn { padding: 5px 8px; }
+  .platform-topbar-inner {
+    width: calc(100% - 16px);
+    padding: 0 4px 0 8px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .labs-switcher { padding: 2px; margin-left: 4px; }
+  .labs-switcher-btn { padding: 5px 8px; gap: 0; border-radius: 6px; }
   .labs-switcher-btn span { display: none; }
+  .platform-nav-link { padding: 6px 8px; font-size: 12.5px; }
+  .platform-icon-btn { width: 30px; height: 30px; }
+}
+@media (max-width: 560px) {
+  .platform-topbar-center { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swedish-clock-dot, .platform-busy-dot { animation: none; }
+  .labs-switcher-indicator { transition-duration: 0.01ms; }
+}
+
+/* ── Platform topbar responsive refinements ── */
+@media (max-width: 820px) {
+  .platform-nav-link { display: none; }
+  .platform-topbar-right > .hidden.lg-flex,
+  .platform-topbar-right > .hidden.md-flex { display: none !important; }
+}
+@media (max-width: 640px) {
+  .platform-topbar-inner { height: 54px; }
+  .platform-action-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+  .platform-icon-btn { width: 30px; height: 30px; }
+}
+
+/* ── Border beam on topbar: slow cyan highlight along top edge ── */
+@keyframes border-beam {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.platform-topbar-inner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.0) 20%, rgba(0,229,255,0.5) 50%, rgba(0,229,255,0.0) 80%, transparent 100%);
+  background-size: 200% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.platform-topbar-inner:hover::after,
+.platform-topbar-inner.scrolled::after {
+  opacity: 0.8;
+  animation: border-beam 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-topbar-inner::after { animation: none; opacity: 0.4; }
 }
