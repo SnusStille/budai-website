@@ -181,72 +181,52 @@ body:has([data-labs-root]) {
 @keyframes labs-header-out {
   to { opacity: 0; transform: translateY(-8px); }
 }
-.labs-scroll-progress {
-  position: absolute;
-  bottom: 0; left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--labs-accent), color-mix(in srgb, var(--labs-accent) 60%, white));
-  width: 0%;
-  transition: width 0.05s linear;
-  z-index: 2;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--labs-accent) 50%, transparent);
-}
+/* .labs-scroll-progress is styled in globals.css (shared aqua→purple with BudAI topbar) */
 
 .labs-header-inner {
   width: min(1280px, calc(100% - 24px));
-  height: var(--topbar-h, 58px);
-  padding: 0 6px 0 10px;
+  height: var(--topbar-h, 56px);
+  padding: 0 10px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 12px;
-  background: rgba(6, 8, 16, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 14px;
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  background: rgba(8, 10, 18, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(0, 229, 255, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    var(--glass-inner-highlight);
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   position: relative;
+  overflow: hidden;
 }
-.labs-header-inner::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 20%;
-  right: 20%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), rgba(124, 92, 255, 0.25), transparent);
-  opacity: 0.6;
-  pointer-events: none;
-}
+/* ::before top highlight is provided by globals.css .labs-header-inner::before (shared tone) */
 .labs-header.labs-scrolled .labs-header-inner {
-  background: rgba(6, 8, 16, 0.72);
-  border-color: rgba(255,255,255,0.08);
+  background: rgba(8, 10, 18, 0.75);
+  border-color: var(--border-default);
   box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(0, 229, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    var(--glass-inner-highlight);
 }
 
 .labs-header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+  justify-self: start;
 }
+/* Center clock is absolutely positioned via globals.css for true visual center */
 .labs-header-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* overridden in globals.css to position: absolute; left:50%; top:50%; transform(-50%,-50%) */
 }
 .labs-header-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
   justify-self: end;
 }

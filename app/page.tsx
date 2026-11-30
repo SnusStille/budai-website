@@ -25,6 +25,7 @@ import Faq from "@/components/sections/Faq";
 import MobilePlaygroundNudge from "@/components/ui/MobilePlaygroundNudge";
 import About from "@/components/sections/About";
 import AIPlayground from "@/components/sections/AIPlayground";
+import AnchorScrollManager from "@/components/ui/AnchorScrollManager";
 
 
 export default function Home() {
@@ -79,6 +80,7 @@ export default function Home() {
 
   return (
     <main id="main" tabIndex={-1} className="journey-page relative min-h-screen text-white">
+      <AnchorScrollManager />
       <WorldStage />
       <ScrollProgress />
       <SectionDots />
