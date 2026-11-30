@@ -2157,14 +2157,12 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
           <div
             id={phoneOnly ? "phone-chat" : undefined}
             data-playground-surface
-            className={`playground-surface rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.12] bg-[#05050a]/98 shadow-[0_0_100px_rgba(0,229,255,0.12),0_40px_80px_rgba(0,0,0,0.45)] flex ${
+            className={`playground-surface rounded-2xl sm:rounded-3xl overflow-hidden flex ${
               expanded
                 ? "fixed inset-0 sm:inset-3 z-[80] rounded-none sm:rounded-3xl"
                 : "h-[min(88dvh,940px)] min-h-[520px]"
             }`}
           >
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/50 to-transparent z-20" />
-
             {/* Desktop sidebar */}
             <AnimatePresence initial={false}>
               {sidebarOpen && (

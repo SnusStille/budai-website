@@ -25,9 +25,12 @@
 }
 
 html {
-  /* Initial fragments/history must settle immediately, not race hydration. */
+  /* Initial fragments/history must settle immediately, not race hydration.
+     scroll-padding-top is 0 because AnchorScrollManager applies the offset
+     programmatically. A non-zero scroll-padding causes double-offset when
+     the browser's native hash-scroll fires before our JS can intercept it. */
   scroll-behavior: auto;
-  scroll-padding-top: 88px; /* 10px gap + 58px floating topbar + 20px breathing */
+  scroll-padding-top: 0;
 }
 
 /* Smooth native navigation only after an actual in-page link receives focus.
@@ -1358,11 +1361,11 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  margin-left: 6px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 10px;
+  padding: 2px;
+  margin-left: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
   line-height: 1;
   position: relative;
   flex-shrink: 0;
@@ -1402,28 +1405,25 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   opacity: 1;
   color: var(--accent-cyan);
 }
-/* Active pill slider — used by both the BudAI/Labs switcher and center nav */
+/* Active pill slider — BudAI/Labs switcher only (nav links don't use this) */
 .labs-switcher-indicator {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 7px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.07) inset,
-    0 2px 4px rgba(0, 0, 0, 0.25),
-    0 0 0 1px rgba(0, 229, 255, 0.06);
-  transition: left 0.35s cubic-bezier(0.16, 1, 0.36, 1), width 0.35s cubic-bezier(0.16, 1, 0.36, 1), opacity 0.2s;
+  top: 2px;
+  bottom: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  box-shadow: none;
+  transition: left 0.28s cubic-bezier(0.16, 1, 0.36, 1), width 0.28s cubic-bezier(0.16, 1, 0.36, 1), opacity 0.2s;
   z-index: 0;
   pointer-events: none;
   opacity: 1;
 }
 .labs-switcher-indicator.is-hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  opacity: 0.7;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+  opacity: 1;
 }
 .labs-switcher { position: relative; }
 
@@ -1693,17 +1693,16 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
 
 /* NO ::after border-beam — the scroll-progress bar is the single scroll-activated accent */
 
-/* Scroll progress bar — the ONE colored accent on scroll: pure aqua, no purple */
+/* Scroll progress bar — the ONE colored accent on scroll: thin, pure aqua, no purple */
 .platform-topbar-inner .labs-scroll-progress,
 .labs-header-inner .labs-scroll-progress {
   position: absolute;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 1px;
   width: 0%;
-  background: linear-gradient(90deg, var(--aqua), var(--aqua-bright));
-  box-shadow: 0 0 10px rgba(0,229,255,0.4);
-  border-radius: 0 2px 2px 0;
+  background: var(--aqua);
+  box-shadow: 0 0 6px rgba(0,229,255,0.35);
   z-index: 3;
   pointer-events: none;
   transition: width 0.08s linear;
@@ -1731,54 +1730,53 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   padding: 0 10px;
 }
 
-/* ── Center nav group (sliding pill) — used on BudAI for nav links on desktop ── */
+/* ── Nav group (links) — minimal text-only, no pill background ── */
 .platform-nav-group {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid var(--border-ghost);
-  border-radius: var(--radius-md);
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 .platform-nav-link {
   position: relative;
   z-index: 1;
-  padding: 6px 14px;
+  padding: 6px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.55);
+  border-radius: 0;
   transition: color 0.2s;
   white-space: nowrap;
+  background: transparent;
 }
-.platform-nav-link:hover { color: var(--text-primary); background: transparent; }
-.platform-nav-link.active { color: var(--text-primary); }
+.platform-nav-link:hover { color: rgba(255,255,255,0.9); background: transparent; }
+.platform-nav-link.active {
+  color: rgba(255,255,255,0.92);
+}
+.platform-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px;
+  bottom: 2px;
+  height: 1.5px;
+  background: var(--aqua);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(0,229,255,0.4);
+}
 .platform-nav-link:focus-visible {
-  outline: none;
-  color: var(--text-primary);
-  box-shadow: inset 0 0 0 2px rgba(0,229,255,0.2);
+  outline: 2px solid rgba(0,229,255,0.4);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* Sliding indicator pill */
+/* Sliding indicator pill — DISABLED (replaced by inline underline). Kept in DOM
+   because SlidingIndicator component references it; made invisible. */
 .platform-nav-indicator {
-  position: absolute;
-  top: 3px; bottom: 3px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 2px 4px rgba(0,0,0,0.2);
-  transition: left 0.35s cubic-bezier(0.16,1,0.36,1), width 0.35s cubic-bezier(0.16,1,0.36,1), opacity 0.2s;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-}
-.platform-nav-indicator.is-hover { opacity: 0.6; }
-.platform-nav-indicator.is-active {
-  background: rgba(0,229,255,0.08);
-  border-color: rgba(0,229,255,0.15);
-  opacity: 1;
+  display: none !important;
 }
 
 /* Labs switcher indicator shares the same behavior */
@@ -2418,18 +2416,17 @@ html[data-dev-mode] [data-budai-logo] svg { filter: drop-shadow(0 0 8px rgba(0, 
   --accent-purple: var(--aqua);
 }
 
-/* ── Surface: minimal glass, no glow storm ── */
+/* ── Surface: minimal glass, no glow storm, NO cyan top-glow bleeding upward ── */
 .playground-surface {
   border: 1px solid rgba(255,255,255,0.07) !important;
   background: rgba(8, 10, 18, 0.92) !important;
   border-radius: 16px !important;
-  box-shadow: 0 16px 50px rgba(0,0,0,0.5) !important;
+  /* The !important on the experience.css box-shadow adds a cyan top-glow
+     (0 -18px 54px rgba(114,209,230,...)) that reads as a second colored line.
+     Override to a subtle dark drop-shadow with NO upward cyan bleed. */
+  box-shadow: 0 16px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03) !important;
 }
-/* Top edge line: pure white, no purple */
-.playground-surface > div:first-child {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent) !important;
-  height: 1px !important;
-}
+/* Top-edge cyan line removed from JSX (no extra gradient strip here). */
 
 /* ── Header: tighter, less border noise ── */
 .playground-surface [data-phone-chat-header] {
