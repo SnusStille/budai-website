@@ -30,16 +30,21 @@ export default function Confetti({ onDone, duration = 2200 }: Props) {
   const pieces = useMemo(() => {
     if (reduced) return [];
     return Array.from({ length: 58 }, (_, i) => {
-      const angle = Math.random() * Math.PI * 2;
-      const distance = 130 + Math.random() * 230;
+      // Stable pseudo-random distribution keeps render pure and hydration-safe.
+      const random = (salt: number) => {
+        const value = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+        return value - Math.floor(value);
+      };
+      const angle = random(1) * Math.PI * 2;
+      const distance = 130 + random(2) * 230;
       return {
         id: i,
         x: Math.cos(angle) * distance,
         y: Math.sin(angle) * distance - 80, // bias upward
-        rot: (Math.random() - 0.5) * 720,
+        rot: (random(3) - 0.5) * 720,
         color: COLORS[i % COLORS.length],
-        size: 5 + Math.random() * 5,
-        delay: Math.random() * 80,
+        size: 5 + random(4) * 5,
+        delay: random(5) * 80,
         shape: i % 3, // 0=circle,1=rect,2=triangle
       };
     });

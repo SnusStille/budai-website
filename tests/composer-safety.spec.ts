@@ -25,13 +25,13 @@ test("suggestions are editable, do not send automatically and protect a typed dr
   const input = page.getByRole("textbox", { name: "Message BudAI" });
   await input.fill("Don't lose this draft");
   page.once("dialog", d => d.dismiss());
-  await page.locator("[data-signal-workflows]").getByRole("button", { name: "Write an email" }).click();
+  await page.locator(".pg-suggest-chip").filter({ hasText: "Remember me" }).click();
   await expect(input).toHaveValue("Don't lose this draft");
   page.once("dialog", d => d.dismiss());
-  await page.getByRole("button", { name: "Surprise", exact: true }).last().click();
+  await page.getByRole("button", { name: "Surprise me", exact: true }).last().click();
   await expect(input).toHaveValue("Don't lose this draft");
   await input.fill("");
-  await page.getByRole("button", { name: "Surprise", exact: true }).last().click();
+  await page.getByRole("button", { name: "Surprise me", exact: true }).last().click();
   await expect(input).not.toHaveValue("");
   await page.waitForTimeout(600);
   expect(calls).toBe(0);
@@ -99,6 +99,7 @@ test("dictation appends to existing text instead of replacing it", async ({ page
   await page.goto("/#playground");
   const input = page.getByRole("textbox", { name: "Message BudAI" });
   await input.fill("Please include this");
+  await page.getByRole("button", { name: "More ways to use BudAI", exact: true }).click();
   await page.getByRole("button", { name: /^Speak Voice to text/ }).click();
   await expect(input).toHaveValue("Please include this and one more detail");
 });
@@ -114,8 +115,7 @@ test("starting a new chat asks before discarding an unsent message", async ({ pa
 
 test("Swedish mobile composer shows the real budget without losing text", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#playground");
-  await page.locator(".site-navigation").getByRole("button", { name: "SV", exact: true }).first().click();
+  await page.goto("/sv/#playground");
   const input = page.getByRole("textbox", { name: "Meddelande till BudAI" });
   const text = "å".repeat(4100);
   await input.fill(text);

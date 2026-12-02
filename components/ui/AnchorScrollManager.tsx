@@ -192,6 +192,9 @@ export default function AnchorScrollManager() {
       }
       cancelRef.current?.();
       cancelRef.current = scrollToIdStable(id, reduced() ? "auto" : "smooth", 1500);
+      // The skip link is a keyboard navigation control, not just a scroll shortcut.
+      // Native anchor focus is suppressed by preventDefault(), so move it explicitly.
+      if (id === "main") document.getElementById(id)?.focus({ preventScroll: true });
     };
     document.addEventListener("click", onClick, true);
 

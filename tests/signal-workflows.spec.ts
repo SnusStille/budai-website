@@ -1,23 +1,26 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function chooseLanguage(page: Page, language: "English" | "Svenska") {
+  const trigger = page.getByRole("button", { name: /Choose language|Välj språk/ }).first();
+  await trigger.click();
+  await page.getByRole("menuitemradio", { name: new RegExp(language) }).click();
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem("budai_intro_seen", "1"); });
 });
 
-test("prepared example and workflows prefill without an AI request, in both languages", async ({ page }) => {
+test("visible suggestion cards prefill without an AI request, in both languages", async ({ page }) => {
   let requests = 0;
   page.on("request", request => { if (request.url().endsWith("/api/playground")) requests++; });
   await page.goto("/#playground");
-  const panel = page.locator("[data-signal-workflows]");
-  await panel.getByRole("button", { name: "See an example" }).click();
-  await expect(panel.getByText("DRAFT · PREPARED EXAMPLE")).toBeVisible();
-  await panel.getByRole("button", { name: "Meeting notes → next steps" }).click();
-  await expect(page.getByRole("textbox", { name: "Message BudAI" })).toHaveValue(/Do not invent owners or dates/);
+  await page.locator(".pg-suggest-chip").filter({ hasText: "Remember me" }).click();
+  await expect(page.getByRole("textbox", { name: "Message BudAI" })).toHaveValue(/My name is Alex/);
   expect(requests).toBe(0);
-  await page.locator(".site-navigation").getByRole("button", { name: "SV", exact: true }).first().click();
-  page.once("dialog", dialog => dialog.accept());
-  await panel.getByRole("button", { name: "Skriv ett mejl" }).click();
-  await expect(page.getByRole("textbox", { name: "Meddelande till BudAI" })).toHaveValue(/ämnesrad/);
+  await chooseLanguage(page, "Svenska");
+  await page.getByRole("textbox", { name: "Meddelande till BudAI" }).fill("");
+  await page.locator(".pg-suggest-chip").filter({ hasText: "Kom ihåg mig" }).click();
+  await expect(page.getByRole("textbox", { name: "Meddelande till BudAI" })).toHaveValue(/Jag heter Alex/);
   expect(requests).toBe(0);
 });
 
@@ -47,14 +50,11 @@ test("research is explicit about no search and workspace actions use the edited 
   await expect(editor).toHaveValue("My edited selected draft");
 });
 
-test("mobile example and workflow remain usable without horizontal overflow", async ({ page }) => {
+test("mobile suggestion cards remain usable without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#playground");
-  const panel = page.locator("[data-signal-workflows]");
-  await panel.getByRole("button", { name: "See an example" }).click();
-  await expect(panel.getByText("DRAFT · PREPARED EXAMPLE")).toBeVisible();
-  await panel.getByRole("button", { name: "Write an email" }).click();
-  await expect(page.getByRole("textbox", { name: "Message BudAI" })).toHaveValue(/subject line/);
+  await page.locator(".pg-suggest-chip").filter({ hasText: "Remember me" }).click();
+  await expect(page.getByRole("textbox", { name: "Message BudAI" })).toHaveValue(/My name is Alex/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

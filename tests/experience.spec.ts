@@ -66,7 +66,8 @@ test("fresh visit: readiness-gated actual brain, one surface, continuous hero br
 test("the story sleeps under settled interaction, resumes the same warm scene, and returns to the hero pose",async({page})=>{
   await quietChrome(page);
   await page.addInitScript(()=>{window.__brainDraws=0;const original=WebGL2RenderingContext.prototype.drawArrays;WebGL2RenderingContext.prototype.drawArrays=function(this:WebGL2RenderingContext,...args:Parameters<typeof original>){if((this.canvas as HTMLCanvasElement).hasAttribute("data-brain-canvas"))window.__brainDraws++;return original.apply(this,args);};});
-  await page.goto("/#signal");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   const dive=async(p:number)=>{await page.locator("#signal").evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.clientHeight-innerHeight)*p,behavior:"instant" as ScrollBehavior}),p);await page.waitForTimeout(400);};
   await dive(.55);await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered","true");
   const canvas=await page.locator("[data-brain-canvas]").elementHandle();
@@ -184,7 +185,8 @@ test("Builder is real 3D; native scroll drives the camera and code, including ac
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   page.on("request", r => { if (r.url().includes("/api/playground")) requests.push(r.url()); });
-  await page.goto("/#about");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   await scrollSection(page, "about", 80);
   await expect(page.locator(".universe-world")).toHaveAttribute("data-world-state", "ready");
   const canvas = page.locator("[data-world-canvas]");

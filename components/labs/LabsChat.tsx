@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check, Sparkles } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, RefreshCw, Check, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
@@ -195,6 +195,7 @@ export default function LabsChat() {
   const [streamingCursor, setStreamingCursor] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [now, setNow] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactForm, setContactForm] = useState<ContactForm>(EMPTY_CONTACT);
@@ -224,6 +225,7 @@ export default function LabsChat() {
   const [briefDockVisible, setBriefDockVisible] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -241,16 +243,35 @@ export default function LabsChat() {
   // Detect explicit user scroll intent (wheel / touch / key) to immediately unpin
   const userScrollingRef = useRef(false);
 
+  useEffect(() => {
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  /** Keep the composer just above the safe bottom edge. The anchor follows the
+   * composer, so native scrollIntoView can otherwise hide it under the fixed
+   * header or jump into the footer on short screens. */
+  const scrollComposerIntoView = useCallback((behavior: ScrollBehavior = "auto") => {
+    const anchor = composerRef.current;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const absoluteTop = rect.top + window.scrollY;
+    const target = Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastProgrammaticScrollRef.current = performance.now();
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : behavior });
+  }, []);
+
   /** Auto-scroll logic: only scroll to bottom if user is pinned to bottom,
    *  or if they just sent a message. Never fight the user's scroll position. */
   const maybeScrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
     if (userScrollingRef.current) return; // user is actively scrolling away — never hijack
     if (isAtBottomRef.current || justSentRef.current) {
-      lastProgrammaticScrollRef.current = performance.now();
-      messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
+      scrollComposerIntoView(behavior);
       justSentRef.current = false;
     }
-  }, []);
+  }, [scrollComposerIntoView]);
 
   // Scroll to bottom when new message is added (complete message, not every token)
   useEffect(() => {
@@ -368,8 +389,8 @@ export default function LabsChat() {
     userScrollingRef.current = false;
     isAtBottomRef.current = true;
     lastProgrammaticScrollRef.current = performance.now();
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, []);
+    scrollComposerIntoView("smooth");
+  }, [scrollComposerIntoView]);
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -392,8 +413,7 @@ export default function LabsChat() {
     window.scrollTo({ top: 0, behavior: "auto" });
     if (typeof document !== "undefined") {
       document.documentElement.scrollTop = 0;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (document as any).body.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
 
     const match = window.location.pathname.match(/\/(?:sv\/)?labs\/([a-f0-9-]+)/i);
@@ -544,7 +564,7 @@ export default function LabsChat() {
         // Scroll to latest message after load (after render)
         setTimeout(() => {
           isAtBottomRef.current = true;
-          messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+          scrollComposerIntoView("auto");
         }, 100);
       }
     } catch { /* silent */ }
@@ -1184,11 +1204,12 @@ export default function LabsChat() {
       {/* Ambient floating particles — subtle, calming, adds life without distraction */}
       <div className="labs-ambient-particles" aria-hidden="true">
         {Array.from({ length: 22 }).map((_, i) => {
-          const size = 2 + Math.random() * 5;
-          const left = Math.random() * 100;
-          const delay = Math.random() * 25;
-          const duration = 22 + Math.random() * 28;
-          const opacity = 0.25 + Math.random() * 0.5;
+          // Deterministic distribution keeps server and client markup identical.
+          const size = 2 + ((i * 7) % 5);
+          const left = (i * 37) % 100;
+          const delay = (i * 13) % 25;
+          const duration = 22 + ((i * 17) % 28);
+          const opacity = 0.25 + ((i * 23) % 50) / 100;
           // Sprinkle some colored particles among mostly-white ones
           const colors = [
             "rgba(255,255,255,0.9)",
@@ -1548,13 +1569,13 @@ export default function LabsChat() {
                         <button
                           type="button"
                           className="labs-react-btn"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(msg.content).catch(() => {});
-                          }}
+                          onClick={() => { void copyMessage(i, msg.content); }}
                           title={isSv ? "Kopiera svar" : "Copy response"}
                           aria-label={isSv ? "Kopiera svar" : "Copy response"}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          {copiedMsgId === i ? <Check size={13} /> : (
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          )}
                         </button>
                         <button
                           type="button"
@@ -1590,35 +1611,21 @@ export default function LabsChat() {
                         >
                           👎
                         </button>
+                        {i === messages.length - 1 && !summaryShown && (
+                          <button
+                            type="button"
+                            className="labs-react-btn labs-regenerate-btn"
+                            title={isSv ? "Generera om" : "Regenerate"}
+                            aria-label={isSv ? "Generera om svar" : "Regenerate response"}
+                            onClick={() => void regenerateLast()}
+                            disabled={isRegenerating}
+                          >
+                            <RefreshCw size={13} className={isRegenerating ? "labs-spin" : ""} />
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
-                  {/* Message actions — copy on all assistant messages, regenerate on last */}
-                  {msg.role === "assistant" && !isStreaming && msg.content.length > 0 && (
-                    <div className="labs-message-actions" role="group" aria-label={isSv ? "Meddelandeåtgärder" : "Message actions"}>
-                      <button
-                        type="button"
-                        className={`labs-message-action-btn ${copiedMsgId === i ? "copied" : ""}`}
-                        title={isSv ? "Kopiera" : "Copy"}
-                        aria-label={isSv ? "Kopiera meddelande" : "Copy message"}
-                        onClick={() => copyMessage(i, msg.content)}
-                      >
-                        {copiedMsgId === i ? <Check size={13} /> : <Copy size={13} />}
-                      </button>
-                      {i === messages.length - 1 && !summaryShown && (
-                        <button
-                          type="button"
-                          className="labs-message-action-btn"
-                          title={isSv ? "Generera om" : "Regenerate"}
-                          aria-label={isSv ? "Generera om svar" : "Regenerate response"}
-                          onClick={() => void regenerateLast()}
-                          disabled={isRegenerating}
-                        >
-                          <RefreshCw size={13} className={isRegenerating ? "labs-spin" : ""} />
-                        </button>
-                      )}
-                    </div>
-                  )}
                 </div>
               ); })}
               <div className="labs-messages-end" />
@@ -1762,7 +1769,7 @@ export default function LabsChat() {
         )}
 
         {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
-        <div className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+        <div ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
@@ -1790,7 +1797,7 @@ export default function LabsChat() {
               }}
               disabled={!isStreaming && !input.trim()}
               className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""}`}
-              aria-label={isStreaming ? (isSv ? "Stoppa" : "Stop generating") : t.chat.send}
+              aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : (isSv ? "Skicka meddelande" : "Send message")}
               title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : t.chat.send}
             >
               {isStreaming ? (
@@ -1806,7 +1813,7 @@ export default function LabsChat() {
             <div className="labs-input-footer-left">
               {isWelcome && conversations.length > 0 && (() => {
                 const last = conversations[0];
-                const diff = Date.now() - new Date(last.updated_at).getTime();
+                const diff = (now ?? 0) - new Date(last.updated_at).getTime();
                 const mins = Math.floor(diff / 60000);
                 const timeAgo = mins < 1 ? (isSv ? "nu" : "now")
                   : mins < 60 ? `${mins}m`

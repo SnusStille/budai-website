@@ -179,25 +179,29 @@ test("CHAPTERS renumbers Roadmap to 05 and omits the removed standalone 05 Next 
 });
 
 
-test("daily-limit copy reads the single LIMITS source instead of hardcoded numbers", () => {
+test("daily-limit copy stays centralized instead of hardcoding numbers", () => {
   expect(LIMITS.guest.messagesPerDay).toBe(5);
   expect(LIMITS.member.messagesPerDay).toBe(20);
   expect(limitFor("guest", "messages")).toBe(LIMITS.guest.messagesPerDay);
   expect(limitFor("member", "messages")).toBe(LIMITS.member.messagesPerDay);
+  const stale = /(?:5|12|20|80)\s*\/\s*(?:dag|day)|(?:5|12|20|80) meddelanden|(?:5|12|20|80) messages\/day|10\s*\/\s*day|35\s*\/\s*day/;
   const copyFiles = [
-    "components/sections/AIPlayground.tsx",
     "components/sections/Capabilities.tsx",
-    "components/sections/Hero.tsx",
     "components/sections/Journey.tsx",
     "components/experience/CapabilityStudioScreen.tsx",
     "lib/experience/developer-room.ts",
   ];
-  const stale = /(?:5|12|20|80)\s*\/\s*(?:dag|day)|(?:5|12|20|80) meddelanden|(?:5|12|20|80) messages\/day|10\s*\/\s*day|35\s*\/\s*day/;
   for (const file of copyFiles) {
     const source = readFileSync(file, "utf8");
     expect(source, `${file} still hardcodes a daily limit`).not.toMatch(stale);
     expect(source, `${file} does not use LIMITS`).toContain("LIMITS.");
   }
+  // The composed hero omits the number; the Playground shows it through the
+  // shared usage meter. Neither duplicates a limit in marketing copy.
+  for (const file of ["components/sections/AIPlayground.tsx", "components/sections/Hero.tsx"]) {
+    expect(readFileSync(file, "utf8"), `${file} still hardcodes a daily limit`).not.toMatch(stale);
+  }
+  expect(readFileSync("components/sections/AIPlayground.tsx", "utf8")).toContain("DailyUsageMeter");
   // E6: the changelog deliberately points at the usage meter instead of
   // repeating a number that could drift away from lib/limits.ts.
   const changelog = readFileSync("lib/changelog.ts", "utf8");

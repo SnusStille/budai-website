@@ -45,3 +45,13 @@
  .standalone-page-content { font-size:13px; }
 }
 @media(prefers-reduced-motion:reduce) { .standalone-page-shell * { scroll-behavior:auto!important; transition-duration:0s!important; } }
+
+/* A supporting page should feel like a chapter, not a small card in a void. */
+.standalone-page-card { padding: clamp(26px, 4vw, 44px); background: linear-gradient(145deg, rgba(16,25,35,.82), rgba(7,11,18,.78)); backdrop-filter: blur(18px); }
+.standalone-page-card-header { margin-bottom: 24px; }
+.standalone-page-content { font-size: 15px; line-height: 1.85; }
+.standalone-page-content > h2 { font-size: 18px; margin-top: 34px; }
+@media (min-width: 768px) {
+  .standalone-page-card { border-radius: 26px; }
+  .standalone-page-content { max-width: 68ch; }
+}

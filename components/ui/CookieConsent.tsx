@@ -53,41 +53,41 @@ export default function CookieConsent({ forceDocumentNavigation = false }: { for
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 24, opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[55] w-[calc(100%-1.5rem)] max-w-md ${forceDocumentNavigation ? "phone-cookie-dialog" : ""}`}
+          className={`cookie-consent-banner fixed bottom-4 left-3 right-3 z-[55] mx-auto w-auto max-w-md ${forceDocumentNavigation ? "phone-cookie-dialog" : ""}`}
           role="dialog"
           aria-label={t.cookie.title}
         >
-          <div className="rounded-xl glass-strong border border-white/[0.08] px-3.5 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.4)] flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-accent-cyan/10 flex items-center justify-center shrink-0 mt-0.5">
-              <Cookie className="w-4 h-4 text-accent-cyan" />
+          <div className="rounded-2xl border border-white/[0.09] bg-[#08111a]/95 px-4 py-3.5 shadow-[0_18px_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl flex items-start gap-3">
+            <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-cyan/15 bg-accent-cyan/[0.07] sm:flex">
+              <Cookie className="h-4 w-4 text-accent-cyan" />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-white">{t.cookie.title}</p>
+                <p className="text-[13px] font-semibold tracking-[-0.01em] text-white">{t.cookie.title}</p>
                 <button
                   type="button"
                   onClick={() => save("declined")}
-                  className="p-1 rounded-md text-muted hover:text-white"
-                  aria-label="Close"
+                  className="-mr-1 -mt-1 grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white"
+                  aria-label={lang === "sv" ? "Stäng" : "Close"}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="text-[11px] text-muted leading-relaxed mt-0.5 mb-2">
+              <p className="mt-1 text-[11.5px] leading-relaxed text-[#9fb0ba]">
                 {t.cookie.text}
               </p>
-              <div className="flex items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => save("accepted")}
-                  className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-gradient-to-r from-accent-cyan to-accent-purple text-white"
+                  className="min-h-9 rounded-lg bg-[#b8e8ed] px-3.5 text-[11px] font-bold text-[#061319] transition-colors hover:bg-[#d5f6f7]"
                 >
                   {t.cookie.accept}
                 </button>
                 <button
                   type="button"
                   onClick={() => save("declined")}
-                  className="px-3 py-1.5 text-[11px] text-muted hover:text-white"
+                  className="min-h-9 rounded-lg border border-white/10 px-3.5 text-[11px] font-medium text-[#b6c5cc] transition-colors hover:border-white/20 hover:text-white"
                 >
                   {t.cookie.decline}
                 </button>

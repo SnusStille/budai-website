@@ -1,6 +1,4 @@
 "use client";
-import { LIMITS } from "@/lib/limits";
-
 import { ArrowDown, ArrowRight, FileText, Languages, Mail, Network, Pause, Play, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/ui/LanguageContext";
@@ -70,11 +68,6 @@ export default function Hero() {
           <span>{t.hero.title1}</span>
           <span className="hero-title-accent">{t.hero.title2}</span>
         </h1>
-        <p className="hero-locale">
-          {sv
-            ? "Byggd i Sverige för arbete på svenska och engelska."
-            : "Built in Sweden for work in Swedish and English."}
-        </p>
         <p className="hero-description">{t.hero.subtitle}</p>
         <div className="hero-actions">
           <a href="#playground" className="btn-primary inline-flex items-center gap-3">
@@ -88,13 +81,13 @@ export default function Hero() {
         </div>
         <div className="hero-utility-actions" role="group" aria-label={sv ? "Snabba genvägar" : "Quick actions"}>
           <a className="hero-contact" href={sv ? "/sv/contact" : "/contact"}>
-            <span className="hero-contact-icon"><Mail size={15} aria-hidden="true" /></span>
-            <span><small>{sv ? "KONTAKTA STILLEDEV" : "CONTACT STILLEDEV"}</small><b>{sv ? "Kontakta oss" : "Contact us"}</b></span>
-            <ArrowRight size={14} aria-hidden="true" />
+            <Mail size={15} aria-hidden="true" />
+            <span>{sv ? "Kontakta oss" : "Contact us"}</span>
           </a>
+          <span className="hero-utility-divider" aria-hidden="true" />
           <button type="button" className="hero-film-trigger" onClick={openShowreel} title={sv ? "Öppna Stilledevs showreel" : "Open the Stilledev showcase film"}>
-            <span className="hero-film-icon"><Play size={14} fill="currentColor" aria-hidden="true" /></span>
-            <span><small>STILLEDEV / FILM 01</small><b>{sv ? "Se showreelen" : "Watch Showcase"}</b></span>
+            <Play size={13} fill="currentColor" aria-hidden="true" />
+            <span>{sv ? "Se showreelen" : "Watch Showcase"}</span>
           </button>
         </div>
         <div className="hero-features" aria-label={sv ? "Prova en idé i Playground" : "Try an idea in Playground"}>
@@ -118,11 +111,6 @@ export default function Hero() {
             </button>
           ))}
         </div>
-        <p className="hero-product-note">
-          {sv
-            ? `Börja gratis som gäst (${LIMITS.guest.messagesPerDay} meddelanden per dag). Logga in för historik och minne du kan styra (${LIMITS.member.messagesPerDay} meddelanden per dag).`
-            : `Start free as a guest (${LIMITS.guest.messagesPerDay} messages a day). Sign in for history and memory you can control (${LIMITS.member.messagesPerDay} messages a day).`}
-        </p>
         <p className="hero-credit">
           {sv ? "Grundat av " : "Founded by "}
           <a href={sv ? "/sv/oliver-stille" : "/oliver-stille"} className="text-accent-cyan hover:text-white">Oliver Stille</a>
@@ -130,7 +118,6 @@ export default function Hero() {
           <a href="#about" className="text-accent-cyan hover:text-white">Stilledev</a>
           <span> · </span>{sv ? "Sverige" : "Sweden"}
         </p>
-        <StockholmClock />
       </div>
       <div className="hero-bottom">
         <span>
@@ -140,10 +127,13 @@ export default function Hero() {
           {sv ? "Utforska signalens väg" : "Explore the signal path"}
           <ArrowDown size={14} />
         </a>
-        <button type="button" className="hero-motion-toggle" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>
-          {motionPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-          {motionPaused ? (sv ? "Återuppta rörelse" : "Resume motion") : (sv ? "Pausa rörelse" : "Pause motion")}
-        </button>
+        <div className="hero-bottom-tools">
+          <StockholmClock />
+          <button type="button" className="hero-motion-toggle" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>
+            {motionPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+            <span>{motionPaused ? (sv ? "Återuppta" : "Resume") : (sv ? "Pausa" : "Pause")}</span>
+          </button>
+        </div>
       </div>
     </section>
   );

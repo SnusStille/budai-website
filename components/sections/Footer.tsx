@@ -142,29 +142,28 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-white/[0.04] pt-6">
-          <button type="button" onClick={shareBudAI} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-muted transition-colors hover:border-accent-cyan/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50">
-            <Share2 className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
-            {shareState === "shared" ? (lang === "sv" ? "Delat" : "Shared") : shareState === "copied" ? (lang === "sv" ? "Länk kopierad" : "Link copied") : shareState === "error" ? (lang === "sv" ? "Kunde inte dela" : "Could not share") : (lang === "sv" ? "Dela BudAI" : "Share BudAI")}
-          </button>
-          <span className="sr-only" role="status" aria-live="polite">
-            {shareState === "shared" ? (lang === "sv" ? "Delningsmenyn öppnad." : "Share sheet opened.") : shareState === "copied" ? (lang === "sv" ? "Länk kopierad." : "Link copied.") : shareState === "error" ? (lang === "sv" ? "Kunde inte dela eller kopiera länken." : "Could not share or copy the link.") : ""}
-          </span>
-        </div>
-
-        <div className="mt-14 pt-8 border-t border-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-muted">{t.footer.rights}</p>
-          <p className="text-sm text-muted flex items-center gap-1.5">
-            {lang === "sv" ? "Utvecklad av" : "Developed by"}{" "}
-            <span className="text-accent-cyan font-medium">Stilledev</span>
-            <span className="text-muted/30">·</span>
-            <span className="text-xs">{lang === "sv" ? "Sverige" : "Sweden"}</span>
-          </p>
+        <div className="footer-baseline mt-12 flex flex-col gap-5 border-t border-white/[0.07] pt-7 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-xs text-muted">{t.footer.rights}</p>
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
+              {lang === "sv" ? "Utvecklad av" : "Developed by"}{" "}
+              <span className="font-medium text-accent-cyan">Stilledev</span>
+              <span className="text-muted/30">·</span>
+              <span>{lang === "sv" ? "Sverige" : "Sweden"}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusPill />
+            <button type="button" onClick={shareBudAI} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-muted transition-colors hover:border-accent-cyan/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50">
+              <Share2 className="h-3.5 w-3.5 text-accent-cyan" aria-hidden="true" />
+              {shareState === "shared" ? (lang === "sv" ? "Delat" : "Shared") : shareState === "copied" ? (lang === "sv" ? "Länk kopierad" : "Link copied") : shareState === "error" ? (lang === "sv" ? "Kunde inte dela" : "Could not share") : (lang === "sv" ? "Dela BudAI" : "Share BudAI")}
+            </button>
+            <span className="sr-only" role="status" aria-live="polite">
+              {shareState === "shared" ? (lang === "sv" ? "Delningsmenyn öppnad." : "Share sheet opened.") : shareState === "copied" ? (lang === "sv" ? "Länk kopierad." : "Link copied.") : shareState === "error" ? (lang === "sv" ? "Kunde inte dela eller kopiera länken." : "Could not share or copy the link.") : ""}
+            </span>
+          </div>
         </div>
       </div>
-
-      <div className="flex justify-center pb-4"><StatusPill /></div>
-      <div className="closing-endline" aria-hidden="true"><i/></div>
     </footer>
   );
 }

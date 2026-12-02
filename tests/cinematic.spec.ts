@@ -78,8 +78,10 @@ test("restored neural journey is after landing and before the REAL Playground; o
 
 test("one sparse information register organises six capabilities and three accurate access levels", async ({ page }) => {
   await prepare(page);
-  await page.goto("/#capabilities");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   await move(page, "[data-capability-system]", 180);
+  await expect(page.locator("html")).toHaveAttribute("data-world-state", "ready");
   const canvas = page.locator("[data-world-canvas]");
   await expect(canvas).toHaveAttribute("data-capability-architecture", "information-field");
   await expect(canvas).toHaveAttribute("data-capability-world", "impossible-workshop");
@@ -124,8 +126,9 @@ test("one sparse information register organises six capabilities and three accur
 test("scrolling past Playground into Capabilities is smooth, pre-warmed, and free of back-and-forth jumps", async ({ page }) => {
   await prepare(page);
   await page.goto("/");
-  await move(page, "#playground", 60);
-  // WorldStage should pre-warm as soon as the user is in the Playground
+  await page.locator("#capabilities").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(450);
+  // WorldStage pre-warms in the Playground and reports ready after the first visible frame.
   await expect(page.locator("html")).toHaveAttribute("data-world-state", "ready", { timeout: 15000 });
   await expect(page.locator(".universe-world")).toHaveAttribute("data-visual-mode", "desktop-3d");
   await expect(page.locator("[data-playground-bridge] .product-bridge-conduit")).toBeVisible();

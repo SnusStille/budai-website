@@ -22,7 +22,7 @@ async function settledHero(page:Page,expectBrain=true){
     await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-brain-model","budai-neural-43f44c9");
   }else{
     await expect(page.locator("[data-brain-canvas]")).toHaveCount(0);
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator("[data-brain-canvas],[data-world-canvas]")).toHaveCount(0);
   }
   await expect(page.getByRole("heading",{level:1})).toBeVisible();
   await expect(page.locator("#main")).not.toHaveAttribute("inert");

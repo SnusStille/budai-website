@@ -12,15 +12,15 @@ test("one living Confluence identity reaches the real UI, installed icons and bo
   // Atomic snapshots: the loader's optional HUD and product states can unmount
   // marks; a sequence of nth() locators would inspect different DOM snapshots.
   const paths = await marks.evaluateAll(nodes => nodes.map(n=>n.getAttribute("d")));
-  expect(paths.length).toBeGreaterThanOrEqual(7);
+  expect(paths.length).toBeGreaterThanOrEqual(5);
   for (const path of paths) expect(path).toBe(BUDAI_MARK_PATH);
   const words = await page.locator("[data-budai-wordmark]").allTextContents();
-  expect(words.length).toBeGreaterThanOrEqual(3);
+  expect(words.length).toBeGreaterThanOrEqual(1);
   expect(new Set(words)).toEqual(new Set(["BudAI"]));
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
-  await expect(page.locator("nav").getByText("STILLEDEV", { exact: true })).toBeVisible();
-  // Stilledev has its own clean S-mark, distinct from the BudAI Confluence mark.
-  expect(await page.locator("footer [data-stilledev-mark]").count()).toBeGreaterThan(0);
+  await expect(page.locator(".platform-topbar .platform-wordmark")).toContainText("Stilledev");
+  // Stilledev keeps its independent typographic lockup beside the BudAI product mark.
+  await expect(page.locator("footer").getByRole("link", { name: "Stilledev home", exact: true })).toContainText("Stilledev.BudAI");
   const favicon = await request.get("/favicon.svg");
   expect(favicon.ok()).toBe(true);
   expect(await favicon.text()).toContain(BUDAI_MARK_PATH);
@@ -41,5 +41,5 @@ test("one living Confluence identity reaches the real UI, installed icons and bo
   expect(social.ok()).toBe(true);
   const socialBytes = await social.body();
   expect([socialBytes.readUInt32BE(16), socialBytes.readUInt32BE(20)]).toEqual([1200, 630]);
-  await page.locator(".site-navigation").screenshot({ path: "test-results/brand-navigation-desktop.png" });
+  await page.locator(".platform-topbar").screenshot({ path: "test-results/brand-navigation-desktop.png" });
 });

@@ -21,6 +21,7 @@ type StandalonePageShellProps = {
   nativeBackLink?: boolean;
   showShare?: boolean;
   showReadingProgress?: boolean;
+  wide?: boolean;
   children: ReactNode;
 };
 
@@ -36,6 +37,7 @@ export default function StandalonePageShell({
   nativeBackLink = false,
   showShare = true,
   showReadingProgress = true,
+  wide = false,
   children,
 }: StandalonePageShellProps) {
   const Icon = PAGE_ICONS[icon];
@@ -118,7 +120,7 @@ export default function StandalonePageShell({
           <span style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
       )}
-      <div className="mx-auto w-full max-w-2xl">
+      <div className={`mx-auto w-full ${wide ? "max-w-4xl" : "max-w-3xl"}`}>
         <nav className="standalone-page-nav mb-8 flex items-center justify-between gap-3" aria-label={lang === "sv" ? "Sidnavigering och språk" : "Page navigation and language"}>
           <BackToBudAI href={backHref ?? (lang === "sv" ? "/sv" : "/")} lang={lang} nativeLink={nativeBackLink} />
           <LangSwitcher variant="dropdown" labsContext="main" />

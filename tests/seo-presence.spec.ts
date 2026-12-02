@@ -31,9 +31,9 @@ test("Oliver Stille has crawlable, bilingual profile pages linked to the Stilled
   }
 });
 
-test("repeated Back to BudAI controls share one upper-left position and the BudAI mark", async ({ page }) => {
+test("supporting pages share one upper-left Back to BudAI control and BudAI mark", async ({ page }) => {
   await prepare(page);
-  for (const path of ["/labs", "/oliver-stille", "/changelog", "/legal/privacy", "/sv/labs", "/sv/oliver-stille"]) {
+  for (const path of ["/oliver-stille", "/changelog", "/legal/privacy", "/sv/oliver-stille"]) {
     await page.goto(path);
     const back = page.locator(".standalone-back-link");
     await expect(back).toBeVisible();
@@ -48,7 +48,7 @@ test("repeated Back to BudAI controls share one upper-left position and the BudA
 test("secondary pages share the legal reading surface, typography and language controls", async ({ page }) => {
   await prepare(page);
   const surface = [] as Array<{ background: string; radius: string; headingSize: string }>;
-  for (const path of ["/legal/privacy", "/legal/data", "/labs", "/sv/labs", "/oliver-stille", "/sv/oliver-stille", "/contact", "/sv/contact", "/changelog"]) {
+  for (const path of ["/legal/privacy", "/legal/data", "/oliver-stille", "/sv/oliver-stille", "/contact", "/sv/contact", "/changelog"]) {
     await page.goto(path);
     await expect(page.locator(".standalone-page-shell")).toBeVisible();
     await expect(page.locator(".standalone-page-card")).toBeVisible();
@@ -62,7 +62,6 @@ test("secondary pages share the legal reading surface, typography and language c
       else await expect(page.getByRole("progressbar")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toBeVisible();
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toHaveCount(1);
-      if (path.includes("labs")) await expect(page.locator(".labs-share-button, .labs-share-wrap")).toHaveCount(0);
       if (path.includes("legal") || path.includes("changelog")) await expect(page.locator(".standalone-page-tools")).toContainText(/\d+ min (read|läsning)/);
       else await expect(page.locator(".standalone-page-tools > span:not(.sr-only)")).toHaveCount(0);
     }
@@ -76,8 +75,13 @@ test("secondary pages share the legal reading surface, typography and language c
   expect(new Set(surface.map(item => item.radius)).size).toBe(1);
   expect(new Set(surface.map(item => item.headingSize)).size).toBe(1);
 
+  await page.evaluate(() => {
+    localStorage.setItem("budai-lang", "en");
+    document.cookie = "budai-lang=en; path=/";
+  });
   await page.goto("/legal/privacy");
-  await page.getByRole("button", { name: "SV" }).click();
+  await page.getByRole("button", { name: "Choose language" }).click();
+  await page.getByRole("menuitemradio", { name: /Svenska/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sv");
   await expect(page.getByRole("heading", { name: "Integritetspolicy" })).toBeVisible();
 });

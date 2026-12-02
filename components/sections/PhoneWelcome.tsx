@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import PhoneDesktopNotice from "@/components/sections/PhoneDesktopNotice";
-import { ArrowDown, ArrowUpRight, Monitor, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Sparkles } from "lucide-react";
 import AIPlayground from "@/components/sections/AIPlayground";
 import { BudAIWordmark } from "@/components/ui/BudAILogo";
 import { useLang } from "@/components/ui/LanguageContext";
@@ -46,16 +46,12 @@ export default function PhoneWelcome({ normalizeLanguagePath = false }: { normal
       <main id="main">
         <section className="phone-hero" aria-labelledby="phone-heading">
           <div className="phone-eyebrow"><span className="phone-live-dot" />{sv ? "PLAYGROUND I FICKAN" : "PLAYGROUND IN YOUR POCKET"}<Sparkles size={14} aria-hidden="true" /></div>
-          <h1 id="phone-heading" tabIndex={-1}>{sv ? <>Stor sajt.<br /><span>Liten skärm.</span></> : <>Big site.<br /><span>Little screen.</span></>}</h1>
+          <h1 id="phone-heading" tabIndex={-1}>{sv ? <>Stor intelligens.<br /><span>Liten skärm.</span></> : <>Big intelligence.<br /><span>Little screen.</span></>}</h1>
           <p className="phone-hero-copy">{sv
-            ? "Använd Playground direkt i mobilen. Den fullständiga webbupplevelsen fungerar bäst på en större skärm."
-            : "Use the Playground on your phone. The full website experience works best on a larger screen."}</p>
-          <div className="phone-desktop-notice">
-            <div className="phone-monitor" aria-hidden="true"><Monitor size={24} strokeWidth={1.5} /></div>
-            <div><strong>{sv ? "Dator behövs för resten" : "Computer needed for the rest"}</strong><span>{sv ? "Men du kan chatta här, direkt." : "But you can chat right here."}</span></div>
-          </div>
+            ? "Hela BudAI Playground, anpassad för din telefon. Skriv, planera och brainstorma direkt här."
+            : "The BudAI Playground, composed for your phone. Write, plan and brainstorm right here."}</p>
           <a className="phone-jump" href="#phone-chat">{sv ? "Öppna Playground" : "Open Playground"}<ArrowDown size={17} aria-hidden="true" /></a>
-          <div className="phone-hero-foot"><span>{sv ? "INGEN STOR SKÄRM? INGEN PANIK." : "NO BIG SCREEN? NO BIG DEAL."}</span><span>01 / 01</span></div>
+          <div className="phone-hero-foot"><span>{sv ? "SV / EN · GÄST ELLER KONTO" : "SV / EN · GUEST OR ACCOUNT"}</span><span>01 / 01</span></div>
         </section>
 
         <div className="phone-playground-wrap">

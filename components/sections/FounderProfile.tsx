@@ -28,18 +28,41 @@ export default function FounderProfile({ sv = false, nonce }: { sv?: boolean; no
       enHref="/oliver-stille"
       svHref="/sv/oliver-stille"
       backHref={home}
+      wide
     >
       <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePage).replace(/</g, "\\u003c") }} />
-      <p className="standalone-profile-lead text-base leading-relaxed text-white sm:text-lg">
-        {sv
-          ? "Grundare av Stilledev — en svensk mjukvarustudio för digital utveckling och AI."
-          : "Founder of Stilledev — a Swedish software studio focused on digital development and AI."}
-      </p>
-      <p className="mt-4">
-        {sv
-          ? "Oliver arbetar med att utveckla digitala produkter och tillämpad AI. Stilledev bygger BudAI, en AI-arbetsyta för skrivande, planering och analys på svenska och engelska."
-          : "Oliver works across digital product development and applied AI. Stilledev builds BudAI, an AI workspace for writing, planning and analysis in Swedish and English."}
-      </p>
+      <div className="founder-profile">
+        <div className="founder-profile-intro">
+          <div className="founder-monogram" aria-hidden="true"><span>OS</span><i /><b /></div>
+          <div>
+            <p className="standalone-profile-lead text-base leading-relaxed text-white sm:text-lg">
+              {sv
+                ? "Grundare av Stilledev — en svensk mjukvarustudio för digital utveckling och AI."
+                : "Founder of Stilledev — a Swedish software studio focused on digital development and AI."}
+            </p>
+            <div className="founder-profile-meta">
+              <span>{sv ? "Grundare & utvecklare" : "Founder & developer"}</span>
+              <i aria-hidden="true" />
+              <span>{sv ? "Sverige" : "Sweden"}</span>
+            </div>
+          </div>
+        </div>
+        <div className="founder-profile-grid">
+          <section>
+            <h2>{sv ? "Fokus" : "Focus"}</h2>
+            <p>{sv
+              ? "Digitala produkter, tillämpad AI och tydliga gränssnitt som gör avancerad teknik enkel att använda."
+              : "Digital products, applied AI and clear interfaces that make advanced technology feel simple."}</p>
+            <div className="founder-profile-tags"><span>{sv ? "Digitala produkter" : "Digital products"}</span><span>{sv ? "Tillämpad AI" : "Applied AI"}</span><span>SV / EN</span></div>
+          </section>
+          <section>
+            <h2>Stilledev</h2>
+            <p>{sv
+              ? "Stilledev bygger BudAI, en AI-arbetsyta för skrivande, planering och analys på svenska och engelska."
+              : "Stilledev builds BudAI, an AI workspace for writing, planning and analysis in Swedish and English."}</p>
+          </section>
+        </div>
+      </div>
       <div className="standalone-page-actions">
         <Link href={labs} className="standalone-page-action standalone-page-action-primary">
           <FlaskConical size={14} aria-hidden="true" />{sv ? "Stilledev Labs" : "Stilledev Labs"}<ArrowUpRight size={14} aria-hidden="true" />

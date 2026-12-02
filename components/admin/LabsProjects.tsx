@@ -1000,7 +1000,7 @@ export default function LabsProjects() {
                   </div>
                 )}
                 {!analysis && !analysisError && !analyzing && (
-                  <p className="text-xs text-white/50">Klicka på "Analysera projekt" för att få en intern AI-bedömning av konversationen: teknisk analys, saknade uppgifter, rekommenderad första fråga och varningsflaggor. Analysen sparas inte automatiskt.</p>
+                  <p className="text-xs text-white/50">Klicka på &quot;Analysera projekt&quot; för att få en intern AI-bedömning av konversationen: teknisk analys, saknade uppgifter, rekommenderad första fråga och varningsflaggor. Analysen sparas inte automatiskt.</p>
                 )}
               </div>
 

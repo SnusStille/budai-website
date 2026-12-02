@@ -158,6 +158,40 @@ function matchHeading(line: string): { level: number; text: string } | null {
   return { level: m[1].length, text: m[2] };
 }
 
+/** Split a markdown table row while respecting escaped pipes. */
+function splitTableRow(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|")) return null;
+  let inner = trimmed;
+  if (inner.startsWith("|")) inner = inner.slice(1);
+  if (inner.endsWith("|") && !inner.endsWith("\\|")) inner = inner.slice(0, -1);
+
+  const cells: string[] = [];
+  let cell = "";
+  let escaped = false;
+  for (const char of inner) {
+    if (escaped) {
+      cell += char;
+      escaped = false;
+    } else if (char === "\\") {
+      escaped = true;
+    } else if (char === "|") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+  if (escaped) cell += "\\";
+  cells.push(cell.trim());
+  return cells.length >= 2 ? cells : null;
+}
+
+function isTableDivider(line: string): boolean {
+  const cells = splitTableRow(line);
+  return !!cells && cells.every((cell) => /^:?-{3,}:?$/.test(cell.replace(/\s/g, "")));
+}
+
 /** Render a complete message as React blocks */
 export function renderMarkdown(content: string): JSX.Element {
   // Normalize line endings
@@ -172,6 +206,48 @@ export function renderMarkdown(content: string): JSX.Element {
 
   while (i < lines.length) {
     const line = lines[i];
+
+    // Pipe table: a header row followed by a markdown divider row.
+    const headerCells = splitTableRow(line);
+    if (headerCells && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length) {
+        const cells = splitTableRow(lines[i]);
+        if (!cells) break;
+        rows.push(cells);
+        i++;
+      }
+      blocks.push(
+        <div
+          key={blockIdx++}
+          className="labs-md-table-wrap"
+          role="region"
+          aria-label="Response table"
+          tabIndex={0}
+        >
+          <table className="labs-md-table">
+            <thead>
+              <tr>
+                {headerCells.map((cell, cellIndex) => (
+                  <th key={cellIndex} scope="col">{renderInline(cell, `th-${blockIdx}-${cellIndex}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {headerCells.map((_, cellIndex) => (
+                    <td key={cellIndex}>{renderInline(row[cellIndex] || "", `td-${blockIdx}-${rowIndex}-${cellIndex}`)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
 
     // Horizontal rule: ---, ___, *** on their own
     if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
@@ -293,7 +369,8 @@ export function renderMarkdown(content: string): JSX.Element {
       !/^>\s?/.test(lines[i]) &&
       !matchHeading(lines[i]) &&
       !/^\s*```/.test(lines[i]) &&
-      !/^\s*([-*_])\1{2,}\s*$/.test(lines[i])
+      !/^\s*([-*_])\1{2,}\s*$/.test(lines[i]) &&
+      !(splitTableRow(lines[i]) && i + 1 < lines.length && isTableDivider(lines[i + 1]))
     ) {
       paraLines.push(lines[i]);
       i++;

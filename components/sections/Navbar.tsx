@@ -10,7 +10,6 @@ import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
-import { subscribeJourney } from "@/lib/experience/scroll";
 
 export default function Navbar() {
   const [busy, setBusy] = useState(false);
@@ -29,10 +28,41 @@ export default function Navbar() {
   const mobileMenu = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => subscribeJourney((frame) => {
-    setScrolled(frame.y > 40);
-    setActive(frame.active);
-  }), []);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 40);
+        const line = window.innerHeight * 0.38;
+        const footer = document.getElementById("continuation");
+        const waitlist = document.getElementById("waitlist");
+        const faq = document.getElementById("faq");
+        const occupiesReadingLine = (element: HTMLElement | null) => {
+          if (!element) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.top <= line && rect.bottom > window.innerHeight * 0.2;
+        };
+        if ((footer && footer.getBoundingClientRect().top <= window.innerHeight * 0.55) || occupiesReadingLine(waitlist) || occupiesReadingLine(faq)) {
+          setActive("");
+          return;
+        }
+        const next = ["playground", "capabilities", "about", "roadmap"].filter((id) => {
+          const element = document.getElementById(id);
+          return element ? element.getBoundingClientRect().top <= line : false;
+        }).at(-1) ?? "";
+        setActive(next);
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -56,14 +86,29 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
     document.body.style.overflow = "hidden";
+    const focusable = () => Array.from(mobileMenu.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
+    const frame = requestAnimationFrame(() => focusable()[0]?.focus({ preventScroll: true }));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpen(false);
         menuToggle.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0];
+      const last = items.at(-1);
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
@@ -227,6 +272,9 @@ export default function Navbar() {
                   {l.label}
                 </motion.a>
               ))}
+              <Link href={labsHref} onClick={() => setMobileOpen(false)} className="mobile-nav-link">
+                Labs
+              </Link>
               <div className="mobile-nav-sep" />
               <button
                 type="button"
