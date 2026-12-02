@@ -74,6 +74,50 @@ test("new chat button resets the conversation", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Berätta om din");
 });
 
+test("Labs renders rich markdown tables semantically without page overflow", async ({ page }) => {
+  await quiet(page);
+  const reply = [
+    "## En tydlig riktning",
+    "",
+    "| Fokus | Prioritet |",
+    "| --- | --- |",
+    "| Användarvärde | Hög |",
+    "| Tillgänglighet | Hög |",
+  ].join("\n");
+  await page.route("**/api/labs/chat", route => route.fulfill({
+    status: 200,
+    contentType: "text/plain; charset=utf-8",
+    body: reply + '\u0000{"conversationId":"00000000-0000-0000-0000-000000000001","done":true}',
+  }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sv/labs");
+  await page.locator(".labs-textarea").fill("Visa en tabell");
+  await page.locator(".labs-send-btn").click();
+
+  const table = page.getByRole("table");
+  await expect(table).toBeVisible();
+  await expect(table.getByRole("columnheader")).toHaveText(["Fokus", "Prioritet"]);
+  await expect(table.getByRole("cell")).toHaveText(["Användarvärde", "Hög", "Tillgänglighet", "Hög"]);
+  const geometry = await page.locator(".labs-md-table-wrap").evaluate((node) => ({
+    clientWidth: node.clientWidth,
+    scrollWidth: node.scrollWidth,
+    pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  expect(geometry.scrollWidth).toBeGreaterThan(geometry.clientWidth);
+  expect(geometry.pageOverflow).toBeLessThanOrEqual(1);
+});
+
+test("Labs reduced-motion entry keeps a stable hydrated tree", async ({ page }) => {
+  await quiet(page);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto("/labs");
+  await expect(page.locator(".labs-route-template")).toBeVisible();
+  await expect(page.locator(".labs-textarea")).toBeVisible();
+  expect(errors.join("\n")).not.toContain("#418");
+});
+
 test("Labs is mobile-responsive", async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",

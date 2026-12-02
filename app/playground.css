@@ -1,0 +1,522 @@
+/* BudAI Playground — composed hierarchy, finger-sized controls, quiet depth. */
+
+/* The first flex child is the conversation column, not the removed glow strip. */
+.playground-surface > div:first-child {
+  height: auto !important;
+  top: auto !important;
+  background: transparent !important;
+}
+
+.pg-control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.playground-surface .pg-mode-list[role="group"] {
+  padding: 0 0 2px !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+.pg-mode-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pg-mode-list::-webkit-scrollbar { display: none; }
+
+.playground-surface button.pg-mode-button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.playground-surface button.pg-mode-button:hover {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.045);
+}
+.playground-surface button.pg-mode-button[aria-pressed="true"] {
+  color: #bdf4fa;
+  background: rgba(0, 229, 255, 0.09);
+  border-color: rgba(0, 229, 255, 0.16);
+}
+
+.pg-answer-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.pg-model-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 7px;
+  color: rgba(255, 255, 255, 0.46);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.pg-model-picker {
+  max-width: 92px;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  outline-offset: 2px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font: inherit;
+  cursor: pointer;
+}
+.pg-model-picker option { background: #071017; color: #dcebf0; }
+.pg-control-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.07); }
+
+.pg-language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.playground-surface .pg-language-control button.pg-language-button {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.playground-surface .pg-language-control button.pg-language-button:hover { color: rgba(255, 255, 255, 0.86); }
+.playground-surface .pg-language-control button.pg-language-button[aria-pressed="true"] {
+  color: #bdf4fa;
+  background: rgba(0, 229, 255, 0.1);
+}
+.playground-surface button.pg-length-button[aria-pressed] {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.playground-surface button.pg-length-button[aria-pressed]:hover { color: rgba(255, 255, 255, 0.88); }
+.playground-surface button.pg-length-button[aria-pressed="true"] {
+  color: #bdf4fa;
+  background: rgba(0, 229, 255, 0.08);
+}
+
+/* A clear invitation, three useful starters, and secondary paths on demand. */
+.pg-empty-state {
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+  padding: 24px 8px 20px;
+  text-align: center;
+}
+.pg-empty-brand { margin-bottom: 14px; }
+.pg-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 4px 9px;
+  border: 1px solid rgba(52, 211, 153, 0.14);
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.055);
+  color: rgba(110, 231, 183, 0.86);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 0.055em;
+}
+.playground-surface .pg-empty-state h3 {
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.pg-empty-intro {
+  max-width: 470px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.pg-capability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+  max-width: 650px;
+  margin: 20px auto 0;
+}
+.playground-surface button.pg-suggest-chip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 12px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.playground-surface button.pg-suggest-chip:hover {
+  border-color: rgba(0, 229, 255, 0.22);
+  background: rgba(0, 229, 255, 0.035);
+  transform: translateY(-1px);
+}
+.playground-surface button.pg-suggest-chip:active { transform: translateY(0); }
+.pg-capability-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(0, 229, 255, 0.055);
+  color: rgba(157, 233, 241, 0.9);
+}
+.pg-capability-copy { display: block; min-width: 0; }
+.pg-capability-title,
+.pg-capability-blurb { display: block; }
+.pg-capability-title {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pg-capability-blurb {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.36);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.playground-surface button.pg-more-capabilities {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 11px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.playground-surface button.pg-more-capabilities:hover {
+  color: #bdf4fa;
+  background: rgba(0, 229, 255, 0.045);
+}
+.pg-more-capabilities-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1;
+}
+.pg-capability-grid-secondary {
+  margin-top: 7px;
+  animation: pg-disclose-in 220ms cubic-bezier(0.16, 1, 0.36, 1) both;
+}
+.pg-capability-grid[hidden] { display: none !important; }
+@keyframes pg-disclose-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.playground-surface button.pg-surprise-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(157, 233, 241, 0.82);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.playground-surface button.pg-surprise-button:hover {
+  color: #d6fbfd;
+  background: rgba(0, 229, 255, 0.05);
+}
+
+/* Header and composer controls keep a consistent, quiet interaction language. */
+.playground-surface .pg-header-action,
+.playground-surface .pg-header-signin {
+  min-width: 36px;
+  min-height: 36px;
+}
+.playground-surface .pg-header-signin { padding-inline: 10px; }
+.playground-surface .pg-header-more-summary { min-width: 36px; min-height: 36px; }
+
+.pg-composer-shell {
+  padding: 9px 12px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(7, 10, 18, 0.72);
+}
+.pg-composer-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 7px;
+}
+.pg-composer-options.hidden { display: none; }
+.pg-usage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-right: auto;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10.5px;
+}
+.pg-usage > span:last-child:not(:first-child) { color: rgba(157, 233, 241, 0.68); }
+.pg-persona-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10.5px;
+}
+.pg-persona-control select {
+  min-height: 32px;
+  padding: 0 2px;
+  color: rgba(157, 233, 241, 0.9);
+  font-size: 10.5px;
+}
+.pg-secondary-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.playground-surface .pg-secondary-controls button,
+.playground-surface button.pg-utility-button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.playground-surface .pg-secondary-controls button:hover,
+.playground-surface button.pg-utility-button:hover {
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 229, 255, 0.18);
+  background: rgba(0, 229, 255, 0.035);
+}
+.pg-composer-form { gap: 7px; }
+.playground-surface .pg-composer-form button.pg-composer-tool,
+.playground-surface .pg-composer-form button.pg-composer-stop,
+.playground-surface .pg-composer-form button.pg-send-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 11px;
+}
+.playground-surface .pg-composer-form button.pg-composer-tool {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.018);
+  color: rgba(255, 255, 255, 0.48);
+}
+.playground-surface .pg-composer-form button.pg-composer-tool:hover,
+.playground-surface .pg-composer-form button.pg-composer-tool[aria-expanded="true"] {
+  color: #bdf4fa;
+  border-color: rgba(0, 229, 255, 0.2);
+  background: rgba(0, 229, 255, 0.06);
+}
+.playground-surface .pg-composer-form textarea.pg-composer-input {
+  min-height: 44px;
+  padding: 10px 13px;
+  border-color: rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.playground-surface .pg-composer-form textarea.pg-composer-input:focus {
+  border-color: rgba(0, 229, 255, 0.26);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.055);
+}
+.pg-composer-footer {
+  min-height: 14px;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 9.5px;
+}
+
+@media (max-width: 767px) {
+  .pg-control-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 7px 9px 8px;
+  }
+  .pg-mode-list { width: 100%; padding-bottom: 2px; }
+  .playground-surface button.pg-mode-button { min-height: 40px; padding-inline: 12px; }
+  .pg-answer-controls {
+    justify-content: flex-end;
+    gap: 7px;
+    min-height: 38px;
+    margin-left: 0;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.035);
+  }
+  .pg-model-control { min-height: 36px; padding-left: 2px; }
+  .pg-model-picker { min-height: 36px; }
+  .playground-surface .pg-language-control button.pg-language-button { min-width: 40px; min-height: 40px; }
+  .playground-surface button.pg-length-button[aria-pressed] { min-height: 40px; min-width: 40px; }
+  .playground-surface .pg-header-action,
+  .playground-surface .pg-header-signin,
+  .playground-surface .pg-header-more-summary {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .playground-surface [data-phone-chat-header] { padding-inline: 6px; }
+  .pg-empty-state { padding: 18px 4px 16px; }
+  .pg-empty-brand { margin-bottom: 10px; }
+  .pg-empty-intro { max-width: 340px; font-size: 12px; }
+  .pg-capability-grid { gap: 7px; margin-top: 16px; }
+  .playground-surface button.pg-suggest-chip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 88px;
+    padding: 10px;
+  }
+  .pg-capability-icon { flex-basis: 28px; width: 28px; height: 28px; border-radius: 8px; }
+  .pg-capability-title { font-size: 11.5px; }
+  .pg-capability-blurb { display: none; }
+  .pg-composer-options { gap: 5px; }
+  .pg-usage { font-size: 9.5px; }
+  .pg-persona-control { min-height: 40px; padding-inline: 7px; }
+  .pg-persona-control select { min-height: 38px; }
+  .playground-surface .pg-secondary-controls button,
+  .playground-surface button.pg-utility-button { min-height: 40px; }
+  .playground-surface button.pg-more-capabilities,
+  .playground-surface button.pg-surprise-button { min-height: 40px; }
+  .playground-surface .pg-header-more > div button { min-height: 40px; }
+  .playground-surface form button.pg-composer-inspire { min-height: 40px; min-width: 40px; }
+  .pg-composer-form { gap: 5px; }
+  .playground-surface .pg-composer-form button.pg-composer-tool,
+  .playground-surface .pg-composer-form button.pg-composer-stop,
+  .playground-surface .pg-composer-form button.pg-send-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .playground-surface .pg-composer-form textarea.pg-composer-input { font-size: 16px; }
+  .pg-composer-footer { font-size: 9px; }
+}
+
+@media (max-width: 360px) {
+  .pg-usage > span:last-child:not(:first-child) { display: none; }
+  .pg-persona-control > span { display: none; }
+  .pg-capability-title { font-size: 11px; }
+}
+
+@media (hover: none) {
+  .playground-surface button.pg-suggest-chip:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-capability-grid-secondary { animation: none; }
+  .playground-surface button.pg-suggest-chip,
+  .playground-surface button.pg-mode-button,
+  .playground-surface button.pg-language-button,
+  .playground-surface button.pg-length-button { transition: none; }
+}
+
+/* Workspace previews share the Labs markdown vocabulary. */
+.workspace-preview .labs-md-table-wrap {
+  max-width: 100%;
+  margin: 12px 0;
+  overflow-x: auto;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+}
+.workspace-preview .labs-md-table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.workspace-preview .labs-md-table th,
+.workspace-preview .labs-md-table td {
+  padding: 9px 11px;
+  border-right: 1px solid rgba(255,255,255,0.055);
+  border-bottom: 1px solid rgba(255,255,255,0.055);
+  text-align: left;
+  vertical-align: top;
+}
+.workspace-preview .labs-md-table th {
+  background: rgba(157,233,241,0.05);
+  color: rgba(223,250,252,0.92);
+  font-weight: 600;
+}
+.workspace-preview .labs-md-table tr:last-child td { border-bottom: 0; }
+.workspace-preview .labs-md-table th:last-child,
+.workspace-preview .labs-md-table td:last-child { border-right: 0; }

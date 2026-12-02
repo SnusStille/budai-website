@@ -86,14 +86,29 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
     document.body.style.overflow = "hidden";
+    const focusable = () => Array.from(mobileMenu.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
+    const frame = requestAnimationFrame(() => focusable()[0]?.focus({ preventScroll: true }));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpen(false);
         menuToggle.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0];
+      const last = items.at(-1);
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
@@ -257,6 +272,9 @@ export default function Navbar() {
                   {l.label}
                 </motion.a>
               ))}
+              <Link href={labsHref} onClick={() => setMobileOpen(false)} className="mobile-nav-link">
+                Labs
+              </Link>
               <div className="mobile-nav-sep" />
               <button
                 type="button"

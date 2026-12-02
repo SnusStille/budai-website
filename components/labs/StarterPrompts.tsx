@@ -118,20 +118,15 @@ export default function StarterPrompts({ lang, onPick }: Props) {
         <span>{isSv ? "Eller testa ett av dessa exempel" : "Or try one of these starters"}</span>
       </div>
       <div className="starter-prompts-grid">
-        {starters.map((s, i) => {
+        {starters.map((s) => {
           const Icon = s.icon;
           return (
             <motion.button
               key={s.titleEn}
               type="button"
-              initial={{ opacity: 0, y: 12, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                duration: 0.5,
-                delay: 0.35 + i * 0.08,
-                ease: [0.16, 1, 0.36, 1],
-              }}
-              whileHover={{ y: -3, transition: { duration: 0.2 } }}
+              initial={false}
+              whileHover={{ y: -2 }}
+              transition={{ duration: 0.2 }}
               whileTap={{ scale: 0.98 }}
               onMouseMove={(e) => {
                 const el = e.currentTarget;
@@ -196,7 +191,7 @@ function MoreStarters({
             className="more-starters-grid"
           >
             <div className="starter-prompts-grid">
-              {starters.map((s, i) => {
+              {starters.map((s) => {
                 const Icon = s.icon;
                 return (
                   <motion.button
@@ -204,7 +199,7 @@ function MoreStarters({
                     type="button"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: i * 0.06 }}
+                    transition={{ duration: 0.2 }}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     className={`starter-prompt-card bg-gradient-to-br ${s.accent}`}

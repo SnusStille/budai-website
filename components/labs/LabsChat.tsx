@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, Copy, RefreshCw, Check, Sparkles } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, RefreshCw, Check, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
@@ -1569,13 +1569,13 @@ export default function LabsChat() {
                         <button
                           type="button"
                           className="labs-react-btn"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(msg.content).catch(() => {});
-                          }}
+                          onClick={() => { void copyMessage(i, msg.content); }}
                           title={isSv ? "Kopiera svar" : "Copy response"}
                           aria-label={isSv ? "Kopiera svar" : "Copy response"}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          {copiedMsgId === i ? <Check size={13} /> : (
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          )}
                         </button>
                         <button
                           type="button"
@@ -1611,35 +1611,21 @@ export default function LabsChat() {
                         >
                           👎
                         </button>
+                        {i === messages.length - 1 && !summaryShown && (
+                          <button
+                            type="button"
+                            className="labs-react-btn labs-regenerate-btn"
+                            title={isSv ? "Generera om" : "Regenerate"}
+                            aria-label={isSv ? "Generera om svar" : "Regenerate response"}
+                            onClick={() => void regenerateLast()}
+                            disabled={isRegenerating}
+                          >
+                            <RefreshCw size={13} className={isRegenerating ? "labs-spin" : ""} />
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
-                  {/* Message actions — copy on all assistant messages, regenerate on last */}
-                  {msg.role === "assistant" && !isStreaming && msg.content.length > 0 && (
-                    <div className="labs-message-actions" role="group" aria-label={isSv ? "Meddelandeåtgärder" : "Message actions"}>
-                      <button
-                        type="button"
-                        className={`labs-message-action-btn ${copiedMsgId === i ? "copied" : ""}`}
-                        title={isSv ? "Kopiera" : "Copy"}
-                        aria-label={isSv ? "Kopiera meddelande" : "Copy message"}
-                        onClick={() => copyMessage(i, msg.content)}
-                      >
-                        {copiedMsgId === i ? <Check size={13} /> : <Copy size={13} />}
-                      </button>
-                      {i === messages.length - 1 && !summaryShown && (
-                        <button
-                          type="button"
-                          className="labs-message-action-btn"
-                          title={isSv ? "Generera om" : "Regenerate"}
-                          aria-label={isSv ? "Generera om svar" : "Regenerate response"}
-                          onClick={() => void regenerateLast()}
-                          disabled={isRegenerating}
-                        >
-                          <RefreshCw size={13} className={isRegenerating ? "labs-spin" : ""} />
-                        </button>
-                      )}
-                    </div>
-                  )}
                 </div>
               ); })}
               <div className="labs-messages-end" />

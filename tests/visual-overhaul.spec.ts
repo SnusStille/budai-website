@@ -39,6 +39,55 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
   expect(errors).toEqual([]);
 });
 
+test("Playground keeps a clear starter hierarchy and a usable mobile composer", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await quiet(page);
+  await page.goto("/#playground");
+  await expect(page.locator(".pg-suggest-chip")).toHaveCount(6);
+  await expect(page.locator(".pg-capability-grid-primary .pg-suggest-chip")).toHaveCount(3);
+  await expect(page.locator(".pg-capability-grid-secondary")).toBeHidden();
+  await page.getByRole("button", { name: "More ways to use BudAI" }).click();
+  await expect(page.locator(".pg-capability-grid-secondary")).toBeVisible();
+  expect((await page.locator("[data-playground-surface] > div").first().boundingBox())!.height).toBeGreaterThan(700);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Resizing alone can surface the one-time small-screen handoff.
+  const dismissHandoff = page.locator(".desktop-notice-confirm");
+  if (await dismissHandoff.isVisible()) await dismissHandoff.click();
+  await expect(page.locator(".desktop-notice")).toHaveCount(0);
+  await expect(page.locator(".pg-composer-shell")).toBeInViewport();
+  const smallTargets = await page.locator("[data-playground-surface] button").evaluateAll((buttons) => buttons
+    .filter((button) => {
+      const rect = button.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.height < 40;
+    })
+    .map((button) => button.getAttribute("aria-label") || button.textContent?.trim()));
+  expect(smallTargets).toEqual([]);
+  expect((await page.locator("[role=log]").boundingBox())!.height).toBeGreaterThan(250);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("phone Playground keeps optional composer controls collapsed until requested", async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await quiet(page);
+  await page.addInitScript(() => sessionStorage.setItem("stilledev:desktop-notice:v1", "seen"));
+  await page.goto("/");
+  await expect(page.locator("#phone-chat")).toBeVisible();
+  await expect(page.locator("#phone-chat-options")).toBeHidden();
+  await page.getByRole("button", { name: "More options", exact: true }).click();
+  await expect(page.locator("#phone-chat-options")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Persona", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await context.close();
+});
+
 test("cookie consent clears the floating utility layer and gives the footer room", async ({ page }) => {
   await quiet(page);
   await page.addInitScript(() => localStorage.removeItem("budai-cookies"));

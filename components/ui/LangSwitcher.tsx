@@ -14,7 +14,7 @@
  *          "pill"     — compact segmented pill (BudAI style, kept for tight spaces)
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
@@ -50,20 +50,44 @@ export default function LangSwitcher({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const frame = requestAnimationFrame(() => itemRefs.current[lang === "sv" ? 1 : 0]?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }
+    };
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onClick);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("mousedown", onClick);
     };
-  }, [open]);
+  }, [open, lang]);
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const current = itemRefs.current.findIndex((item) => item === document.activeElement);
+    const next = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? itemRefs.current.length - 1
+        : event.key === "ArrowDown"
+          ? (current + 1 + itemRefs.current.length) % itemRefs.current.length
+          : (current - 1 + itemRefs.current.length) % itemRefs.current.length;
+    itemRefs.current[next]?.focus();
+  };
 
   const doLangChange = (newLang: "sv" | "en") => {
     setLang(newLang);
@@ -121,7 +145,7 @@ export default function LangSwitcher({
             onClick={() => doLangChange(code)}
             aria-checked={lang === code}
             role="menuitemradio"
-            className={`relative min-w-[2.4rem] px-2.5 py-1 text-[10.5px] font-semibold tracking-wide rounded-full transition-all ${
+            className={`relative min-w-[2.4rem] min-h-10 px-2.5 py-1 text-[10.5px] font-semibold tracking-wide rounded-full transition-all ${
               lang === code
                 ? "bg-white/[0.1] text-white shadow-sm"
                 : "text-muted/60 hover:text-white/80"
@@ -145,7 +169,7 @@ export default function LangSwitcher({
               type="button"
               onClick={() => doLangChange(code)}
               aria-pressed={lang === code}
-              className={`flex-1 px-2 py-1 text-[11px] font-semibold rounded-md tracking-wider transition-colors ${
+              className={`flex-1 min-h-9 px-2 py-1 text-[11px] font-semibold rounded-md tracking-wider transition-colors ${
                 lang === code
                   ? "bg-accent-cyan/15 text-accent-cyan"
                   : "text-white/50 hover:text-white/80"
@@ -163,9 +187,16 @@ export default function LangSwitcher({
   return (
     <div className={`relative ${className}`} ref={ref} role="group" aria-label={languageLabel}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center justify-center gap-1.5 h-[34px] px-2.5 text-[12px] font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08] rounded-[10px] transition-all cursor-pointer"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className="lang-switcher-trigger inline-flex items-center justify-center gap-1.5 h-[40px] px-2.5 text-[12px] font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08] rounded-[10px] transition-all cursor-pointer"
         aria-label={languageLabel}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -176,6 +207,8 @@ export default function LangSwitcher({
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
+            onKeyDown={onMenuKeyDown}
             initial={{ opacity: 0, y: -4, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
@@ -186,11 +219,12 @@ export default function LangSwitcher({
             {(["en", "sv"] as const).map((code) => (
               <button
                 key={code}
+                ref={(node) => { itemRefs.current[code === "en" ? 0 : 1] = node; }}
                 type="button"
                 onClick={() => doLangChange(code)}
                 role="menuitemradio"
                 aria-checked={lang === code}
-                className={`flex items-center gap-2.5 w-full px-2.5 py-2 text-[13px] rounded-lg transition-colors text-left ${
+                className={`flex items-center gap-2.5 w-full min-h-10 px-2.5 py-2 text-[13px] rounded-lg transition-colors text-left ${
                   lang === code
                     ? "text-accent-cyan bg-accent-cyan/[0.07]"
                     : "text-white/60 hover:text-white hover:bg-white/[0.05]"
