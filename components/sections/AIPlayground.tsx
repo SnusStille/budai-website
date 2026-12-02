@@ -1,5 +1,4 @@
 "use client";
-import { LIMITS } from "@/lib/limits";
 import { readConsent } from "@/lib/consent";
 import { KEYBOARD_OVERLAP_THRESHOLD_PX, keyboardOverlap } from "@/lib/playground/viewport";
 
@@ -2137,7 +2136,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
           <div className="playground-introduction">
             <span className="section-badge text-accent-cyan">{lang === "sv" ? "DIN PLAYGROUND" : "YOUR PLAYGROUND"}</span>
             <h2>{lang === "sv" ? "Vad tänker du på?" : "What’s on your mind?"}</h2>
-            <p>{lang === "sv" ? "Skriv, planera eller brainstorma. Testa som gäst eller logga in." : "Write, plan or brainstorm. Try it as a guest or sign in."}</p>
+            <p>{lang === "sv" ? "Skriv, planera eller brainstorma på svenska och engelska. Börja gratis som gäst." : "Write, plan or brainstorm in Swedish and English. Start free as a guest."}</p>
           </div>
         ) : (
         <div className="playground-introduction text-center mb-4 sm:mb-5">
@@ -2146,9 +2145,9 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
             {t.playground.title}{" "}
             <span className="text-gradient">{t.playground.titleHighlight}</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted">{lang === "sv"
-            ? `Du har sett vad som är möjligt — gör nu något eget. Skriv, planera, sammanfatta eller analysera på svenska och engelska. Prova direkt som gäst (${LIMITS.guest.messagesPerDay} meddelanden/dag) eller logga in gratis (${LIMITS.member.messagesPerDay}/dag) för minne du kan styra, historik och bildanalys.`
-            : `You've seen what's possible — now make something of your own. Write, plan, summarize, or analyze in Swedish and English. Try free right now as a guest (${LIMITS.guest.messagesPerDay} messages/day) or sign in free (${LIMITS.member.messagesPerDay}/day) for memory you control, history, and image analysis.`}</p>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted">{lang === "sv"
+            ? "Skriv, planera, analysera eller bygg på svenska och engelska. Börja gratis — utan konto."
+            : "Write, plan, analyze or build in Swedish and English. Start free — no account needed."}</p>
         </div>
         )}
 
@@ -2272,7 +2271,9 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                   )}
                   <button
                     type="button"
-                    aria-label={expanded ? "Minimera" : "Maximera"}
+                    aria-label={expanded
+                      ? (lang === "sv" ? "Minimera Playground" : "Minimize Playground")
+                      : (lang === "sv" ? "Expandera Playground" : "Expand Playground")}
                     onClick={() => setExpanded((e) => !e)}
                     className="p-2 rounded-lg text-muted hover:text-white hover:bg-white/5"
                   >
@@ -3269,7 +3270,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                   ) : (
                     <button
                       type="submit"
-                      aria-label={lang === "sv" ? "Skicka" : "Send"}
+                      aria-label={lang === "sv" ? "Skicka meddelande" : "Send message"}
                       disabled={(!input.trim() && !attach) || busy}
                       className="pg-send-btn shrink-0 h-11 w-11 rounded-xl flex items-center justify-center disabled:opacity-30"
                     >

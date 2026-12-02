@@ -1,7 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 declare global {
   interface Window { __chatRequest: Record<string, unknown> | null; __streamCancelled: boolean; __analyticsEvents: unknown[][]; __clipboardWrites: string[]; __sharePayloads: Array<{ title: string; text: string; url: string }>; }
+}
+
+async function chooseLanguage(page: Page, language: "English" | "Svenska") {
+  const trigger = page.getByRole("button", { name: /Choose language|Välj språk/ }).first();
+  await trigger.click();
+  await page.getByRole("menuitemradio", { name: new RegExp(language) }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -103,12 +109,12 @@ test("Stop response cancels the existing stream reader and releases the composer
 test("Playground error/retry state remains functional without a configured model provider and preserves daily quota on failure", async ({ page }) => {
   await page.route("**/api/playground", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Temporarily unavailable. Please retry." }) }));
   await page.goto("/#playground");
-  await expect(page.locator("#playground").getByText("5/5 messages left today")).toBeVisible();
+  await expect(page.locator("#playground").getByText("5/5 left today", { exact: true })).toBeVisible();
   const input = page.getByRole("textbox", { name: "Message BudAI", exact: true });
   await input.fill("Help me plan tomorrow.");
   await input.press("Enter");
   await expect(page.getByText("Temporarily unavailable. Please retry.", { exact: true })).toBeVisible();
-  await expect(page.locator("#playground").getByText("5/5 messages left today")).toBeVisible();
+  await expect(page.locator("#playground").getByText("5/5 left today", { exact: true })).toBeVisible();
   await expect(input).toBeEnabled();
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
 });
@@ -162,11 +168,11 @@ test("waitlist keeps native validation, company details, referral controls, and 
 
 test("SV / EN changes existing product content without mounting another intro", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".site-navigation").getByRole("button", { name: "SV", exact: true }).first().click();
+  await chooseLanguage(page, "Svenska");
   await expect(page.locator("html")).toHaveAttribute("lang", "sv");
   await expect(page.getByRole("textbox", { name: "Meddelande till BudAI", exact: true })).toBeVisible();
   await expect(page.locator("#waitlist input[type=email]")).toHaveAttribute("aria-label", "E-post");
-  await page.locator(".site-navigation").getByRole("button", { name: "EN", exact: true }).first().click();
+  await chooseLanguage(page, "English");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
 });
@@ -225,7 +231,7 @@ test("voice dictation keeps SV/EN, permission errors and thrown recognition fail
   const calls:string[]=[];page.on("request",r=>{if(r.url().endsWith("/api/playground"))calls.push(r.url());});
   await page.goto("/#playground");const input=page.locator("#playground textarea");
   await page.getByRole("button",{name:/^Speak Voice to text/}).click();await expect(input).toHaveValue("Help me plan the day.");
-  await page.locator(".site-navigation").getByRole("button",{name:"SV",exact:true}).first().click();
+  await chooseLanguage(page, "Svenska");
   await input.fill("");
   await page.getByRole("button",{name:/^Prata in Röst till text/}).click();await expect(input).toHaveValue("Hjälp mig planera dagen.");
   expect(await page.evaluate(()=>(window as unknown as {__voiceLangs:string[]}).__voiceLangs)).toEqual(["en-US","sv-SE"]);
@@ -564,15 +570,17 @@ test("social metadata uses one image URL and publishes Organization JSON-LD (A7/
 
 test("daily-limit meter says messages, not credits, in both languages (D2)", async ({ page }) => {
   await page.goto("/#playground");
-  const en = page.getByRole("link", { name: "Remaining messages today", exact: true });
+  const en = page.locator('#playground [aria-label^="Remaining messages today"]');
   await expect(en).toBeVisible();
-  await expect(en).toContainText("messages left today");
+  await expect(en).toHaveAttribute("aria-label", /Remaining messages today: 5\/5/);
+  await expect(en).toContainText("5/5 left today");
   expect(await en.textContent()).not.toMatch(/credits/i);
 
-  await page.locator(".site-navigation").getByRole("button", { name: "SV", exact: true }).first().click();
-  const sv = page.getByRole("link", { name: "Dagens återstående meddelanden", exact: true });
+  await chooseLanguage(page, "Svenska");
+  const sv = page.locator('#playground [aria-label^="Dagens återstående meddelanden"]');
   await expect(sv).toBeVisible();
-  await expect(sv).toContainText("meddelanden kvar idag");
+  await expect(sv).toHaveAttribute("aria-label", /Dagens återstående meddelanden: 5\/5/);
+  await expect(sv).toContainText("5/5 kvar idag");
   expect(await sv.textContent()).not.toMatch(/credits/i);
 });
 
@@ -713,12 +721,12 @@ test("the landing keeps gentle depth and starter prompts without a random Surpri
   const field = page.locator(".universe-depth-field");
   await expect(field).toHaveCount(1);
   expect(await field.evaluate(node => getComputedStyle(node).perspective)).not.toBe("none");
-  const pause = page.getByRole("button", { name: "Pause motion" });
+  const pause = page.getByRole("button", { name: "Pause", exact: true });
   await expect(pause).toBeVisible();
   await pause.click();
   await expect(page.locator("html")).toHaveClass(/budai-ambient-paused/);
   await expect(page.locator(".ambient-depth-rig")).toHaveCSS("animation-play-state", "paused");
-  await page.getByRole("button", { name: "Resume motion" }).click();
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(page.locator("html")).not.toHaveClass(/budai-ambient-paused/);
   await expect(page.locator(".hero-universe .hero-surprise")).toHaveCount(0);
   await page.locator(".hero-universe").getByRole("button", { name: "Personal · write & plan" }).click();
@@ -820,13 +828,13 @@ test("changelog page is indexable, bilingual and free of invented cadence claims
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
   expect(canonical).toContain("/changelog");
 
-  await page.getByRole("button", { name: "SV", exact: true }).click();
+  await chooseLanguage(page, "Svenska");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Vad är nytt/);
   const sv = await page.locator("main").innerText();
   expect(sv).toContain("FAS1: säkerhet, ärlighet och CI");
   expect(sv).toContain("Nuvarande förhandsvisning");
   expect(sv).not.toMatch(/varje vecka|varje månad/i);
-  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await chooseLanguage(page, "English");
 
   // The in-app quick peek still works, uses the same data and links to the page.
   await page.goto("/#whats-new");
@@ -848,7 +856,7 @@ test("unknown legal slugs are real 404s and logo links point home (A6)", async (
   await page.goto("/");
   await expect(page.locator("[data-budai-logo]")).toHaveAttribute("href", "/");
   await expect(
-    page.locator("#continuation").getByRole("link", { name: "BudAI home", exact: true })
+    page.locator("#continuation").getByRole("link", { name: "Stilledev home", exact: true })
   ).toHaveAttribute("href", "/");
 });
 
@@ -892,7 +900,7 @@ test("F1: /sv is a real Swedish page, hreflang is reciprocal and the cookie surv
 
   // The nav switch persists the choice for the next server request.
   await page.goto("/");
-  await page.locator(".site-navigation").getByRole("button", { name: "SV", exact: true }).first().click();
+  await chooseLanguage(page, "Svenska");
   await expect(page.locator("html")).toHaveAttribute("lang", "sv");
   const cookies = await page.context().cookies();
   expect(cookies.find((c) => c.name === "budai-lang")?.value).toBe("sv");

@@ -2950,3 +2950,18 @@ button:has([class*="gift"]),
   color: var(--aqua) !important;
   padding: 2px 6px !important;
 }
+
+/* Consent is the only temporary bottom-layer UI. It never covers a composer or utility. */
+.cookie-consent-banner { bottom: max(14px, env(safe-area-inset-bottom)); }
+body:has(.cookie-consent-banner) .feedback-launcher,
+body:has(.cookie-consent-banner) .xmas-fab,
+body:has(.cookie-consent-banner) .mobile-playground-nudge,
+body:has(.cookie-consent-banner) .labs-scroll-bottom,
+body:has(.cookie-consent-banner) .back-to-top { opacity: 0 !important; pointer-events: none !important; }
+body:has(.cookie-consent-banner) .site-footer { padding-bottom: 132px; }
+body:has(.cookie-consent-banner) .labs-footer-full { padding-bottom: 132px; }
+body:has(.labs-container) .cookie-consent-banner { bottom: calc(104px + env(safe-area-inset-bottom)); }
+@media (max-width: 640px) {
+  .cookie-consent-banner { left: 10px; right: 10px; }
+  body:has(.cookie-consent-banner) .site-footer { padding-bottom: 156px; }
+}

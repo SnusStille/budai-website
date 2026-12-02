@@ -17,14 +17,15 @@ export default function ChangelogView() {
       title={sv ? "Vad är nytt" : "What's new"}
       eyebrow="stilledev.se · BudAI · CHANGELOG"
       icon="history"
+      wide
       lang={sv ? "sv" : "en"}
       enHref="/changelog"
       svHref="/changelog"
     >
           <p className="mb-8 text-sm leading-relaxed text-muted">
             {sv
-              ? "Detta är en ärlig ändringslogg över vad som faktiskt finns i BudAI:s utvecklarförhandsvisning. Daterade poster beskriver levererat arbete. Odaterade avsnitt är en ögonblicksbild av nuvarande funktioner, inte ett påstående om en historisk release. Sidan uppdateras när något släpps, inte enligt ett fast schema."
-              : "This is an honest changelog of what is actually in the BudAI developer preview. Dated entries describe shipped work. Undated sections are a snapshot of current capabilities, not a claim about a historical release. It is updated when something ships, not on a fixed schedule."}
+              ? "Vad som faktiskt finns i BudAI:s utvecklarförhandsvisning. Daterade poster beskriver levererat arbete; övrigt visar nuläget. Uppdateras när något släpps."
+              : "What is actually in the BudAI developer preview. Dated entries describe shipped work; the rest shows the current state. Updated when something ships."}
           </p>
 
           <div className="space-y-9">

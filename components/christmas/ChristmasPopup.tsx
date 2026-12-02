@@ -9,6 +9,7 @@
  * adding only a subtle gold accent — not a separate page, just a floating modal.
  */
 import { useEffect, useState, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Gift, X, Lock, Sparkles, Copy, Check, Send, ArrowRight, Calendar } from "lucide-react";
 import "./christmas-popup.css";
@@ -39,28 +40,28 @@ interface DoorContent {
 
 // Concise version of the 24 offers — copy tuned for popup presentation
 const DOORS: DoorContent[] = [
-  { day:1,  accent:"gold",    eyebrowSv:"1 DEC",  eyebrowEn:"1 DEC",  titleSv:"15% på nya hemsidor",      titleEn:"15% off new websites",      bodySv:"Boka en ny hemsida i december och få 15% på projektavgiften. Gäller projekt som startar senast 31 jan 2027. (Förslag — bekräfta villkor)",bodyEn:"Book a new website in December and get 15% off. Valid for projects starting by Jan 31, 2027. (Draft — confirm terms)",ctaSv:"Begär offert",ctaEn:"Request quote",coupon:"JUL15",requireEmail:true },
+  { day:1,  accent:"gold",    eyebrowSv:"1 DEC",  eyebrowEn:"1 DEC",  titleSv:"15% på nya hemsidor",      titleEn:"15% off new websites",      bodySv:"Boka en ny hemsida i december och få 15% på projektavgiften. Gäller projekt som startar senast 31 jan 2027.",bodyEn:"Book a new website in December and get 15% off. Valid for projects starting by Jan 31, 2027.",ctaSv:"Begär offert",ctaEn:"Request quote",coupon:"JUL15",requireEmail:true },
   { day:2,  accent:"cyan",    eyebrowSv:"2 DEC",  eyebrowEn:"2 DEC",  titleSv:"Gratis webbgranskning",     titleEn:"Free website audit",        bodySv:"Skicka din URL så får du en personlig genomgång med konkreta tips inom 2 arbetsdagar.",bodyEn:"Send your URL and get a personal review with concrete tips within 2 working days.",ctaSv:"Skicka URL",ctaEn:"Send URL",requireEmail:true },
   { day:3,  accent:"purple",  eyebrowSv:"3 DEC",  eyebrowEn:"3 DEC",  titleSv:"Checklista: 27 punkter",   titleEn:"Checklist: 27 points",      bodySv:"Ladda ner vår interna PDF-checklista för högkonverterande sajter. Ingen e-post krävs.",bodyEn:"Download our internal PDF checklist for high-converting sites. No email required.",ctaSv:"Ladda ner",ctaEn:"Download",requireEmail:false },
   { day:4,  accent:"emerald", eyebrowSv:"4 DEC",  eyebrowEn:"4 DEC",  titleSv:"Quiz: Din digitala mognad", titleEn:"Quiz: Your digital maturity",bodySv:"3-minuters quiz — få en personlig rekommendation direkt i webbläsaren.",bodyEn:"3-minute quiz — get a personalised recommendation right in your browser.",ctaSv:"Starta quiz",ctaEn:"Start quiz",requireEmail:false },
   { day:5,  accent:"rose",    eyebrowSv:"5 DEC",  eyebrowEn:"5 DEC",  titleSv:"3 platser: Prioriterad start",titleEn:"3 slots: Priority start",   bodySv:"Hoppa före kön och säkra en projektstart i januari 2027.",bodyEn:"Jump the queue and lock a January 2027 project start.",ctaSv:"Säkra plats",ctaEn:"Claim slot",coupon:"PRIORITY27",requireEmail:true },
   { day:6,  accent:"cyan",    eyebrowSv:"6 DEC",  eyebrowEn:"6 DEC",  titleSv:"Gratis AI-konsultation",    titleEn:"Free AI consultation",      bodySv:"30 minuter genomgång av ditt företags AI-möjligheter.",bodyEn:"30-minute review of your company's AI opportunities.",ctaSv:"Boka möte",ctaEn:"Book meeting",requireEmail:true },
   { day:7,  accent:"purple",  eyebrowSv:"7 DEC",  eyebrowEn:"7 DEC",  titleSv:"50 AI-prompts",            titleEn:"50 AI prompts",             bodySv:"Kopiera-och-klistra prompts för småföretagare (Markdown-fil).",bodyEn:"Copy-paste prompts for small business (Markdown file).",ctaSv:"Ladda ner",ctaEn:"Download",requireEmail:false },
-  { day:8,  accent:"gold",    eyebrowSv:"8 DEC",  eyebrowEn:"8 DEC",  titleSv:"AI-chatt från 9 900 kr",   titleEn:"AI chat from €990",         bodySv:"Skräddarsydd AI-chatt tränad på ditt företag, fast pris. (Förslag)",bodyEn:"Custom AI chat trained on your company, fixed price. (Draft)",ctaSv:"Begär offert",ctaEn:"Request quote",coupon:"AICHAT",requireEmail:true },
-  { day:9,  accent:"emerald", eyebrowSv:"9 DEC",  eyebrowEn:"9 DEC",  titleSv:"Bonusfunktion",            titleEn:"Bonus feature",             bodySv:"Alla projekt bokade i december får en extra funktion värd upp till 5 000 kr. (Förslag)",bodyEn:"All projects booked in December get a bonus feature worth up to €500. (Draft)",ctaSv:"Läs mer",ctaEn:"Learn more",requireEmail:true },
+  { day:8,  accent:"gold",    eyebrowSv:"8 DEC",  eyebrowEn:"8 DEC",  titleSv:"AI-chatt från 9 900 kr",   titleEn:"AI chat from €990",         bodySv:"Skräddarsydd AI-chatt tränad på ditt företag, fast pris.",bodyEn:"Custom AI chat trained on your company, fixed price.",ctaSv:"Begär offert",ctaEn:"Request quote",coupon:"AICHAT",requireEmail:true },
+  { day:9,  accent:"emerald", eyebrowSv:"9 DEC",  eyebrowEn:"9 DEC",  titleSv:"Bonusfunktion",            titleEn:"Bonus feature",             bodySv:"Alla projekt bokade i december får en extra funktion värd upp till 5 000 kr.",bodyEn:"All projects booked in December get a bonus feature worth up to €500.",ctaSv:"Läs mer",ctaEn:"Learn more",requireEmail:true },
   { day:10, accent:"rose",    eyebrowSv:"10 DEC", eyebrowEn:"10 DEC", titleSv:"Idétävling",               titleEn:"Idea contest",              bodySv:"Skicka din idé — 3 vinnare får en MVP-analys (värde 5 000 kr).",bodyEn:"Submit your idea — 3 winners get an MVP analysis (value €500).",ctaSv:"Skicka idé",ctaEn:"Submit idea",requireEmail:true },
   { day:11, accent:"cyan",    eyebrowSv:"11 DEC", eyebrowEn:"11 DEC", titleSv:"Gratis UX-genomgång",      titleEn:"Free UX review",            bodySv:"5-8 min video med 3 konkreta UX-förbättringar. Max 10 st/dag.",bodyEn:"5-8 min video with 3 concrete UX improvements. Max 10/day.",ctaSv:"Skicka sajt",ctaEn:"Share site",requireEmail:true },
   { day:12, accent:"purple",  eyebrowSv:"12 DEC", eyebrowEn:"12 DEC", titleSv:"Projektbrief-mall",        titleEn:"Project brief template",    bodySv:"Word/PDF-mall att fylla i innan du kontaktar en byrå.",bodyEn:"Word/PDF template to fill in before contacting an agency.",ctaSv:"Ladda ner",ctaEn:"Download",requireEmail:false },
-  { day:13, accent:"gold",    eyebrowSv:"13 DEC", eyebrowEn:"13 DEC", titleSv:"20% på automationspaket",  titleEn:"20% off automation",        bodySv:"Boka ett automationsprojekt i december och få 20% på projektavgiften. (Förslag)",bodyEn:"Book an automation project in December and get 20% off. (Draft)",ctaSv:"Berätta mer",ctaEn:"Tell me more",coupon:"AUTOMATE20",requireEmail:true },
+  { day:13, accent:"gold",    eyebrowSv:"13 DEC", eyebrowEn:"13 DEC", titleSv:"20% på automationspaket",  titleEn:"20% off automation",        bodySv:"Boka ett automationsprojekt i december och få 20% på projektavgiften.",bodyEn:"Book an automation project in December and get 20% off.",ctaSv:"Berätta mer",ctaEn:"Tell me more",coupon:"AUTOMATE20",requireEmail:true },
   { day:14, accent:"rose",    eyebrowSv:"14 DEC", eyebrowEn:"14 DEC", titleSv:"Code review (2h, 5 platser)",titleEn:"Code review (2h, 5 slots)",bodySv:"Två timmars dedikerad kodgranskning med skriftlig rapport.",bodyEn:"Two hours of dedicated code review with a written report.",ctaSv:"Boka",ctaEn:"Book",requireEmail:true },
   { day:15, accent:"cyan",    eyebrowSv:"15 DEC", eyebrowEn:"15 DEC", titleSv:"Strategisession 45 min",   titleEn:"Strategy session 45 min",   bodySv:"Vi pratar igenom ditt digitala nästa steg — inga säljpitcher.",bodyEn:"We talk through your digital next step — no sales pitches.",ctaSv:"Boka samtal",ctaEn:"Book call",requireEmail:true },
   { day:16, accent:"emerald", eyebrowSv:"16 DEC", eyebrowEn:"16 DEC", titleSv:"Mini-guide: Sälj mer online",titleEn:"Mini-guide: Sell more online",bodySv:"12-sidig guide om konverteringsoptimering för småföretag (PDF).",bodyEn:"12-page guide to conversion optimization for small businesses (PDF).",ctaSv:"Ladda ner",ctaEn:"Download",requireEmail:false },
   { day:17, accent:"purple",  eyebrowSv:"17 DEC", eyebrowEn:"17 DEC", titleSv:"Teknikvalsguide",          titleEn:"Tech stack guide",          bodySv:"Svara på 6 frågor och få en rekommenderad teknisk stack.",bodyEn:"Answer 6 questions and get a recommended tech stack.",ctaSv:"Starta",ctaEn:"Start",requireEmail:false },
-  { day:18, accent:"gold",    eyebrowSv:"18 DEC", eyebrowEn:"18 DEC", titleSv:"Snabbstart 7 dagar",       titleEn:"Fast-track 7 days",         bodySv:"Enkel hemsida för 14 900 kr, levererad på en vecka. 4 platser. (Förslag)",bodyEn:"Simple site for €1,490, delivered in one week. 4 slots. (Draft)",ctaSv:"Boka",ctaEn:"Book",coupon:"FAST7",requireEmail:true },
+  { day:18, accent:"gold",    eyebrowSv:"18 DEC", eyebrowEn:"18 DEC", titleSv:"Snabbstart 7 dagar",       titleEn:"Fast-track 7 days",         bodySv:"Enkel hemsida för 14 900 kr, levererad på en vecka. 4 platser.",bodyEn:"Simple site for €1,490, delivered in one week. 4 slots.",ctaSv:"Boka",ctaEn:"Book",coupon:"FAST7",requireEmail:true },
   { day:19, accent:"cyan",    eyebrowSv:"19 DEC", eyebrowEn:"19 DEC", titleSv:"Gratis SEO-snapshot",      titleEn:"Free SEO snapshot",          bodySv:"3 snabba SEO-tips för din sajt inom 3 arbetsdagar.",bodyEn:"3 quick SEO tips for your site within 3 working days.",ctaSv:"Skicka",ctaEn:"Send",requireEmail:true },
-  { day:20, accent:"emerald", eyebrowSv:"20 DEC", eyebrowEn:"20 DEC", titleSv:"Retainer 3 mån -20%",      titleEn:"Retainer 3 mo -20%",         bodySv:"Löpande support 8h/mån med 20% rabatt. 3 platser. (Förslag)",bodyEn:"Ongoing support 8h/month at 20% discount. 3 slots. (Draft)",ctaSv:"Fråga",ctaEn:"Enquire",coupon:"RETAIN20",requireEmail:true },
+  { day:20, accent:"emerald", eyebrowSv:"20 DEC", eyebrowEn:"20 DEC", titleSv:"Retainer 3 mån -20%",      titleEn:"Retainer 3 mo -20%",         bodySv:"Löpande support 8h/mån med 20% rabatt. 3 platser.",bodyEn:"Ongoing support 8h/month at 20% discount. 3 slots.",ctaSv:"Fråga",ctaEn:"Enquire",coupon:"RETAIN20",requireEmail:true },
   { day:21, accent:"purple",  eyebrowSv:"21 DEC", eyebrowEn:"21 DEC", titleSv:"Wireframe-kit (Figma)",    titleEn:"Wireframe kit (Figma)",     bodySv:"30+ komponenter för att skissa din nästa sajt.",bodyEn:"30+ components for sketching your next site.",ctaSv:"Öppna",ctaEn:"Open",requireEmail:false },
-  { day:22, accent:"rose",    eyebrowSv:"22 DEC", eyebrowEn:"22 DEC", titleSv:"25% på FiveM",             titleEn:"25% off FiveM",              bodySv:"Beställ FiveM-utveckling i december och få 25% på projekt upp till 40h. (Förslag)",bodyEn:"Order FiveM development in December and get 25% off up to 40h. (Draft)",ctaSv:"Diskutera",ctaEn:"Discuss",coupon:"FIVEXMAS",requireEmail:true },
+  { day:22, accent:"rose",    eyebrowSv:"22 DEC", eyebrowEn:"22 DEC", titleSv:"25% på FiveM",             titleEn:"25% off FiveM",              bodySv:"Beställ FiveM-utveckling i december och få 25% på projekt upp till 40h.",bodyEn:"Order FiveM development in December and get 25% off up to 40h.",ctaSv:"Diskutera",ctaEn:"Discuss",coupon:"FIVEXMAS",requireEmail:true },
   { day:23, accent:"cyan",    eyebrowSv:"23 DEC", eyebrowEn:"23 DEC", titleSv:"10 svenska AI-prompts",   titleEn:"10 Swedish AI prompts",     bodySv:"Prompts för julhandel: kampanjtexter, produktbeskrivningar och nyhetsbrev.",bodyEn:"Prompts for holiday commerce: campaigns, products and newsletters.",ctaSv:"Hämta",ctaEn:"Get",requireEmail:false },
   { day:24, accent:"gold",    eyebrowSv:"24 DEC", eyebrowEn:"24 DEC", titleSv:"Julafton: En överraskning", titleEn:"Christmas Eve: A surprise", bodySv:"På julafton avslöjar vi vad Stilledev arbetar med under 2027 — och det generösaste erbjudandet.",bodyEn:"On Christmas Eve we reveal what Stilledev is working on for 2027 — and our most generous offer.",ctaSv:"Återkom 24 dec",ctaEn:"Come back Dec 24",requireEmail:false },
 ];
@@ -81,6 +82,7 @@ function useHtmlLang(): "sv" | "en" {
 }
 
 export default function ChristmasPopup() {
+  const pathname = usePathname();
   const lang = useHtmlLang();
   const sv = lang === "sv";
   const [open, setOpen] = useState(false);
@@ -168,7 +170,9 @@ export default function ChristmasPopup() {
 
   const activeDoor = activeDay != null ? DOORS.find(d => d.day === activeDay) : null;
 
-  if (!visible) return null;
+  // Seasonal participation belongs to the landing experience, never to chat,
+  // reading, checkout or administrative surfaces.
+  if (!visible || (pathname !== "/" && pathname !== "/sv")) return null;
 
   return (
     <>
@@ -345,8 +349,8 @@ export default function ChristmasPopup() {
                   <p className="xmas-cal-footer">
                     <Calendar size={11}/>
                     {sv
-                      ? "Alla erbjudanden är utkast tills de publiceras. Oliver bygger om idén håller."
-                      : "All offers are draft until published. Oliver builds if the idea holds."}
+                      ? "Ett nytt fönster varje kväll. Oliver bygger det som håller."
+                      : "A new window every evening. Oliver builds what holds."}
                   </p>
                 </div>
               )}

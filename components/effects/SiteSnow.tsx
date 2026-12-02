@@ -5,18 +5,32 @@
  * Tiny white/ice particles, low opacity, slow drift, hidden on mobile for perf,
  * respects prefers-reduced-motion. Disabled when in Labs or deep work to avoid distraction.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 export default function SiteSnow() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
+  const [hidden, setHidden] = useState(false);
 
   // Disable on Labs (deep work), phone preview, and narrow viewports
   const isDistractionFree = pathname?.includes("/labs") || pathname?.includes("/admin") || pathname?.includes("/phone-preview");
 
   useEffect(() => {
-    if (isDistractionFree) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 768px)");
+    const update = () => setHidden(motion.matches || narrow.matches);
+    update();
+    motion.addEventListener("change", update);
+    narrow.addEventListener("change", update);
+    return () => {
+      motion.removeEventListener("change", update);
+      narrow.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isDistractionFree || hidden) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -85,9 +99,9 @@ export default function SiteSnow() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [isDistractionFree]);
+  }, [isDistractionFree, hidden]);
 
-  if (isDistractionFree) return null;
+  if (isDistractionFree || hidden) return null;
 
   return (
     <canvas

@@ -79,14 +79,16 @@ export default function WorldStage() {
       .then(({ createWorld }) => {
         if (!alive || !host.current) return;
         try {
-          world = createWorld(host.current, element, fail, capElement);
+          world = createWorld(host.current, element, fail, capElement, () => {
+            if (!alive) return;
+            setMode("ready");
+            const initialTier = window.innerWidth < 768 ? "mobile-3d" : "desktop-3d";
+            setVisualMode(initialTier);
+            document.documentElement.dataset.worldState = "ready";
+            document.documentElement.dataset.visualMode = initialTier;
+          });
           setScreen(element);
           setCapScreen(capElement);
-          setMode("ready");
-          const initialTier = window.innerWidth < 768 ? "mobile-3d" : "desktop-3d";
-          setVisualMode(initialTier);
-          document.documentElement.dataset.worldState = "ready";
-          document.documentElement.dataset.visualMode = initialTier;
           unsubscribe = subscribeJourney(
             frame => {
               try {

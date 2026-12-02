@@ -10040,3 +10040,75 @@ body:has([data-labs-root]) {
   color: var(--text-primary);
   letter-spacing: -0.01em;
 }
+
+/* Mobile header: identity and actions first; the decorative clock never overlaps them. */
+@media (max-width: 640px) {
+  .labs-header-center { display: none; }
+  .labs-header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .labs-header-left { gap: 4px; min-width: 0; }
+  .labs-header-right { gap: 2px; }
+  .labs-header .platform-wordmark { padding-inline: 2px; }
+  .labs-header .labs-switcher { margin-left: 2px; }
+  .labs-header .labs-switcher-btn { padding-inline: 7px; }
+  /* Labs already exposes feedback in its footer; do not cover the composer on phones. */
+  .labs-container .feedback-launcher { display: none !important; }
+}
+@media (max-width: 380px) {
+  .labs-header .labs-switcher-btn svg { display: none; }
+  .labs-header .labs-switcher-btn { padding-inline: 7px; font-size: 11px; }
+  .labs-header .platform-icon-btn { width: 28px; }
+}
+
+/* Quiet close: the long marketing footer belongs after the conversation, not
+   between its first reply and composer. Preserve every destination in a compact row. */
+.labs-footer-breakout { margin-top: 16px; }
+.labs-footer-full { margin-top: 0; background: transparent; }
+.labs-footer-inner { max-width: 960px; padding: 30px 24px 28px; }
+.labs-footer-grid { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 32px; }
+.labs-footer-desc { max-width: 250px; font-size: 12px; line-height: 1.65; color: rgba(255,255,255,.46); }
+.labs-footer-nav-title { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.4); margin-bottom: 8px; }
+.labs-footer-nav-list { gap: 0; }
+.labs-footer-nav-link { min-height: 30px; font-size: 12px; color: rgba(255,255,255,.58); }
+.labs-footer-arrow { display: none; }
+.labs-footer-social-btn { width: 36px; height: 36px; }
+.labs-footer-share-row { position: absolute; top: 30px; right: 24px; margin: 0; padding: 0; border: 0; }
+.labs-footer-inner { position: relative; }
+.labs-footer-share-btn { min-height: 36px; padding: 0 12px; font-size: 12px; }
+.labs-footer-bottom { margin-top: 24px; padding-top: 16px; border-color: rgba(255,255,255,.06); }
+.labs-footer-copy, .labs-footer-credit { font-size: 11px; color: rgba(255,255,255,.38); }
+@media (max-width: 768px) {
+  .labs-footer-inner { padding: 28px 20px 24px; }
+  .labs-footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .labs-footer-brand-col { grid-column: 1 / -1; }
+  .labs-footer-desc { max-width: 420px; margin-bottom: 14px; }
+  .labs-footer-share-row { position: static; justify-content: flex-start; margin-top: 24px; }
+  .labs-footer-bottom { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+@media (max-width: 480px) {
+  .labs-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .labs-footer-nav-link { font-size: 11px; min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .labs-footer-social-btn, .labs-footer-social-btn:hover { transform: none; }
+}
+
+/* The phone gets a composed first screen, not a scrolling marketing page. */
+@media (max-width: 640px) {
+  .labs-welcome-minimal { justify-content: flex-start; padding: 34px 0 0; }
+  .labs-hero-minimal .labs-hero-wordmark { display: none; }
+  .labs-hero-minimal .labs-hero-title { font-size: 30px; line-height: 1.08; margin-bottom: 12px; }
+  .labs-hero-minimal .labs-hero-subtitle { max-width: 330px; font-size: 13px; line-height: 1.65; margin-bottom: 20px; color: rgba(255,255,255,.58); }
+  .starter-prompts-wrap { margin-top: 0; }
+  .starter-prompts-header { margin-bottom: 10px; font-size: 9px; color: rgba(255,255,255,.42); }
+  .starter-prompts-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .starter-prompt-card { min-height: 70px; padding: 11px 12px; justify-content: flex-end; gap: 3px; border-radius: 11px; }
+  .starter-prompt-icon { display: none; }
+  .starter-prompt-eyebrow { font-size: 8px; color: rgba(255,255,255,.42); }
+  .starter-prompt-title { font-size: 12px; line-height: 1.35; }
+  .more-starters-wrap { margin-top: 8px; }
+  .labs-welcome-signature { margin-top: 12px; }
+  .labs-input-wrap-welcome { padding-top: 18px; }
+  .labs-input-footer { margin-top: 8px; }
+  .labs-disclaimer { font-size: 8.5px !important; }
+  .labs-kbd-hint { display: none; }
+}

@@ -1333,3 +1333,71 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
   .budai-switch-btn { padding: 5px 8px; gap: 0; }
   .budai-labs-switcher { margin-left: 6px; }
 }
+
+/* ── Visual excellence: one calm introduction around the existing neural core ── */
+.hero-universe { min-height: max(760px, 100svh); padding-top: clamp(132px, 17vh, 180px); padding-bottom: 126px; }
+.hero-content { width: min(58%, 700px); }
+.hero-eyebrow { margin-bottom: 22px; }
+.hero-content h1 { font-size: clamp(56px, 6vw, 88px); line-height: 1.01; }
+.hero-description { max-width: 520px; margin: 24px 0 26px; color: #b3c2ca; font-size: 16px; line-height: 1.7; }
+.hero-actions { gap: 24px; }
+.hero-actions .btn-primary { min-height: 50px; padding-inline: 23px; }
+.hero-secondary { min-height: 48px; color: #c5d7de; font-size: 13px; }
+.hero-utility-actions { gap: 14px; margin-top: 12px; color: #9fb5bf; }
+.hero-contact, .hero-film-trigger { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #a9bec7; font-size: 12px; box-shadow: none; }
+.hero-contact:hover, .hero-film-trigger:hover { transform: none; border: 0; background: transparent; color: #f2fbff; }
+.hero-contact svg, .hero-film-trigger svg { color: #8fd8e4; }
+.hero-utility-divider { width: 1px; height: 13px; background: #a5d8e528; }
+.hero-features { max-width: 560px; margin-top: 26px; }
+.hero-feature-hint { margin-bottom: 2px; color: #91a9b3; }
+.hero-credit { margin-top: 20px; color: #8fa4ae; font-size: 10px; }
+.hero-bottom { bottom: 24px; min-height: 58px; padding-top: 14px; color: #8ba2ad; }
+.hero-bottom > span { max-width: 36%; }
+.hero-bottom-tools { display: flex; align-items: center; gap: 16px; }
+.hero-bottom .studio-clock { margin-top: 0; }
+.hero-bottom .hero-motion-toggle { min-height: 36px; }
+.core-coordinate, .core-caption { display: none; }
+
+/* Keep the neural chapter title readable while the camera is still approaching. */
+.brain-journey[data-enhanced="true"] .neural-entry-title { opacity: clamp(0, calc(1 - (var(--neural-progress) - .26) * 7), 1); }
+.neural-entry-title h2 { color: #f3f9fc; text-shadow: 0 10px 40px #020205, 0 2px 12px #020205; }
+.neural-entry-title .signal-meaning { color: #a9bdc7; }
+
+@media (max-width: 1000px) and (min-width: 768px) {
+  .hero-content { width: 62%; }
+  .hero-content h1 { font-size: clamp(52px, 6.6vw, 68px); }
+  .hero-description { font-size: 15px; }
+}
+@media (max-width: 767px) {
+  .hero-universe { min-height: 860px; padding: 138px 22px 118px; }
+  .hero-content { width: 100%; }
+  .hero-content h1 { font-size: clamp(46px, 12vw, 68px); }
+  .hero-description { margin: 22px 0 24px; font-size: 15px; line-height: 1.65; }
+  .hero-actions { gap: 18px; }
+  .hero-utility-actions { gap: 12px; margin-top: 10px; }
+  .hero-contact, .hero-film-trigger { font-size: 11px; }
+  .hero-features { margin-top: 24px; }
+  .hero-credit { margin-top: 18px; }
+  .hero-bottom { left: 22px; right: 22px; bottom: max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+  .hero-bottom > span { max-width: 42%; font-size: 7px; }
+  .hero-bottom > a { display: none; }
+  .hero-bottom-tools { margin-left: auto; gap: 10px; }
+  .hero-bottom .studio-clock { font-size: 8px; }
+  .hero-bottom .hero-motion-toggle { width: 36px; padding: 0; justify-content: center; }
+  .hero-bottom .hero-motion-toggle span { display: none; }
+}
+@media (max-width: 375px) {
+  .hero-universe { padding-inline: 18px; }
+  .hero-actions { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .hero-secondary { min-height: 40px; }
+  .hero-utility-actions { flex-wrap: wrap; gap: 6px 12px; }
+}
+
+/* The ending is part of the same editorial rhythm, with one readable utility baseline. */
+.closing-composition { padding-top: clamp(120px, 15vh, 170px); padding-bottom: 72px; }
+.site-footer { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.footer-baseline { margin-bottom: 4px; }
+@media (max-width: 767px) {
+  .closing-composition { padding-top: 104px; padding-bottom: 54px; }
+  .footer-baseline { align-items: flex-start; }
+}

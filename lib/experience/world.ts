@@ -18,7 +18,8 @@ export function createWorld(
   host: HTMLElement,
   editor: HTMLElement,
   onFailure: () => void,
-  capabilityEditor?: HTMLElement | null
+  capabilityEditor?: HTMLElement | null,
+  onFirstFrame?: () => void
 ) {
   let mobile = window.innerWidth < 768;
   const nav = navigator as Navigator & { deviceMemory?: number };
@@ -29,6 +30,7 @@ export function createWorld(
   let cssRenderer: CSS3DRenderer | undefined;
   let environment: THREE.WebGLRenderTarget | null = null;
   let disposed = false;
+  let firstFrame = true;
   let unlisten = () => {};
 
   const dispose = () => {
@@ -624,6 +626,10 @@ export function createWorld(
         renderer.domElement.dataset.chapter = frame.chapter.toFixed(3);
         renderer.domElement.dataset.drawCalls = String(renderer.info.render.calls);
         renderer.domElement.dataset.quality = lite || mobile ? "lite" : "full";
+        if (firstFrame) {
+          firstFrame = false;
+          onFirstFrame?.();
+        }
         if (lastTime && frame.time - lastTime > 0.055 && !frame.reduced) slowFrames++;
         else slowFrames = Math.max(0, slowFrames - 1);
         lastTime = frame.time;

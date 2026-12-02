@@ -195,6 +195,7 @@ export default function LabsChat() {
   const [streamingCursor, setStreamingCursor] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [now, setNow] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactForm, setContactForm] = useState<ContactForm>(EMPTY_CONTACT);
@@ -224,6 +225,7 @@ export default function LabsChat() {
   const [briefDockVisible, setBriefDockVisible] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -241,16 +243,35 @@ export default function LabsChat() {
   // Detect explicit user scroll intent (wheel / touch / key) to immediately unpin
   const userScrollingRef = useRef(false);
 
+  useEffect(() => {
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  /** Keep the composer just above the safe bottom edge. The anchor follows the
+   * composer, so native scrollIntoView can otherwise hide it under the fixed
+   * header or jump into the footer on short screens. */
+  const scrollComposerIntoView = useCallback((behavior: ScrollBehavior = "auto") => {
+    const anchor = composerRef.current;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const absoluteTop = rect.top + window.scrollY;
+    const target = Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastProgrammaticScrollRef.current = performance.now();
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : behavior });
+  }, []);
+
   /** Auto-scroll logic: only scroll to bottom if user is pinned to bottom,
    *  or if they just sent a message. Never fight the user's scroll position. */
   const maybeScrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
     if (userScrollingRef.current) return; // user is actively scrolling away — never hijack
     if (isAtBottomRef.current || justSentRef.current) {
-      lastProgrammaticScrollRef.current = performance.now();
-      messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
+      scrollComposerIntoView(behavior);
       justSentRef.current = false;
     }
-  }, []);
+  }, [scrollComposerIntoView]);
 
   // Scroll to bottom when new message is added (complete message, not every token)
   useEffect(() => {
@@ -368,8 +389,8 @@ export default function LabsChat() {
     userScrollingRef.current = false;
     isAtBottomRef.current = true;
     lastProgrammaticScrollRef.current = performance.now();
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, []);
+    scrollComposerIntoView("smooth");
+  }, [scrollComposerIntoView]);
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -392,8 +413,7 @@ export default function LabsChat() {
     window.scrollTo({ top: 0, behavior: "auto" });
     if (typeof document !== "undefined") {
       document.documentElement.scrollTop = 0;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (document as any).body.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
 
     const match = window.location.pathname.match(/\/(?:sv\/)?labs\/([a-f0-9-]+)/i);
@@ -544,7 +564,7 @@ export default function LabsChat() {
         // Scroll to latest message after load (after render)
         setTimeout(() => {
           isAtBottomRef.current = true;
-          messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+          scrollComposerIntoView("auto");
         }, 100);
       }
     } catch { /* silent */ }
@@ -1184,11 +1204,12 @@ export default function LabsChat() {
       {/* Ambient floating particles — subtle, calming, adds life without distraction */}
       <div className="labs-ambient-particles" aria-hidden="true">
         {Array.from({ length: 22 }).map((_, i) => {
-          const size = 2 + Math.random() * 5;
-          const left = Math.random() * 100;
-          const delay = Math.random() * 25;
-          const duration = 22 + Math.random() * 28;
-          const opacity = 0.25 + Math.random() * 0.5;
+          // Deterministic distribution keeps server and client markup identical.
+          const size = 2 + ((i * 7) % 5);
+          const left = (i * 37) % 100;
+          const delay = (i * 13) % 25;
+          const duration = 22 + ((i * 17) % 28);
+          const opacity = 0.25 + ((i * 23) % 50) / 100;
           // Sprinkle some colored particles among mostly-white ones
           const colors = [
             "rgba(255,255,255,0.9)",
@@ -1762,7 +1783,7 @@ export default function LabsChat() {
         )}
 
         {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
-        <div className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+        <div ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
@@ -1790,7 +1811,7 @@ export default function LabsChat() {
               }}
               disabled={!isStreaming && !input.trim()}
               className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""}`}
-              aria-label={isStreaming ? (isSv ? "Stoppa" : "Stop generating") : t.chat.send}
+              aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : (isSv ? "Skicka meddelande" : "Send message")}
               title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : t.chat.send}
             >
               {isStreaming ? (
@@ -1806,7 +1827,7 @@ export default function LabsChat() {
             <div className="labs-input-footer-left">
               {isWelcome && conversations.length > 0 && (() => {
                 const last = conversations[0];
-                const diff = Date.now() - new Date(last.updated_at).getTime();
+                const diff = (now ?? 0) - new Date(last.updated_at).getTime();
                 const mins = Math.floor(diff / 60000);
                 const timeAgo = mins < 1 ? (isSv ? "nu" : "now")
                   : mins < 60 ? `${mins}m`

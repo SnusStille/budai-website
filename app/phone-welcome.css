@@ -147,3 +147,19 @@ html:has(.phone-welcome) { scroll-padding-top:0; }
 .phone-quick-ideas button { flex:none; min-height:44px; padding:0 10px; border:1px solid #5b929666; border-radius:10px; color:#d9f1ef; background:#17353a; font-size:11px; font-weight:650; white-space:nowrap; }
 .phone-quick-ideas button:focus-visible { outline:2px solid #f5df9c; outline-offset:-3px; }
 .phone-empty-welcome small { display:block; margin-top:6px; color:#a1bbbd; font-size:10px; }
+
+/* A positive, compact invitation: the mobile product is ready, not a lesser fallback. */
+.desktop-notice-art { height: 116px; }
+.desktop-notice-body { padding-top: 20px; }
+.desktop-notice h2 { font-size: clamp(34px, 9.5vw, 44px); line-height: 1.02; }
+.desktop-notice-facts { margin-top: 18px; border-top: 1px solid #36565b; }
+.desktop-notice-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; border-bottom: 1px solid #36565b; }
+.desktop-notice-facts span { color: #a8c4c9; font-size: 12px; }
+.desktop-notice-facts strong { color: #c4eadf; font-size: 11px; font-weight: 700; }
+.desktop-notice-confirm { background: #b8e8da; }
+@media (max-height: 700px) {
+  .desktop-notice-art { height: 78px; }
+  .desktop-notice h2 { font-size: 32px; }
+  .desktop-notice-facts { margin-top: 12px; }
+  .desktop-notice-facts > div { min-height: 36px; }
+}

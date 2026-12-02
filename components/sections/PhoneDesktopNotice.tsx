@@ -43,7 +43,7 @@ export default function PhoneDesktopNotice({ sv, changeLanguage, onConfirm }: {
     <div className="desktop-notice-overlay">
       <div ref={dialog} className="desktop-notice" role="dialog" aria-modal="true" aria-labelledby="desktop-notice-title" aria-describedby="desktop-notice-description">
         <div className="desktop-notice-top">
-          <span>STILLEDEV <i /> {sv ? "EN LITEN NOTIS" : "A LITTLE HEADS-UP"}</span>
+          <span>BUDAI <i /> {sv ? "MOBIL" : "MOBILE"}</span>
           <div className="phone-languages" role="group" aria-label={sv ? "Välj språk" : "Choose language"}>
             <button type="button" onClick={() => changeLanguage("sv")} aria-pressed={sv}>SV</button>
             <button type="button" onClick={() => changeLanguage("en")} aria-pressed={!sv}>EN</button>
@@ -52,19 +52,18 @@ export default function PhoneDesktopNotice({ sv, changeLanguage, onConfirm }: {
         <div className="desktop-notice-art" aria-hidden="true">
           <div className="desktop-notice-orbit orbit-one" /><div className="desktop-notice-orbit orbit-two" />
           <div className="desktop-notice-screen"><Monitor size={42} strokeWidth={1.15} /><Sparkles size={15} className="desktop-notice-spark" /></div>
-          <span className="desktop-notice-coordinate">01 / BIGGER PICTURE</span>
+          <span className="desktop-notice-coordinate">SV / EN · READY</span>
         </div>
         <div className="desktop-notice-body">
-          <p className="desktop-notice-kicker">{sv ? "DET FINNS MER ATT SE" : "THERE'S MORE TO SEE"}</p>
-          <h2 id="desktop-notice-title">{sv ? <>Du missar <em>helheten.</em></> : <>You&apos;re missing the <em>bigger picture.</em></>}</h2>
-          <p id="desktop-notice-description">{sv ? "Den interaktiva helheten fungerar bäst på en större skärm. Playground är redo att användas direkt här i mobilen." : "The full interactive experience works best on a larger screen. The Playground is ready to use right here on your phone."}</p>
-          <div className="desktop-notice-card">
-            <div><span>{sv ? "STILLEDEV" : "STILLEDEV"}</span><strong>{sv ? "Dator rekommenderas" : "Desktop recommended"}</strong></div>
-            <p>{sv ? "Playground fungerar på mobilen" : "Playground works on mobile"}</p>
-            <small>BUDAI · PLAYGROUND <span>✳</span></small>
+          <p className="desktop-notice-kicker">{sv ? "SAMMA BUDAI · I DIN HAND" : "THE SAME BUDAI · IN YOUR HAND"}</p>
+          <h2 id="desktop-notice-title">{sv ? <>Helheten.<br /><em>I fickformat.</em></> : <>The full picture.<br /><em>Pocket size.</em></>}</h2>
+          <p id="desktop-notice-description">{sv ? "Den kompletta berättelsen är bäst på dator. Playground är redo här — med samma AI och ditt konto när du loggar in." : "The full interactive story is best on desktop. The Playground is ready here — with the same AI and your account when you sign in."}</p>
+          <div className="desktop-notice-facts">
+            <div><span>{sv ? "Hela upplevelsen" : "Full experience"}</span><strong>{sv ? "Dator" : "Desktop"}</strong></div>
+            <div><span>Playground</span><strong>{sv ? "Redo här" : "Ready here"}</strong></div>
           </div>
-          <button ref={confirm} className="desktop-notice-confirm" type="button" onClick={onConfirm}>{sv ? "Jag förstår, fortsätt" : "I understand, continue"}<ArrowRight size={18} aria-hidden="true" /></button>
-          <p className="desktop-notice-after">{sv ? "PLAYGROUND ÄR REDO PÅ MOBILEN" : "PLAYGROUND IS READY ON MOBILE"} <span>↗</span></p>
+          <button ref={confirm} className="desktop-notice-confirm" type="button" onClick={onConfirm}>{sv ? "Fortsätt till Playground" : "Continue to Playground"}<ArrowRight size={18} aria-hidden="true" /></button>
+          <p className="desktop-notice-after">{sv ? "INGET KONTO BEHÖVS FÖR ATT BÖRJA" : "NO ACCOUNT NEEDED TO START"} <span>↗</span></p>
         </div>
       </div>
     </div>

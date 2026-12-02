@@ -19,7 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
-import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/lang";
+import { hasLanguageAlternate, LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/lang";
 
 type Variant = "dropdown" | "pill";
 
@@ -45,6 +45,7 @@ export default function LangSwitcher({
   inMenu = false,
 }: LangSwitcherProps) {
   const { lang, setLang } = useLang();
+  const languageLabel = lang === "sv" ? "Välj språk" : "Choose language";
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -87,13 +88,19 @@ export default function LangSwitcher({
         else router.push("/labs");
       }
     } else if (labsContext === "main") {
-      // Main site routing — / ↔ /sv/...
-      if (newLang === "sv") {
-        if (current === "/") router.push("/sv");
-        else if (current.startsWith("/") && !current.startsWith("/sv")) router.push(`/sv${current}`);
+      if (hasLanguageAlternate(current)) {
+        // Main site routing — / ↔ /sv/... only where a real counterpart exists.
+        if (newLang === "sv") {
+          if (current === "/") router.push("/sv");
+          else if (current.startsWith("/") && !current.startsWith("/sv")) router.push(`/sv${current}`);
+        } else {
+          if (current === "/sv") router.push("/");
+          else if (current.startsWith("/sv/")) router.push(current.replace(/^\/sv/, "") || "/");
+        }
       } else {
-        if (current === "/sv") router.push("/");
-        else if (current.startsWith("/sv/")) router.push(current.replace(/^\/sv/, "") || "/");
+        // Legal and changelog copy is localized in place; refreshing lets the
+        // server resolve the new cookie without inventing a /sv/... route.
+        router.refresh();
       }
     }
     // If labsContext is false/undefined, don't navigate — let the page handle it via context
@@ -104,7 +111,7 @@ export default function LangSwitcher({
       <div
         className={`inline-flex items-center p-0.5 rounded-full bg-black/30 border border-white/[0.07] ${className}`}
         role="group"
-        aria-label="Language"
+        aria-label={languageLabel}
         ref={ref}
       >
         {(["en", "sv"] as const).map((code) => (
@@ -130,7 +137,7 @@ export default function LangSwitcher({
   // In-menu variant: inline segmented control for platform dropdowns
   if (inMenu) {
     return (
-      <div className={`px-2 py-1.5 ${className}`} role="group" aria-label="Language">
+      <div className={`px-2 py-1.5 ${className}`} role="group" aria-label={languageLabel}>
         <div className="flex items-center gap-1 px-1 py-1 rounded-lg bg-black/30 border border-white/[0.06]">
           {(["en", "sv"] as const).map((code) => (
             <button
@@ -154,12 +161,12 @@ export default function LangSwitcher({
 
   // Dropdown variant (default — Labs style)
   return (
-    <div className={`relative ${className}`} ref={ref}>
+    <div className={`relative ${className}`} ref={ref} role="group" aria-label={languageLabel}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
         className="inline-flex items-center justify-center gap-1.5 h-[34px] px-2.5 text-[12px] font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08] rounded-[10px] transition-all cursor-pointer"
-        aria-label="Language"
+        aria-label={languageLabel}
         aria-expanded={open}
         aria-haspopup="menu"
       >
