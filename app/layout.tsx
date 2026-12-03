@@ -5,6 +5,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import "./experience.css";
 import "./playground.css";
+import "./landing.css";
 import "./feedback.css";
 import "./ambient-depth.css";
 import "./showcase.css";

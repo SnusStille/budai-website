@@ -18,6 +18,21 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("the product switcher sits beside Stilledev and the landing details add three human touches", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/");
+  const wordmark = await page.locator(".platform-wordmark").boundingBox();
+  const switcher = await page.locator(".platform-topbar-left .labs-switcher").boundingBox();
+  expect(switcher).not.toBeNull();
+  expect(wordmark).not.toBeNull();
+  expect(switcher!.x).toBeGreaterThan(wordmark!.x + wordmark!.width);
+  expect(switcher!.x - (wordmark!.x + wordmark!.width)).toBeLessThan(16);
+  await expect(page.locator(".platform-topbar-center .labs-switcher")).toHaveCount(0);
+  await expect(page.locator(".landing-detail-time time")).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(page.locator(".landing-detail-note p")).not.toBeEmpty();
+  await expect(page.locator(".landing-detail-principle p")).toContainText("Built first in Sweden");
+});
+
 test("Labs starts with its composer visible on a phone and keeps the reply connected after sending", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await quiet(page);
@@ -39,15 +54,13 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
   expect(errors).toEqual([]);
 });
 
-test("Playground keeps a clear starter hierarchy and a usable mobile composer", async ({ page }) => {
+test("Playground shows six starters at once and keeps a usable mobile composer", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await quiet(page);
   await page.goto("/#playground");
-  await expect(page.locator(".pg-suggest-chip")).toHaveCount(6);
-  await expect(page.locator(".pg-capability-grid-primary .pg-suggest-chip")).toHaveCount(3);
-  await expect(page.locator(".pg-capability-grid-secondary")).toBeHidden();
-  await page.getByRole("button", { name: "More ways to use BudAI" }).click();
-  await expect(page.locator(".pg-capability-grid-secondary")).toBeVisible();
+  await expect(page.locator(".pg-capability-grid-primary .pg-suggest-chip")).toHaveCount(6);
+  await expect(page.locator(".pg-capability-grid-primary .pg-suggest-chip").first()).toBeVisible();
+  await expect(page.locator(".pg-capability-grid-primary .pg-suggest-chip").last()).toBeVisible();
   expect((await page.locator("[data-playground-surface] > div").first().boundingBox())!.height).toBeGreaterThan(700);
 
   await page.setViewportSize({ width: 390, height: 844 });

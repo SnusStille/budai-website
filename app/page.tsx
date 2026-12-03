@@ -25,6 +25,7 @@ import MobilePlaygroundNudge from "@/components/ui/MobilePlaygroundNudge";
 import About from "@/components/sections/About";
 import AIPlayground from "@/components/sections/AIPlayground";
 import AnchorScrollManager from "@/components/ui/AnchorScrollManager";
+import LandingDetails from "@/components/sections/LandingDetails";
 
 
 export default function Home() {
@@ -97,6 +98,7 @@ export default function Home() {
           <AIPlayground />
         </ErrorBoundary>
         <ShowcaseFilm />
+        <LandingDetails />
         <Capabilities />
         <About />
         <Faq />
