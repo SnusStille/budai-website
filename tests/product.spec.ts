@@ -230,7 +230,6 @@ test("voice dictation keeps SV/EN, permission errors and thrown recognition fail
   });
   const calls:string[]=[];page.on("request",r=>{if(r.url().endsWith("/api/playground"))calls.push(r.url());});
   await page.goto("/#playground");const input=page.locator("#playground textarea");
-  await page.getByRole("button",{name:"More ways to use BudAI",exact:true}).click();
   await page.getByRole("button",{name:/^Speak Voice to text/}).click();await expect(input).toHaveValue("Help me plan the day.");
   await chooseLanguage(page, "Svenska");
   await input.fill("");

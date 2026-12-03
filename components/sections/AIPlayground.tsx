@@ -666,7 +666,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
   const [intentId, setIntentId] = useState<string>("chat");
   const [feedback, setFeedback] = useState<Record<string, "up" | "down" | undefined>>({});
   const [showShortcuts, setShowShortcuts] = useState(false);
-  const [showMoreCapabilities, setShowMoreCapabilities] = useState(false);
+  const [showMoreCapabilities, setShowMoreCapabilities] = useState(true);
   const [answerLang, setAnswerLang] = useState<"sv" | "en">(lang);
   const [inspireSpin, setInspireSpin] = useState(false);
   const [workspace, setWorkspace] = useState<WorkspaceDraft | null>(null);
@@ -1949,14 +1949,6 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
     () => CAPABILITY_CARDS[lang].filter((c) => !("gen" in c && c.gen) || imageGenEnabled),
     [lang, imageGenEnabled]
   );
-  const primaryCaps = useMemo(
-    () => caps.filter((c) => c.icon === "create" || c.icon === "analyze" || c.icon === "memory"),
-    [caps]
-  );
-  const secondaryCaps = useMemo(
-    () => caps.filter((c) => c.icon !== "create" && c.icon !== "analyze" && c.icon !== "memory"),
-    [caps]
-  );
   const isEmpty = messages.length === 0 && activity === "idle";
   const rem = auth.remaining.messages;
   const lim = auth.limits.messagesPerDay;
@@ -2532,16 +2524,20 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                             ? "Skriv, analysera, planera eller bifoga en bild på svenska och engelska — längre strukturerade svar öppnas i Workspace."
                             : "Write, analyze, plan, or attach an image in Swedish and English — longer structured outputs open in Workspace."}
                         </p>
-                        <div className="pg-capability-grid pg-capability-grid-primary" aria-label={lang === "sv" ? "Föreslagna starter" : "Suggested starters"}>
-                          {primaryCaps.map(renderCapabilityCard)}
+                        <div
+                          id="pg-starter-capabilities"
+                          className="pg-capability-grid pg-capability-grid-primary"
+                          aria-label={lang === "sv" ? "Sex sätt att börja" : "Six ways to start"}
+                        >
+                          {caps.slice(0, 6).map(renderCapabilityCard)}
                         </div>
-                        {secondaryCaps.length > 0 && (
+                        {caps.length > 6 && (
                           <>
                             <button
                               type="button"
                               className="pg-more-capabilities"
                               aria-expanded={showMoreCapabilities}
-                              aria-controls="pg-more-capabilities"
+                              aria-controls="pg-extra-capabilities"
                               onClick={() => setShowMoreCapabilities((open) => !open)}
                             >
                               <span>{showMoreCapabilities
@@ -2549,8 +2545,8 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                                 : (lang === "sv" ? "Fler sätt att använda BudAI" : "More ways to use BudAI")}</span>
                               <span className="pg-more-capabilities-icon" aria-hidden="true">{showMoreCapabilities ? "−" : "+"}</span>
                             </button>
-                            <div id="pg-more-capabilities" className="pg-capability-grid pg-capability-grid-secondary" hidden={!showMoreCapabilities}>
-                              {secondaryCaps.map(renderCapabilityCard)}
+                            <div id="pg-extra-capabilities" className="pg-capability-grid pg-capability-grid-secondary" hidden={!showMoreCapabilities}>
+                              {caps.slice(6).map(renderCapabilityCard)}
                             </div>
                           </>
                         )}

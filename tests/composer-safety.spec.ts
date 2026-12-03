@@ -99,7 +99,6 @@ test("dictation appends to existing text instead of replacing it", async ({ page
   await page.goto("/#playground");
   const input = page.getByRole("textbox", { name: "Message BudAI" });
   await input.fill("Please include this");
-  await page.getByRole("button", { name: "More ways to use BudAI", exact: true }).click();
   await page.getByRole("button", { name: /^Speak Voice to text/ }).click();
   await expect(input).toHaveValue("Please include this and one more detail");
 });
