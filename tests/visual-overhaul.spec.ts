@@ -14,6 +14,8 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Make room");
   await expect(page.locator(".hero-actions .btn-primary")).toHaveCount(1);
   await expect(page.locator(".hero-contact")).toHaveText("Contact us");
+  await expect(page.locator(".hero-assurance")).toContainText("No account needed");
+  await expect(page.locator(".hero-signal-card")).toBeVisible();
   await expect(page.locator(".hero-bottom .studio-clock")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -31,6 +33,38 @@ test("the product switcher sits beside Stilledev and the landing details add thr
   await expect(page.locator(".landing-detail-time time")).toHaveText(/^\d{2}:\d{2}$/);
   await expect(page.locator(".landing-detail-note p")).not.toBeEmpty();
   await expect(page.locator(".landing-detail-principle p")).toContainText("Built first in Sweden");
+});
+
+test("the landing pairs a three-part value rail with a light editorial studio interlude", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/");
+  await expect(page.locator(".value-rail-item")).toHaveCount(3);
+  await expect(page.locator(".value-rail-item").first()).toContainText("One calm workspace");
+  await expect(page.locator(".landing-details")).toHaveCSS("color", "rgb(9, 23, 17)");
+  await expect(page.locator("#studio-note-title")).toContainText("Built in Sweden.");
+  await expect(page.locator(".landing-details-signature")).toContainText("Oliver Stille");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("the homepage separates the BudAI product from the Labs studio", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/");
+  await expect(page.locator(".labs-bridge")).toContainText("The product is BudAI.");
+  await expect(page.locator(".labs-bridge")).toContainText("The studio is Labs.");
+  await expect(page.locator(".labs-bridge-card")).toHaveCount(2);
+  await expect(page.locator(".labs-bridge-primary")).toHaveAttribute("href", "/labs");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("an unconfigured Playground explains the missing server key instead of failing silently", async ({ page }) => {
+  await quiet(page);
+  await page.route("**/api/features", route => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ aiConfigured: false, imageGeneration: false, models: [{ id: "quality", label: "Quality" }] }),
+  }));
+  await page.goto("/#playground");
+  await expect(page.locator(".pg-config-notice")).toContainText("ANTHROPIC_API_KEY");
+  await expect(page.getByRole("textbox", { name: "Message BudAI", exact: true })).toHaveAttribute("placeholder", /isn’t connected/);
 });
 
 test("Labs starts with its composer visible on a phone and keeps the reply connected after sending", async ({ page }) => {

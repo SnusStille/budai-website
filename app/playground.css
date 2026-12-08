@@ -1,5 +1,16 @@
 /* BudAI Playground — composed hierarchy, finger-sized controls, quiet depth. */
 
+.pg-config-notice {
+  padding: 9px 11px;
+  margin-top: 7px;
+  border: 1px solid rgba(255, 193, 120, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 178, 92, 0.06);
+  color: #d8b68d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
 /* The first flex child is the conversation column, not the removed glow strip. */
 .playground-surface > div:first-child {
   height: auto !important;

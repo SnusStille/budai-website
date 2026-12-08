@@ -27,6 +27,7 @@ export default function LabsFooter({ journeyStage }: { journeyStage: string }) {
       links: [
         { label: isSv ? "BudAI" : "BudAI", href: isSv ? "/sv" : "/" },
         { label: isSv ? "Starta en ny upptäckt" : "Start a new discovery", href: isSv ? "/sv/labs" : "/labs", newTab: false },
+        { label: isSv ? "Utvalda arbeten" : "Selected work", href: `${isSv ? "/sv" : ""}/labs#work`, newTab: false },
         { label: isSv ? "Vad är nytt" : "What's new", href: "/changelog" },
       ],
     },

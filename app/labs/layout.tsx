@@ -1,5 +1,6 @@
 import "./labs.css";
 import "./demos.css";
+import "./studio.css";
 
 export default function LabsLayout({
   children,

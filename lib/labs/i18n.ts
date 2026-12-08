@@ -16,6 +16,8 @@ export const labsTranslations = {
       history: "Historik",
       backToSite: "Tillbaka",
       backToBudai: "Tillbaka till BudAI",
+      work: "Arbeten",
+      startProject: "Starta projekt",
       contact: "Kontakt",
       close: "Stäng",
       language: "Språk",
@@ -29,6 +31,14 @@ export const labsTranslations = {
       servicesLabel: "Vad handlar det om?",
       orDescribe: "Eller beskriv fritt:",
       startTyping: "Börja skriv här…",
+    },
+    studio: {
+      title: "Idéer blir",
+      titleAccent: "digitala upplevelser.",
+      subtitle: "Berätta vad du vill bygga. Jag hjälper dig att forma idén, omfattningen och nästa steg — sedan tar Oliver vidare.",
+      startProject: "Starta ett projekt",
+      selectedWork: "Utvalda arbeten",
+      disciplines: ["Webb", "Produkt", "3D", "AI", "Experiment"],
     },
     // How it works — 3 simple steps
     howItWorks: {
@@ -318,6 +328,8 @@ export const labsTranslations = {
       history: "History",
       backToSite: "Back",
       backToBudai: "Back to BudAI",
+      work: "Work",
+      startProject: "Start a project",
       contact: "Contact",
       close: "Close",
       language: "Language",
@@ -330,6 +342,14 @@ export const labsTranslations = {
       servicesLabel: "What's it about?",
       orDescribe: "Or just start typing:",
       startTyping: "Start typing here…",
+    },
+    studio: {
+      title: "Ideas into",
+      titleAccent: "digital experiences.",
+      subtitle: "Tell me what you want to build. I’ll help shape the idea, the scope and the next step — then Oliver takes it from there.",
+      startProject: "Start a project",
+      selectedWork: "Selected work",
+      disciplines: ["Web", "Product", "3D", "AI", "Experimental"],
     },
     // How it works — 3 simple steps
     howItWorks: {

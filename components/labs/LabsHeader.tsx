@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, Plus, Bell, Sparkles, MessageSquare } from "lucide-react";
+import { Menu, Plus, Bell, Sparkles, MessageSquare, ArrowLeft } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -37,7 +37,8 @@ export default function LabsHeader({
 
   const isSv = lang === "sv";
   const isOnLabs = /\/labs/.test(pathname);
-  const isOnDeepLink = pathname.match(/\/(?:sv\/)?labs\/[a-f0-9-]+$/i);
+  const isOnLabsHome = pathname === "/labs" || pathname === "/sv/labs";
+  const isOnDeepLink = pathname.match(/^\/(?:sv\/)?labs\/(?:[a-f0-9-]+|work\/[^/]+)$/i);
   const labsHref = isSv ? "/sv/labs" : "/labs";
   const budaiHref = isSv ? "/sv" : "/";
 
@@ -49,7 +50,7 @@ export default function LabsHeader({
   };
 
   const handleLabsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (isOnLabs) {
+    if (isOnLabsHome) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
       onScrollToTop?.();
@@ -109,8 +110,16 @@ export default function LabsHeader({
           </nav>
         </div>
 
-        {/* Center: Swedish clock */}
+        {/* Center: studio navigation and a quiet local-time detail. */}
         <div className="labs-header-center">
+          <nav className="labs-header-nav" aria-label={isSv ? "Studionavigering" : "Studio navigation"}>
+            <Link href={`${labsHref}#work`} aria-current={pathname.includes("/labs/work/") ? "page" : undefined}>
+              {t.nav.work}
+            </Link>
+            <Link href={`${labsHref}#labs-composer`}>
+              {t.nav.startProject}
+            </Link>
+          </nav>
           <SwedishClock compact />
         </div>
 
@@ -118,7 +127,7 @@ export default function LabsHeader({
         <div className="labs-header-right">
           {isOnDeepLink ? (
             <Link href={labsHref} className="platform-icon-btn" aria-label={t.nav.backToSite}>
-              <Menu size={16} style={{ transform: "rotate(180deg)" }} aria-hidden />
+              <ArrowLeft size={16} aria-hidden />
             </Link>
           ) : showHistoryButton && onToggleHistory ? (
             <button

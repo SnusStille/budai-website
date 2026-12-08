@@ -135,8 +135,10 @@ test("DOM-to-world unprojection follows the actual projection matrix",async()=>{
 });
 
 test("model choices are configuration-aware public IDs; arbitrary or unavailable provider models are rejected",async()=>{
-  const {publicModelOptions,resolveModelTier}=await import("../lib/ai-models");
+  const {publicModelOptions,resolveModelTier,DEFAULT_ANTHROPIC_MODEL}=await import("../lib/ai-models");
   expect(publicModelOptions({})).toEqual([{id:"quality",label:"Quality"}]);
+  expect(DEFAULT_ANTHROPIC_MODEL).toBe("claude-sonnet-4-6");
+  expect(resolveModelTier(undefined,{})).toBe(DEFAULT_ANTHROPIC_MODEL);
   const env={ANTHROPIC_MODEL:"private-quality",ANTHROPIC_MODEL_FAST:"private-fast",ANTHROPIC_MODEL_DEEP:"private-deep"};
   expect(publicModelOptions(env).map(o=>o.id)).toEqual(["quality","fast","deep"]);
   expect(JSON.stringify(publicModelOptions(env))).not.toContain("private-");

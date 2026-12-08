@@ -29,7 +29,7 @@ test("Labs renders the chat-first welcome experience", async ({ page }) => {
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page.locator(".platform-wordmark")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(language === "sv" ? "Berätta om din" : "Tell me about your");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(language === "sv" ? "Idéer blir" : "Ideas into");
     const input = page.locator(".labs-textarea");
     await expect(input).toBeVisible();
     await expect(input).toHaveAttribute("placeholder", placeholder);
@@ -71,7 +71,7 @@ test("new chat button resets the conversation", async ({ page }) => {
   await page.locator(".labs-send-btn").click();
   await expect(page.locator(".labs-message.user")).toBeVisible();
   await page.getByRole("button", { name: "Ny", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Berätta om din");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Idéer blir");
 });
 
 test("Labs renders rich markdown tables semantically without page overflow", async ({ page }) => {
@@ -160,4 +160,39 @@ test("Labs API routes exist and respond properly", async ({ request }) => {
     const data = await convs.json();
     expect(data).toHaveProperty("conversations");
   }
+});
+
+test("Labs presents eight original concepts in an asymmetric portfolio", async ({ page }) => {
+  await quiet(page);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/labs");
+  await expect(page.locator(".labs-work-card")).toHaveCount(8);
+  await expect(page.locator(".labs-work-cell--wide")).toHaveCount(2);
+  await expect(page.locator(".labs-work-card-status").first()).toHaveText("Concept");
+  await expect(page.locator(".labs-work-note")).toContainText("do not represent completed client work");
+  await page.locator("#work").scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await expect(page.locator(".labs-work-card")).toHaveCount(8);
+  expect(errors).toEqual([]);
+});
+
+test("a concept opens a bilingual case study and hands a prefilled brief back to the composer", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/labs/work/aether");
+  await expect(page.getByRole("heading", { level: 1, name: "Aether" })).toBeVisible();
+  await expect(page.locator(".labs-case-stamp")).toContainText("CONCEPT");
+  await expect(page.locator(".labs-case-disclaimer")).toContainText("not a completed client project");
+  await expect(page.locator(".labs-case-feature")).toHaveCount(3);
+  await page.getByRole("link", { name: "Discuss a project" }).click();
+  await expect(page).toHaveURL(/\/labs\?idea=/);
+  await expect(page.locator(".labs-textarea")).toHaveValue(/immersive 3D website/i);
+
+  await page.goto("/sv/labs/work/aether");
+  await expect(page.getByRole("heading", { level: 1, name: "Aether" })).toBeVisible();
+  await expect(page.locator(".labs-case-stamp")).toContainText("KONCEPT");
+  await expect(page.getByRole("link", { name: "Prata om ett projekt" })).toHaveAttribute("href", /\/sv\/labs\?idea=/);
 });

@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, RefreshCw, Check, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
-import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LabsHeader from "@/components/labs/LabsHeader";
+import LabsStudioHero from "@/components/labs/LabsStudioHero";
+import SelectedWork from "@/components/labs/SelectedWork";
 import {
   WELCOME_MESSAGE_SV,
   WELCOME_MESSAGE_EN,
@@ -223,6 +224,12 @@ export default function LabsChat() {
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [briefDockVisible, setBriefDockVisible] = useState(false);
+
+  // Case studies can hand off a concrete starting point without sending it.
+  useEffect(() => {
+    const idea = searchParams.get("idea");
+    if (idea) setInput(idea.slice(0, 4000));
+  }, [searchParams]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
@@ -1274,31 +1281,7 @@ export default function LabsChat() {
 
         {isWelcome ? (
           <div className="labs-welcome-state labs-welcome-minimal">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.36, 1] }}
-              className="labs-hero labs-hero-minimal"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.36, 1] }}
-                className="labs-hero-wordmark"
-                aria-hidden
-              >
-                <StilledevWordmark size="lg" />
-              </motion.div>
-              <h1 className="labs-hero-title">
-                {t.hero.title}{" "}
-                <em>{t.hero.titleAccent}</em>
-              </h1>
-              <p className="labs-hero-subtitle">{t.hero.subtitle}</p>
-            </motion.div>
-            <StarterPrompts
-              lang={lang}
-              onPick={(prompt) => { void sendMessage(prompt); }}
-            />
+            <LabsStudioHero />
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1769,7 +1752,7 @@ export default function LabsChat() {
         )}
 
         {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
-        <div ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+        <div id="labs-composer" ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
@@ -1861,6 +1844,13 @@ export default function LabsChat() {
           </div>
         </div>
 
+        {isWelcome && (
+          <StarterPrompts
+            lang={lang}
+            onPick={(prompt) => { void sendMessage(prompt); }}
+          />
+        )}
+
         {/* Scroll anchor — after input so scrollIntoView shows input in view */}
         <div ref={messagesEndRef} className="labs-messages-end" aria-hidden />
 
@@ -1892,6 +1882,10 @@ export default function LabsChat() {
             </span>
           </div>
         )}
+
+        <div className="labs-work-breakout">
+          <SelectedWork />
+        </div>
 
         {/* Spacer to ensure footer never hides under the sticky input's gradient fade */}
         <div style={{ height: 32, flexShrink: 0 }} aria-hidden />

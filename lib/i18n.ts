@@ -15,13 +15,13 @@ export const translations = {
       developedBy: "Utvecklad av",
     },
     hero: {
-      badge: "Utvecklarförhandsvisning",
+      badge: "AI-arbetsyta · byggd i Sverige",
       title1: "Ge plats åt",
       title2: "det viktiga.",
       titleAccent: "Sverige",
       words: [],
       subtitle:
-        "En AI-arbetsyta för skrivande, planering och analys på svenska eller engelska. Börja som gäst i Playground.",
+        "Skriv, planera, analysera och bygg i en och samma lugna AI-arbetsyta. På svenska eller engelska — med minne du själv styr.",
       ctaPrimary: "Öppna Playground",
       ctaSecondary: "Gå med i väntelistan",
     },
@@ -118,13 +118,13 @@ export const translations = {
       developedBy: "Developed by",
     },
     hero: {
-      badge: "Developer Preview",
+      badge: "The Swedish AI workspace",
       title1: "Make room for",
       title2: "what matters.",
       titleAccent: "Sweden",
       words: [],
       subtitle:
-        "A workspace for writing, planning, and analysis in Swedish or English. Start in the Playground as a guest.",
+        "Write, plan, analyze and build in one calm AI workspace. In Swedish or English — with memory that stays yours.",
       ctaPrimary: "Open Playground",
       ctaSecondary: "Join the waitlist",
     },
