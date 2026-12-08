@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Github, Linkedin, Mail, Share2, ArrowUpRight } from "lucide-react";
-import { BudAIWordmark } from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import { useLang } from "@/components/ui/LanguageContext";
 import { CONTACT_MAILTO } from "@/lib/contact";
 
@@ -90,7 +90,7 @@ export default function LabsFooter({ journeyStage }: { journeyStage: string }) {
               aria-label={isSv ? "BudAI Labs startsida" : "BudAI Labs home"}
               className="labs-footer-brand-link"
             >
-              <BudAIWordmark size="md" animated={false} variant="light" />
+              <StilledevBrandLockup size="md" variant="dark" />
             </Link>
             <p className="labs-footer-desc">
               {isSv

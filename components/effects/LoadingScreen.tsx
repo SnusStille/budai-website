@@ -24,6 +24,7 @@ type Renderer = typeof import("./BrainFlight")["default"];
  */
 export default function LoadingScreen() {
   const pathname = usePathname();
+  const isLanding = pathname === "/" || pathname === "/sv" || pathname === "/sv/";
   const [phase, setPhase] = useState<Phase>("pending");
   const phaseRef = useRef<Phase>("pending");
   const [role, setRole] = useState<Role>(null);
@@ -64,14 +65,16 @@ export default function LoadingScreen() {
     context.draw(now);
   };
 
-  useEffect(() => {
-    if (pathname !== "/") return;
+  useClientLayoutEffect(() => {
+    if (!isLanding) return;
     let live = true, raf = 0, readiness = 0, reveal = 0, watchdog = 0, closing = false;
     const root = document.documentElement;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
     const bootstrap = (window as Window & { __budaiIntroGuard?: number }).__budaiIntroGuard;
     clearTimeout(bootstrap);
+    failed.current = false;
+    setFallbackMode(false);
 
     const change = (next: Phase) => {
       phaseRef.current = next;
@@ -197,9 +200,10 @@ export default function LoadingScreen() {
 
     disabled.current = media.matches || !!nav.connection?.saveData;
     setFallbackMode(disabled.current);
-    const shouldOpen = (root.dataset.budaiIntro === "preparing" || root.dataset.budaiIntro === "playing") && !disabled.current;
 
-    if (shouldOpen) {
+    // Every entry to the landing gets the same deterministic opening. A previous
+    // visit, reload, hash, or client-side return must not silently bypass it.
+    if (!disabled.current) {
       change("preparing");
       motion.current = { kind: "intro", progress: 0, entry: 0 };
       requestRole("intro");
@@ -231,10 +235,10 @@ export default function LoadingScreen() {
       finish.current = () => {};
       requestRole(null);
     };
-  }, [pathname]);
+  }, [pathname, isLanding]);
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (!isLanding) return;
     return subscribeJourney(
       frame => {
         if (phaseRef.current !== "done") return;
@@ -296,14 +300,14 @@ export default function LoadingScreen() {
         continuous: () => (roleRef.current === "hero" || roleRef.current === "journey") && visibleRef.current && phaseRef.current === "done",
       }
     );
-  }, [pathname]);
+  }, [pathname, isLanding]);
 
   useClientLayoutEffect(() => {
-    if (pathname !== "/" || phase !== "done") return;
+    if (!isLanding || phase !== "done") return;
     document.documentElement.dataset.budaiIntro = "done";
     markIntroDone();
     refreshJourney();
-  }, [phase, pathname]);
+  }, [phase, pathname, isLanding]);
 
   const needRenderer = role !== null && !disabled.current && !failed.current;
   useEffect(() => {
@@ -324,7 +328,7 @@ export default function LoadingScreen() {
 
   useEffect(() => {
     const main = document.getElementById("main");
-    if (!main || pathname !== "/") return;
+    if (!main || !isLanding) return;
     const busy = phase === "preparing" || phase === "playing";
     main.inert = busy;
     if (busy) main.setAttribute("aria-busy", "true");
@@ -333,7 +337,7 @@ export default function LoadingScreen() {
       main.inert = false;
       main.removeAttribute("aria-busy");
     };
-  }, [phase, pathname]);
+  }, [phase, pathname, isLanding]);
 
   const onReady = () => {
     if (failed.current || disabled.current) return;
@@ -356,7 +360,7 @@ export default function LoadingScreen() {
     refreshJourney();
   };
 
-  if (pathname !== "/") return null;
+  if (!isLanding) return null;
   const Scene = Renderer;
 
   return (
@@ -381,23 +385,8 @@ export default function LoadingScreen() {
           </div>
           <div className="opening-identity" data-opening-identity aria-hidden="true">
             <div className="opening-depth-grid" />
-            <div className="opening-astrolabe" data-opening-astrolabe>
-              <i className="opening-astrolabe-ring opening-astrolabe-ring-outer" />
-              <i className="opening-astrolabe-ring opening-astrolabe-ring-mid" />
-              <i className="opening-astrolabe-ring opening-astrolabe-ring-inner" />
-              <b className="opening-astrolabe-axis opening-astrolabe-axis-h" />
-              <b className="opening-astrolabe-axis opening-astrolabe-axis-v" />
-            </div>
-            <div className="opening-focal-beacon">
-              <i className="opening-emergence-ring opening-emergence-ring-a" />
-              <i className="opening-emergence-ring opening-emergence-ring-b" />
-            </div>
             <div className="opening-identity-stage">
-              <i className="opening-caliper opening-caliper-tl" />
-              <i className="opening-caliper opening-caliper-tr" />
-              <i className="opening-caliper opening-caliper-bl" />
-              <i className="opening-caliper opening-caliper-br" />
-              <span className="opening-identity-kicker">BUDAI · INTELLIGENCE ENVIRONMENT</span>
+              <span className="opening-identity-kicker">STILLEDEV PRESENTS</span>
               <div className="opening-identity-name" data-opening-name="BudAI">
                 <span className="opening-char opening-char-1">B</span>
                 <span className="opening-char opening-char-2">u</span>
@@ -405,18 +394,25 @@ export default function LoadingScreen() {
                 <span className="opening-char opening-char-4 opening-char-accent">A</span>
                 <span className="opening-char opening-char-5 opening-char-accent">I</span>
                 <i className="opening-identity-cursor" />
-                <i className="opening-identity-sweep" />
               </div>
               <i className="opening-identity-horizon" />
+              <div className="opening-load-readout">
+                <span>
+                  {phase === "preparing"
+                    ? "PREPARING NEURAL WORKSPACE"
+                    : phase === "playing"
+                      ? "BRINGING INTELLIGENCE ONLINE"
+                      : "READY TO THINK"}
+                </span>
+                <b>{phase === "preparing" ? "01" : phase === "playing" ? "02" : "03"} / 03</b>
+              </div>
+              <div className="opening-load-track"><span /></div>
               <div className="opening-instrument-rail">
                 <span><b>01</b>WRITE</span>
-                <span><b>02</b>AUTOMATE</span>
+                <span><b>02</b>PLAN</span>
                 <span><b>03</b>DECIDE</span>
-                <span><b>04</b>SV / EN</span>
-                <span><b>05</b>MEMORY</span>
-                <span><b>06</b>VISION</span>
               </div>
-              <span className="opening-identity-sub">DEVELOPED BY STILLEDEV · SWEDEN</span>
+              <span className="opening-identity-sub">INTELLIGENCE, MADE HUMAN · SWEDEN</span>
             </div>
           </div>
           <div className="opening-caption">

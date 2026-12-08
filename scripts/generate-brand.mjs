@@ -1,13 +1,14 @@
 /** Reproducible first-party brand assets. Start the local app before running. Node >=22. */
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { browserRuntime } from "./browser-runtime.mjs";
-import { BUDAI_BRAND, budaiMarkSvg } from "../lib/brand.ts";
+import { BUDAI_BRAND, BUDAI_MARK_PATH, budaiMarkSvg } from "../lib/brand.ts";
 
 await writeFile("public/budai-mark-on-dark.svg", budaiMarkSvg());
 await writeFile("public/budai-mark-on-light.svg", budaiMarkSvg({ light: true }));
-// The browser/site identity is Stilledev; BudAI keeps its own product mark in the UI.
-const siteMarkSvg = await readFile("public/stilledev-mark.svg", "utf8");
+// Stilledev uses the established Confluence symbol everywhere, including the
+// browser/PWA identity. Product surfaces may still label the assistant BudAI.
+const siteMarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title"><title id="title">Stilledev mark</title><rect width="64" height="64" rx="15" fill="${BUDAI_BRAND.dark}"/><path d="${BUDAI_MARK_PATH}" transform="translate(16 16)" fill="${BUDAI_BRAND.light}" fill-rule="nonzero"/></svg>`;
 await writeFile("public/favicon.svg", siteMarkSvg);
 const browser = await chromium.launch({ ...(await browserRuntime()), headless: true });
 try {
@@ -51,19 +52,20 @@ try {
     ctx.strokeStyle = "#263c47"; ctx.lineWidth = 1;
     for (const y of [106, 508]) { ctx.beginPath(); ctx.moveTo(96, y); ctx.lineTo(1104, y); ctx.stroke(); }
     ctx.font = '400 12px "JetBrains Mono Variable"'; ctx.letterSpacing = "2px"; ctx.fillStyle = "#88a6b3";
-    ctx.fillText("BUDAI / DEVELOPER PREVIEW", 96, 76);
+    ctx.fillText("STILLEDEV / SOFTWARE STUDIO", 96, 76);
     ctx.textAlign = "right"; ctx.fillText("SV + EN", 1104, 76); ctx.textAlign = "left";
     const img = new Image(); img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`; await img.decode();
     ctx.drawImage(img, 110, 176, 288, 288);
     ctx.fillStyle = colors.light; ctx.letterSpacing = "-6px"; ctx.font = '650 110px "Plus Jakarta Sans Variable"';
-    ctx.fillText("BudAI", 440, 318);
+    ctx.fillText("Stilledev.", 440, 318);
     ctx.font = '400 24px "Plus Jakarta Sans Variable"'; ctx.letterSpacing = "-.5px"; ctx.fillStyle = "#a0b9c5";
-    ctx.fillText("AI work. In Swedish and English.", 445, 373);
+    ctx.fillText("Digital products. Applied AI. Clear interfaces.", 445, 373);
     ctx.font = '400 12px "JetBrains Mono Variable"'; ctx.letterSpacing = "2px"; ctx.fillStyle = "#88a6b3";
-    ctx.fillText("DEVELOPED BY STILLEDEV", 96, 554);
+    ctx.fillText("FOUNDED BY OLIVER STILLE", 96, 554);
     ctx.textAlign = "right"; ctx.fillText("BUILT IN SWEDEN", 1104, 554);
     return canvas.toDataURL("image/png").split(",")[1];
   }, { colors: BUDAI_BRAND, svg: budaiMarkSvg() });
   await writeFile("public/og.png", Buffer.from(social, "base64"));
-  console.log("Generated BudAI product marks, the Stilledev favicon/ICO/PWA family and the BudAI social image.");
+  await writeFile("public/stilledev-social.png", Buffer.from(social, "base64"));
+  console.log("Generated BudAI product marks and the shared Stilledev favicon, PWA and social identity.");
 } finally { await browser.close(); }

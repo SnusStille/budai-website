@@ -11,6 +11,10 @@ async function quiet(page: Page) {
     sessionStorage.setItem("budai-end-toast", "1");
   });
 }
+async function openLanding(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
+}
 async function to(page: Page, selector: string) {
   await page.locator(selector).evaluate(el => scrollTo({ top:el.getBoundingClientRect().top+scrollY-100, behavior:"instant" as ScrollBehavior }));
   await page.waitForTimeout(500);
@@ -21,7 +25,7 @@ for (const width of [390, 360]) test(`mobile ${width}: full-height neural perspe
   await quiet(page);
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto("/");
+  await openLanding(page, "/");
   const brain = page.locator("[data-brain-canvas]");
   // The hero renderer lazy-imports after hydration. With a warm browser cache it
   // can already be mounted at this point, so asserting a zero count here is a
@@ -99,7 +103,7 @@ test("throttled fresh entry stays bounded, never mounts competing loaders, and d
 
 test("mobile widths 320, 375, 390, 430 and Mode C fallback preserve layout, touch controls, and zero overflow", async ({ page }) => {
   await quiet(page);
-  await page.goto("/#capabilities");
+  await openLanding(page, "/#capabilities");
   for (const width of [320, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 812 });
     await to(page, "[data-capability-viewport]");

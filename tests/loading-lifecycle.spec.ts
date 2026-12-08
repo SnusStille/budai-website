@@ -68,21 +68,39 @@ test("delayed hydration first paint uses only a capture of the canonical model, 
   await settledHero(page);await verify(page);
 });
 
-test("late brain import finishes preparation without a replacement brain and cannot wake up on the hero",async({page})=>{
+test("a late brain import still completes the opening with the one canonical hero brain",async({page})=>{
   await instrument(page);let delayed=false;
   await page.route("**/_next/static/chunks/*.js",async route=>{
     const response=await route.fetch(),body=await response.text();
     if(!delayed&&body.includes("BrainFlight disabled")){delayed=true;await new Promise(r=>setTimeout(r,3300));}
     await route.fulfill({response,body});
   });
-  await page.goto("/");await settledHero(page,false);await page.waitForTimeout(2300);await settledHero(page,false);expect(delayed).toBe(true);await verify(page,false);
+  await page.goto("/");await settledHero(page);await page.waitForTimeout(2300);await settledHero(page);expect(delayed).toBe(true);await verify(page);
 });
 
-test("normal and cache-disabled hard refresh never replay the opening loader and keep a single hero brain",async({page})=>{
+test("normal and cache-disabled hard refresh replay the opening and keep a single hero brain",async({page})=>{
   await instrument(page);await page.goto("/");await settledHero(page);
-  await page.reload();await settledHero(page);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await expect(page.locator("[data-global-loader]")).toBeVisible();await settledHero(page);
   const cdp=await page.context().newCDPSession(page);await cdp.send("Network.enable");await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
-  await page.reload({waitUntil:"domcontentloaded"});await settledHero(page);await verify(page);await cdp.detach();
+  await page.reload({waitUntil:"domcontentloaded"});
+  await expect(page.locator("[data-global-loader]")).toBeVisible();await settledHero(page);await verify(page);await cdp.detach();
+});
+
+test("legacy session markers, hashes and the Swedish landing never suppress the opening",async({page})=>{
+  await instrument(page,true);
+  for(const path of ["/#playground","/sv","/sv/#showcase"]){
+    await page.goto(path,{waitUntil:"domcontentloaded"});
+    await expect(page.locator("[data-global-loader]")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15000});
+    await expect(page.locator("[data-global-loader]")).toHaveCount(0);
+    await expect(page.locator("#main")).not.toHaveAttribute("inert");
+    if(path==="/sv"){
+      await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-sequence","hero");
+      await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered","true");
+    }
+  }
+  await verify(page);
 });
 
 test("WebGL failure releases the single opening and never swaps in a different brain or logo",async({page})=>{

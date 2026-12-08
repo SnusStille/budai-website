@@ -37,13 +37,13 @@ test("the rejected value and Signal-system sections are gone and the 3D brain is
   await expect(page.locator("[data-brain-journey]")).toBeVisible();
   await expect(page.locator(".original-brain-stage")).toHaveCount(5);
   await expect(page.locator("#signal-title")).toHaveText("A workspace for your mind.");
-  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
+  await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
 });
 
 test("Labs is reachable as a brief-first project studio", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
-  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
+  await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
   const labs = page.locator('.labs-switcher a[href="/labs"]');
   await expect(labs).toBeVisible();
   await expect(labs).toHaveText("Labs");

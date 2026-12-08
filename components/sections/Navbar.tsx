@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Bell, Mail } from "lucide-react";
 import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
-import { BudAIWordmark } from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -162,7 +162,7 @@ export default function Navbar() {
                 closeAll();
               }}
             >
-              <BudAIWordmark size="xs" animated={false} variant="light" />
+              <StilledevBrandLockup size="xs" variant="dark" />
               {busy && <span className="platform-busy-dot" aria-label="Thinking" />}
             </Link>
 

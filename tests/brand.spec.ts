@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { BUDAI_MARK_PATH } from "../lib/brand";
 
-test("one living Confluence identity reaches the real UI, installed icons and both social metadata paths", async ({ page, request }) => {
+test("one living Confluence identity is the Stilledev corporate mark across the UI, installed icons and social metadata", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => { localStorage.setItem("budai-cookies", "declined"); sessionStorage.setItem("budai-buddy-popup-dismissed", "true"); });
   await page.route("**/e/bhs4y1**", route => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Mock Stilledev film</title>" }));
@@ -14,18 +14,20 @@ test("one living Confluence identity reaches the real UI, installed icons and bo
   const paths = await marks.evaluateAll(nodes => nodes.map(n=>n.getAttribute("d")));
   expect(paths.length).toBeGreaterThanOrEqual(5);
   for (const path of paths) expect(path).toBe(BUDAI_MARK_PATH);
-  const words = await page.locator("[data-budai-wordmark]").allTextContents();
-  expect(words.length).toBeGreaterThanOrEqual(1);
-  expect(new Set(words)).toEqual(new Set(["BudAI"]));
+  const words = await page.locator("[data-stilledev-wordmark]").allTextContents();
+  expect(words.length).toBeGreaterThanOrEqual(2);
+  expect(new Set(words)).toEqual(new Set(["Stilledev."]));
+  await expect(page.locator("[data-budai-wordmark]")).toHaveCount(0);
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
-  await expect(page.locator(".platform-topbar .platform-wordmark")).toContainText("BudAI");
+  await expect(page.locator(".platform-topbar .platform-wordmark")).toContainText("Stilledev.");
   await expect(page.locator(".platform-topbar .platform-wordmark [data-budai-mark=confluence]")).toBeVisible();
-  // The same Playground identity is used in the footer.
-  await expect(page.locator("footer").getByRole("link", { name: "BudAI home", exact: true })).toContainText("BudAI");
+  // The same corporate identity is used in the Playground and footer.
+  await expect(page.locator("[data-playground-surface] [data-stilledev-brand]").first()).toContainText("Stilledev.");
+  await expect(page.locator("footer").getByRole("link", { name: "BudAI home", exact: true })).toContainText("Stilledev.");
   const favicon = await request.get("/favicon.svg");
   expect(favicon.ok()).toBe(true);
   expect(await favicon.text()).toContain("Stilledev mark");
-  expect(await favicon.text()).toContain("#8edee9");
+  expect(await favicon.text()).toContain(BUDAI_MARK_PATH);
   expect(await favicon.text()).not.toMatch(/linearGradient|animate|filter/);
   for (const [file, size] of [["favicon-16x16.png", 16], ["favicon-32x32.png", 32], ["favicon-48x48.png", 48], ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]] as const) {
     const response = await request.get(`/${file}`);

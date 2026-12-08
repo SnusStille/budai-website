@@ -7,6 +7,10 @@ async function quiet(page:Page,skip=true){
     localStorage.setItem("budai-cookies","declined");sessionStorage.setItem("budai-buddy-popup-dismissed","true");sessionStorage.setItem("budai-end-toast","1");
   },skip);
 }
+async function openLanding(page:Page){
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15000});
+}
 async function dive(page:Page,p:number){
   await page.locator("#signal").evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.clientHeight-innerHeight)*p,behavior:"instant" as ScrollBehavior}),p);
   await page.waitForTimeout(400);
@@ -22,7 +26,7 @@ test("the opening enters the intended cortex and keeps the same pose and connect
       window.__openingPoses.push({z:Number(el.dataset.cameraZ),phase:document.documentElement.dataset.budaiIntro??"",sequence:el.dataset.sequence??"",brains:document.querySelectorAll("[data-brain-canvas]").length,loaders:document.querySelectorAll("[data-global-loader]").length});
     }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:["data-camera-z","data-budai-intro","data-sequence"]});
   });
-  await page.goto("/");
+  await openLanding(page);
   const brain=page.locator("[data-brain-canvas]");
   const canvas=await brain.elementHandle();
   await expect(brain).toHaveAttribute("data-rendered","true");
@@ -42,7 +46,7 @@ test("the opening enters the intended cortex and keeps the same pose and connect
 for(const viewport of [{width:1440,height:1000},{width:834,height:1112},{width:390,height:844}])test(`real Playground arrival ${viewport.width}: one projected DOM surface, matched information signal, reversible, editable and expandable`,async({page})=>{
   await page.setViewportSize(viewport);await quiet(page);
   const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
-  await page.goto("/");
+  await openLanding(page);
   const brain=page.locator("[data-brain-canvas]"),surface=page.locator("[data-playground-surface]"),anchor=page.locator("[data-playground-arrival]");
   await dive(page,.15);
   await expect(brain).toHaveAttribute("data-rendered","true");
@@ -83,7 +87,7 @@ for(const viewport of [{width:1440,height:1000},{width:834,height:1112},{width:3
 });
 
 test("Confluence contains a real travelling signal and pauses on reduced motion without another logo canvas",async({page})=>{
-  await quiet(page);await page.goto("/");
+  await quiet(page);await openLanding(page);
   const mark=page.locator("[data-playground-surface] [data-budai-mark=confluence]").first();
   await mark.scrollIntoViewIfNeeded();
   await expect(mark).toHaveAttribute("data-mark-motion","running");

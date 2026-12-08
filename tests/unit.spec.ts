@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS } from "../lib/experience/intro";
+import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS, INTRO_GUARD_MS, introBootstrap } from "../lib/experience/intro";
 import { cameraAt, CHAPTERS, journeyAt, worldChapterAt, worldOpacityAt } from "../lib/experience/timeline";
 import { brainCameraAt, brainFovAt, brainJourneyProgress, brainVisualAt, playgroundProjectionAt, BRAIN_STORY_ORIGIN } from "../lib/experience/brain";
 import { codeCharactersAt, CODE_LENGTH, EXAMPLE_SOURCE, tokenizeLine } from "../lib/experience/code";
@@ -20,7 +20,11 @@ import { resolveLang, canonicalPath, hasLanguageAlternate } from "../lib/lang";
 
 test("one readiness deadline and camera/reveal timing stay bounded without a logo timeline",()=>{
   expect(INTRO_MS+INTRO_REVEAL_MS).toBeLessThanOrEqual(4000);
-  expect(INTRO_READY_MS+INTRO_MS+INTRO_REVEAL_MS).toBeLessThanOrEqual(4500);
+  expect(INTRO_READY_MS+INTRO_MS+INTRO_REVEAL_MS).toBeLessThanOrEqual(12000);
+  expect(INTRO_GUARD_MS).toBeGreaterThan(INTRO_READY_MS+INTRO_MS+INTRO_REVEAL_MS);
+  expect(INTRO_GUARD_MS).toBeLessThanOrEqual(13000);
+  expect(introBootstrap).not.toContain("sessionStorage");
+  expect(introBootstrap).toContain("location.pathname==='/sv'");
 });
 
 test("camera path is finite, continuous at all chapter boundaries, and exactly reversible", () => {

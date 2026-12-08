@@ -14,7 +14,7 @@ async function quiet(page: Page) {
   }));
 }
 
-test("Labs starts with a visible brief, My project CTA and BudAI identity", async ({ page }) => {
+test("Labs starts with a visible brief, My project CTA and Stilledev identity", async ({ page }) => {
   await quiet(page);
   for (const [path, language, title, placeholder] of [
     ["/labs", "en", "What do you want to build?", "Describe your idea, problem, or question…"],
@@ -23,7 +23,7 @@ test("Labs starts with a visible brief, My project CTA and BudAI identity", asyn
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
-    await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
+    await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     const input = page.locator(".labs-textarea");
     await expect(input).toBeVisible();
@@ -34,13 +34,81 @@ test("Labs starts with a visible brief, My project CTA and BudAI identity", asyn
   }
 });
 
-test("public navigation links to localized Labs and BudAI branding", async ({ page }) => {
+test("public navigation links to localized Labs and Stilledev branding", async ({ page }) => {
   await quiet(page);
   for (const [path, href] of [["/", "/labs"], ["/sv", "/sv/labs"]]) {
     await page.goto(path);
     await expect(page.locator(`a[href="${href}"]`).first()).toHaveText("Labs");
-    await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toHaveText("BudAI");
+    await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toHaveText("Stilledev.");
   }
+});
+
+
+test("Labs topbar keeps Stilledev identity and removes the clock and SWE readout", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/labs");
+  const header = page.locator(".labs-header");
+  await expect(header.locator("[data-stilledev-brand]")).toContainText("Stilledev.");
+  await expect(header.locator("[data-budai-mark=confluence]")).toBeVisible();
+  await expect(header.locator(".swedish-clock")).toHaveCount(0);
+  await expect(header).not.toContainText("SWE");
+  await expect(header).not.toContainText(/\b\d{2}:\d{2}\b/);
+});
+
+test("Labs uses native document scrolling down, by keyboard, and after New chat", async ({ page }) => {
+  await quiet(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/labs");
+  const geometry = await page.evaluate(() => ({
+    owner: document.scrollingElement?.tagName,
+    bodyOverflow: getComputedStyle(document.body).overflowY,
+    containerOverflow: getComputedStyle(document.querySelector(".labs-container")!).overflowY,
+    height: document.documentElement.scrollHeight,
+  }));
+  expect(geometry.owner).toBe("HTML");
+  expect(geometry.bodyOverflow).toBe("visible");
+  expect(geometry.containerOverflow).toBe("visible");
+  expect(geometry.height).toBeGreaterThan(1000);
+
+  await page.mouse.move(700, 500);
+  for (let step = 0; step < 5; step++) {
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(80);
+  }
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(700);
+  await page.keyboard.press("End");
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY + innerHeight))).toBeGreaterThanOrEqual(geometry.height - 2);
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+});
+
+test("Labs native touch scrolling moves the document downward on phones", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await quiet(page);
+  await page.goto("/labs");
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 650 }] });
+  for (let y = 630; y >= 230; y -= 40) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y }] });
+    await page.waitForTimeout(20);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  expect(await page.evaluate(() => document.scrollingElement?.tagName)).toBe("HTML");
+  await cdp.detach();
+  await context.close();
 });
 
 test("user can type and send a message in Labs chat", async ({ page }) => {

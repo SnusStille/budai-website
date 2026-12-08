@@ -9,7 +9,7 @@ for(const width of[1440,390])test(`the signal continues ${width}: same roadmap, 
     prototype.drawArrays=function(this:WebGL2RenderingContext,...args:Parameters<typeof arrays>){if((this.canvas as HTMLCanvasElement).hasAttribute("data-world-canvas"))window.__outroDraws++;return arrays.apply(this,args);};
     prototype.drawElements=function(this:WebGL2RenderingContext,...args:Parameters<typeof elements>){if((this.canvas as HTMLCanvasElement).hasAttribute("data-world-canvas"))window.__outroDraws++;return elements.apply(this,args);};
   });
-  await page.goto("/#roadmap");await expect(page.locator("[data-world-canvas]")).toHaveCount(1);
+  await page.goto("/#roadmap");await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15000});await expect(page.locator("[data-world-canvas]")).toHaveCount(1);
   const canvas=page.locator("[data-world-canvas]");
   const move=async(p:number)=>{
     await page.locator("#continuation").evaluate((el,p)=>{
@@ -28,6 +28,7 @@ for(const width of[1440,390])test(`the signal continues ${width}: same roadmap, 
   await page.locator("#continuation").getByRole("link",{name:"Privacy Policy",exact:true}).click();
   await expect(page).toHaveURL(/\/legal\/privacy$/);await expect(page.getByRole("heading",{name:"Privacy Policy",exact:true})).toBeVisible();
   await page.goBack();await expect(page.locator("#continuation")).toBeAttached();
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15000});
   await page.locator("#continuation").getByRole("link",{name:"Open the Playground",exact:true}).click();
   await expect(page).toHaveURL(/#playground/);await expect(page.getByRole("textbox",{name:"Message BudAI",exact:true})).toBeEnabled();
   expect(errors).toEqual([]);

@@ -246,11 +246,10 @@ export default function LabsChat() {
   const isAtBottomRef = useRef(true);
   // Track whether we just sent a message (force-scroll on assistant response start)
   const justSentRef = useRef(false);
-  // Timestamp of last programmatic scroll — briefly ignore wheel/touch events to prevent feedback loops
-  const lastProgrammaticScrollRef = useRef(0);
-  // Mirror isStreaming in a ref for the RAF-throttled scroll handler
+  // Mirror isStreaming in a ref for the RAF-throttled scroll handler.
   const isStreamingRef = useRef(false);
-  // Detect explicit user scroll intent (wheel / touch / key) to immediately unpin
+  // Explicit wheel/touch/keyboard intent unpins auto-follow. Scroll events only
+  // report position; they must never be mistaken for a user fighting the app.
   const userScrollingRef = useRef(false);
 
   useEffect(() => {
@@ -259,9 +258,8 @@ export default function LabsChat() {
     return () => window.clearInterval(id);
   }, []);
 
-  /** Keep the composer just above the safe bottom edge. The anchor follows the
-   * composer, so native scrollIntoView can otherwise hide it under the fixed
-   * header or jump into the footer on short screens. */
+  /** The document owns scrolling. Keep the composer comfortably in view without
+   * letting native scrollIntoView hide it under the fixed header or footer. */
   const scrollComposerIntoView = useCallback((behavior: ScrollBehavior = "auto") => {
     const anchor = composerRef.current;
     if (!anchor) return;
@@ -271,8 +269,16 @@ export default function LabsChat() {
       ? Math.max(0, absoluteTop - window.innerHeight / 2 + rect.height / 2)
       : Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    lastProgrammaticScrollRef.current = performance.now();
     window.scrollTo({ top: target, behavior: reduced ? "auto" : behavior });
+  }, []);
+
+  /** Auto-follow stays pinned while the composer is visible. The footer sits
+   * below it, so document.scrollHeight is not a valid chat-bottom proxy. */
+  const composerIsInView = useCallback(() => {
+    const rect = composerRef.current?.getBoundingClientRect();
+    if (!rect) return true;
+    const headerClearance = window.innerWidth <= 860 ? 96 : 88;
+    return rect.bottom > headerClearance && rect.top < window.innerHeight - 24;
   }, []);
 
   /** Auto-scroll logic: only scroll to bottom if user is pinned to bottom,
@@ -325,48 +331,44 @@ export default function LabsChat() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveProfile?.current_step]);
 
-  // Track user-initiated scroll: RAF-throttled to prevent jank
+  // Native document scroll reporting, RAF-throttled to prevent jank.
   useEffect(() => {
     let ticking = false;
     const updateScrollState = () => {
       const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const fromBottom = docHeight - scrollY;
-      isAtBottomRef.current = fromBottom < 80;
+      isAtBottomRef.current = composerIsInView();
+      if (isAtBottomRef.current) userScrollingRef.current = false;
       setScrolled(scrollY > 8);
-      setScrollProgress(docHeight > 0 ? (scrollY / docHeight) * 100 : 0);
-      setShowScrollBtn(isStreamingRef.current && !isAtBottomRef.current && fromBottom > 200);
+      setScrollProgress(docHeight > 0 ? Math.min(100, (scrollY / docHeight) * 100) : 0);
+      setShowScrollBtn(isStreamingRef.current && !isAtBottomRef.current);
       setShowBackToTop(scrollY > 500);
       setBriefDockVisible(scrollY > 200 && messages.length > 2);
       ticking = false;
     };
     const onScroll = () => {
-      // Ignore scroll events that occur right after a programmatic scrollIntoView
-      const sinceProgrammatic = performance.now() - lastProgrammaticScrollRef.current;
-      if (sinceProgrammatic < 150) return;
-      // User is driving the scroll — clear the "force pin" flag
-      userScrollingRef.current = true;
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(updateScrollState);
     };
-    // Mark user intent immediately on wheel / touch / key scroll
     const markUserIntent = () => { userScrollingRef.current = true; };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", " "].includes(event.key)) {
+        markUserIntent();
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", markUserIntent, { passive: true });
     window.addEventListener("touchmove", markUserIntent, { passive: true });
-    window.addEventListener("keydown", (e) => {
-      if (["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(e.key)) {
-        userScrollingRef.current = true;
-      }
-    });
+    window.addEventListener("keydown", onKeyDown);
     updateScrollState();
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", markUserIntent);
       window.removeEventListener("touchmove", markUserIntent);
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, []);
+  }, [composerIsInView, messages.length]);
 
   // When streaming starts, reset userScrollingRef if we were at bottom
   useEffect(() => {
@@ -402,7 +404,6 @@ export default function LabsChat() {
   const scrollToBottom = useCallback(() => {
     userScrollingRef.current = false;
     isAtBottomRef.current = true;
-    lastProgrammaticScrollRef.current = performance.now();
     scrollComposerIntoView("smooth");
   }, [scrollComposerIntoView]);
 
@@ -603,7 +604,13 @@ export default function LabsChat() {
     setBlueprintConfetti(false);
     setHistoryOpen(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
-    setTimeout(() => textareaRef.current?.focus(), 100);
+    userScrollingRef.current = false;
+    isAtBottomRef.current = true;
+    window.requestAnimationFrame(() => window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    }));
+    setTimeout(() => textareaRef.current?.focus({ preventScroll: true }), 100);
   };
 
   const deleteConversation = async (id: string, e?: React.MouseEvent) => {

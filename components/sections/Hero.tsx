@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, Check, FileText, Languages, Mail, Network, Pause
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StockholmClock from "@/components/ui/StockholmClock";
+import HeroSignal from "./HeroSignal";
 
 /** Landing hero paired with the persistent single-owner 3D Neural Brain stage. */
 export default function Hero() {
@@ -126,21 +127,7 @@ export default function Hero() {
           <span> · </span>{sv ? "Sverige" : "Sweden"}
         </p>
       </div>
-      <div className="hero-signal-card" aria-hidden="true">
-        <div className="hero-signal-card-top">
-          <span><i />LIVE SIGNAL</span>
-          <span>SV / EN</span>
-        </div>
-        <div className="hero-signal-card-body">
-          <span className="hero-signal-card-index">01—03</span>
-          <p>{sv ? "Från tanke till tydligt nästa steg." : "From first thought to clear next step."}</p>
-        </div>
-        <div className="hero-signal-card-bottom">
-          <span>{sv ? "SKRIV" : "WRITE"}</span>
-          <span>{sv ? "PLANERA" : "PLAN"}</span>
-          <span>{sv ? "BESLUTA" : "DECIDE"}</span>
-        </div>
-      </div>
+      <HeroSignal sv={sv} />
       <div className="hero-bottom">
         <span>
           <i /> {sv ? "FORTSÄTT NEDÅT FÖR ATT SE HUR DET FUNGERAR" : "SCROLL TO SEE HOW IT WORKS"}

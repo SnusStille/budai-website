@@ -6,9 +6,8 @@ import { useState } from "react";
 import { Menu, Plus, Bell, Sparkles, MessageSquare, ArrowLeft, Mail } from "lucide-react";
 import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
-import { BudAIWordmark } from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import LangSwitcher from "@/components/ui/LangSwitcher";
-import SwedishClock from "@/components/ui/SwedishClock";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { useLabsTranslation } from "@/lib/labs/i18n";
@@ -78,7 +77,7 @@ export default function LabsHeader({
             aria-label="BudAI home"
             onClick={handleBudaiClick}
           >
-            <BudAIWordmark size="xs" animated={false} variant="light" />
+            <StilledevBrandLockup size="xs" variant="dark" />
           </Link>
 
           <nav
@@ -111,7 +110,7 @@ export default function LabsHeader({
           </nav>
         </div>
 
-        {/* Center: studio navigation and a quiet local-time detail. */}
+        {/* Center: quiet studio navigation, without a clock or locale widget. */}
         <div className="labs-header-center">
           <nav className="labs-header-nav" aria-label={isSv ? "Studionavigering" : "Studio navigation"}>
             <Link href={`${labsHref}#showcase`}>
@@ -121,7 +120,6 @@ export default function LabsHeader({
               {t.nav.startProject}
             </Link>
           </nav>
-          <SwedishClock compact />
         </div>
 
         {/* Right: nav controls */}
