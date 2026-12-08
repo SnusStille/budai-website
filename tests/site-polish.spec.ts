@@ -160,9 +160,9 @@ for (const width of [1440, 390]) {
     const input = page.locator("#labs-composer textarea");
     await expect(page.locator(".labs-studio-identity [data-stilledev-wordmark]")).toBeVisible();
     await expect(input).toBeInViewport();
-    await input.fill("Test av en prototyp");
     await expect(prototype).toHaveAttribute("data-scene", "ready");
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    await input.fill("Test av en prototyp");
 
     const move = (progress: number) => prototype.evaluate((section, p) => {
       const stage = section.querySelector<HTMLElement>(".labs-prototype-stage")!;
@@ -171,7 +171,7 @@ for (const width of [1440, 390]) {
         top: section.getBoundingClientRect().top + scrollY - top + (section.offsetHeight - stage.offsetHeight) * p,
         behavior: "instant" as ScrollBehavior,
       });
-    });
+    }, progress);
     await move(0.94);
     await expect(prototype).toHaveAttribute("data-phase", "prototype");
     const finished = await canvas.screenshot();
