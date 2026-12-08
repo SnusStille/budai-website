@@ -41,7 +41,7 @@ A signup list for future paid plans. No discount, price or launch date is promis
 
 - Logo: **circular Neural Orb** (2D motion only)  
 - Font: Plus Jakarta Sans  
-- OG: `/og.png`  
+- Site OG: `/stilledev-social.png`; product/supporting OG: `/og.png`
 - Tab hide: `Stilledev.se · BudAI`
 
 ## Product wedge

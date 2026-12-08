@@ -87,9 +87,9 @@ export default function Hero() {
           <span>{sv ? "Gratis preview" : "Free preview"}</span>
         </p>
         <div className="hero-utility-actions" role="group" aria-label={sv ? "Snabba genvägar" : "Quick actions"}>
-          <a className="hero-contact" href={sv ? "/sv/contact" : "/contact"}>
+          <a className="hero-contact" href="mailto:info@stilledev.se">
             <Mail size={15} aria-hidden="true" />
-            <span>{sv ? "Kontakta oss" : "Contact us"}</span>
+            <span>info@stilledev.se</span>
           </a>
           <span className="hero-utility-divider" aria-hidden="true" />
           <button type="button" className="hero-film-trigger" onClick={openShowreel} title={sv ? "Öppna Stilledevs showreel" : "Open the Stilledev showcase film"}>

@@ -2895,17 +2895,11 @@ button[aria-label*="Feedback"] {
   box-shadow: none !important;
 }
 /* Remove the gold notification badge (the "1d" circle) */
-[class*="gold"], [class*="gift-badge"],
+[class*="gold"],
 [style*="background: gold"], [style*="gold"],
 [class*="bg-amber"][class*="rounded-full"] {
   box-shadow: none !important;
 }
-/* Hide the decorative gift badge */
-button:has([class*="gift"]),
-[aria-label*="Feedback"] + * {
-  /* keep it accessible but less loud if it exists */
-}
-
 /* ── Gradient buttons everywhere: flatten to solid aqua ── */
 .playground-surface .bg-gradient-to-r.from-accent-cyan,
 .playground-surface .bg-gradient-to-r.from-accent-cyan\/90 {
@@ -2957,7 +2951,6 @@ button:has([class*="gift"]),
 /* Consent is the only temporary bottom-layer UI. It never covers a composer or utility. */
 .cookie-consent-banner { bottom: max(14px, env(safe-area-inset-bottom)); }
 body:has(.cookie-consent-banner) .feedback-launcher,
-body:has(.cookie-consent-banner) .xmas-fab,
 body:has(.cookie-consent-banner) .mobile-playground-nudge,
 body:has(.cookie-consent-banner) .labs-scroll-bottom,
 body:has(.cookie-consent-banner) .back-to-top { opacity: 0 !important; pointer-events: none !important; }

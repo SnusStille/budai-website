@@ -69,7 +69,7 @@ export const labsTranslations = {
     // Welcome screen (after selecting service or for returning users)
     welcome: {
       greeting: "Berätta om din idé.",
-      subtitle: "Jag är BudAI, Olivers intelligenta konsult. Jag hjälper dig att utforska ditt projekt, identifiera risker och avgöra vad som behöver byggas – innan vi skriver en rad kod.",
+      subtitle: "Jag är Labs-assistenten, Stilledevs digitala projektkonsult. Jag hjälper dig att utforska ditt projekt, identifiera risker och avgöra vad som behöver byggas – innan vi skriver en rad kod.",
       honest: "Ärlig feedback. Inga tomma löften. Bara en riktig teknisk bedömning.",
       assistant: "Driven av Claude · Utvecklad av Oliver Stille",
       backToServices: "Välj annat område",
@@ -109,7 +109,7 @@ export const labsTranslations = {
       step1Title: "Upptäck",
       step1Desc: "Beskriv din idé. Ju mer detaljer, desto bättre – men det går utmärkt att börja enkelt.",
       step2Title: "Diskutera",
-      step2Desc: "BudAI ställer relevanta frågor, identifierar risker och föreslår förbättringar.",
+      step2Desc: "Labs-assistenten ställer relevanta frågor, identifierar risker och föreslår förbättringar.",
       step3Title: "Definera",
       step3Desc: "Tillsammans formar vi en tydlig projektbild med omfattning, MVP och faser.",
       step4Title: "Granska",
@@ -145,9 +145,9 @@ export const labsTranslations = {
       title: "Vanliga frågor",
       items: [
         { q: "Vad kostar ett projekt?", a: "Jag lämnar inga standardpriser eftersom varje projekt är unikt. Efter vår konsultation återkommer jag med en konkret offert baserad på omfattning, teknik och tidsåtgång." },
-        { q: "Hur kommer jag igång?", a: "Börja med att beskriv din idé i chatten. BudAI ställer några frågor, sedan går jag igenom underlaget och hör av mig personligen." },
+        { q: "Hur kommer jag igång?", a: "Börja med att beskriv din idé i chatten. Labs-assistenten ställer några frågor, sedan går jag igenom underlaget och hör av mig personligen." },
         { q: "Kan ni hjälpa till med ett befintligt projekt?", a: "Ja — jag arbetar med vidareutveckling, felsökning och optimering av befintliga system, oavsett om det är en webbplats, ett FiveM-script eller en app." },
-        { q: "Vem bygger egentligen?", a: "Jag som heter Oliver Stille bygger allt. BudAI är en AI-assistent som hjälper oss förstå omfattningen, men det är jag som designar, kodar, testar och levererar." },
+        { q: "Vem bygger egentligen?", a: "Jag som heter Oliver Stille bygger allt. Labs-assistenten är en AI-assistent som hjälper oss förstå omfattningen, men det är jag som designar, kodar, testar och levererar." },
         { q: "Hur lång tid tar ett projekt?", a: "Det beror helt på omfattning. En enklare hemsida kan vara klar på några veckor. Ett större system tar längre tid. Jag återkommer med realistisk tidsplan efter att vi pratat igenom projektet." },
         { q: "Måste jag veta exakt vad jag vill ha?", a: "Nej — det är det konsultationen är till för. Berätta vad du vill åstadkomma, så hjälper vi dig att formulera krav och hitta en bra lösning." },
       ],
@@ -213,7 +213,7 @@ export const labsTranslations = {
       placeholder: "Beskriv din idé, ditt problem eller din fråga…",
       placeholderService: "Berätta mer om ditt projekt…",
       send: "Skicka",
-      typing: "BudAI tänker",
+      typing: "Labs tänker",
       newMessage: "Nytt meddelande",
       scrollToBottom: "Scrolla till botten",
       startTyping: "Börja skriva…",
@@ -267,7 +267,7 @@ export const labsTranslations = {
     // Footer / trust
     footer: {
       tagline: "Byggt med precision i Stockholm",
-      disclaimer: "BudAI är en AI-assistent. Slutliga beslut och offerter görs alltid av Oliver personligen.",
+      disclaimer: "Labs-assistenten är en AI-assistent. Slutliga beslut och offerter görs alltid av Oliver personligen.",
     },
     // Admin labels
     admin: {
@@ -287,7 +287,7 @@ export const labsTranslations = {
         priority: "Prioritet",
         created: "Senast skapad",
       },
-      noProjects: "Inga projekt än. När besökare chattar med BudAI och lämnar sina kontaktuppgifter dyker projekten upp här.",
+      noProjects: "Inga projekt än. När besökare chattar med Labs och lämnar sina kontaktuppgifter dyker projekten upp här.",
       loading: "Laddar…",
       conversationCount: (n: number) => `${n} meddelanden`,
     },
@@ -378,7 +378,7 @@ export const labsTranslations = {
     },
     welcome: {
       greeting: "Tell me about your idea.",
-      subtitle: "I'm BudAI, Oliver's intelligent consultant. I'll help you explore your project, identify risks, and work out what actually needs to be built — before we write a single line of code.",
+      subtitle: "I'm the Labs assistant, Stilledev's digital project consultant. I'll help you explore your project, identify risks, and work out what actually needs to be built — before we write a single line of code.",
       honest: "Honest feedback. No empty promises. Just a real technical assessment.",
       assistant: "Powered by Claude · Built by Oliver Stille",
       backToServices: "Choose another area",
@@ -416,7 +416,7 @@ export const labsTranslations = {
       step1Title: "Discover",
       step1Desc: "Describe your idea. More detail is better — but it's totally fine to start simple.",
       step2Title: "Discuss",
-      step2Desc: "BudAI asks relevant questions, identifies risks, and suggests improvements.",
+      step2Desc: "The Labs assistant asks relevant questions, identifies risks, and suggests improvements.",
       step3Title: "Define",
       step3Desc: "Together we shape a clear project picture: scope, MVP, and phased plan.",
       step4Title: "Review",
@@ -450,9 +450,9 @@ export const labsTranslations = {
       title: "Frequently asked questions",
       items: [
         { q: "What does a project cost?", a: "I don't have fixed prices because every project is different. After our consultation I'll come back with a concrete quote based on scope, technology and time required." },
-        { q: "How do I get started?", a: "Start by describing your idea in the chat. BudAI asks a few questions, then I review the brief and reach out to you personally." },
+        { q: "How do I get started?", a: "Start by describing your idea in the chat. The Labs assistant asks a few questions, then I review the brief and reach out to you personally." },
         { q: "Can you help with an existing project?", a: "Yes — I work on extension, debugging and optimization of existing systems, whether it's a website, a FiveM script or an app." },
-        { q: "Who actually builds it?", a: "My name is Oliver Stille and I build everything. BudAI is an AI assistant that helps us understand scope, but I'm the one who designs, codes, tests and delivers." },
+        { q: "Who actually builds it?", a: "My name is Oliver Stille and I build everything. The Labs assistant is an AI assistant that helps us understand scope, but I'm the one who designs, codes, tests and delivers." },
         { q: "How long does a project take?", a: "It depends entirely on scope. A simple website can be done in a few weeks. A larger system takes longer. I'll give you a realistic timeline after we talk it through." },
         { q: "Do I need to know exactly what I want?", a: "No — that's what the consultation is for. Tell me what you want to achieve, and we'll work out the requirements and find a good solution together." },
       ],
@@ -517,7 +517,7 @@ export const labsTranslations = {
       placeholder: "Describe your idea, problem, or question…",
       placeholderService: "Tell me more about your project…",
       send: "Send",
-      typing: "BudAI is thinking",
+      typing: "Labs is thinking",
       newMessage: "New message",
       scrollToBottom: "Scroll to bottom",
       startTyping: "Start typing…",
@@ -566,7 +566,7 @@ export const labsTranslations = {
     },
     footer: {
       tagline: "Built with precision in Stockholm",
-      disclaimer: "BudAI is an AI assistant. Final decisions and quotes are always made by Oliver personally.",
+      disclaimer: "The Labs assistant is an AI assistant. Final decisions and quotes are always made by Oliver personally.",
     },
     admin: {
       title: "Stilledev Labs — Project Overview",
@@ -585,7 +585,7 @@ export const labsTranslations = {
         priority: "Priority",
         created: "Recently created",
       },
-      noProjects: "No projects yet. When visitors chat with BudAI and leave contact details, projects will appear here.",
+      noProjects: "No projects yet. When visitors chat with Labs and leave contact details, projects will appear here.",
       loading: "Loading…",
       conversationCount: (n: number) => `${n} messages`,
     },

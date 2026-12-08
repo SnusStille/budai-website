@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { CONTACT_MAILTO } from "@/lib/contact";
 import type { PointerEvent } from "react";
 import { useLang } from "@/components/ui/LanguageContext";
 import { useLabsTranslation } from "@/lib/labs/i18n";
@@ -22,20 +23,25 @@ export default function LabsStudioHero() {
   return (
     <div className="labs-studio-hero">
       <div className="labs-studio-hero-copy">
-        <span className="labs-studio-kicker"><i aria-hidden="true" />Stilledev Labs · Stockholm</span>
+        <span className="labs-studio-kicker"><i aria-hidden="true" />{sv ? "Produkten är BudAI. Studion är Labs." : "BudAI is the product. Labs is the studio."}</span>
         <h1 className="labs-studio-title">
-          {t.studio.title}{" "}
-          <em>{t.studio.titleAccent}</em>
+          {sv ? "En studio för" : "A studio for"}{" "}
+          <em>{sv ? "idéer värda att bygga." : "ideas worth building."}</em>
         </h1>
-        <p className="labs-studio-subtitle">{t.studio.subtitle}</p>
+        <p className="labs-studio-subtitle">
+          {sv
+            ? "Stilledev Labs designar och utvecklar webbplatser, digitala produkter, AI-lösningar och skräddarsjuk mjukvara. Utforska vad vi kan skapa — och berätta vad du har i tankarna."
+            : "Stilledev Labs designs and builds websites, digital products, AI solutions and custom software. Explore what we can create — then tell us what you have in mind."}
+        </p>
         <div className="labs-studio-actions">
-          <a href="#labs-composer" className="labs-studio-primary">
-            {t.studio.startProject} <ArrowDown size={15} aria-hidden="true" />
+          <a href="#work" className="labs-studio-primary">
+            {t.studio.selectedWork} <ArrowDown size={15} aria-hidden="true" />
           </a>
-          <a href="#work" className="labs-studio-secondary">
-            {t.studio.selectedWork} <span>08</span>
+          <a href="#studio-contact" className="labs-studio-secondary">
+            {sv ? "Prata om ett projekt" : "Discuss a project"} <span><ArrowUpRight size={12} aria-hidden="true" /></span>
           </a>
         </div>
+        <a className="labs-studio-email" href={CONTACT_MAILTO}>info@stilledev.se</a>
         <div className="labs-studio-disciplines" aria-label={sv ? "Expertområden" : "Disciplines"}>
           {t.studio.disciplines.map((discipline) => <span key={discipline}>{discipline}</span>)}
         </div>

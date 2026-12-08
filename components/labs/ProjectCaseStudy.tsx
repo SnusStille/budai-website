@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import LabsHeader from "@/components/labs/LabsHeader";
+import LabsFooter from "@/components/labs/LabsFooter";
 import { LAB_PROJECTS, projectBriefHref, projectHref, type LabProject, type ProjectLang } from "@/lib/labs/projects";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 export default function ProjectCaseStudy({ project, lang }: { project: LabProject; lang: ProjectLang }) {
   const sv = lang === "sv";
@@ -112,13 +114,18 @@ export default function ProjectCaseStudy({ project, lang }: { project: LabProjec
             <h2 id="case-cta-title">{sv ? "Har du en liknande idé?" : "Have a similar idea?"}</h2>
             <p>
               {sv
-                ? "Börja med den här tanken som utgångspunkt. BudAI hjälper dig att forma den till en tydlig projektbrief."
-                : "Start with this thought as a starting point. BudAI helps you turn it into a clear project brief."}
+                ? "Använd det här konceptet som utgångspunkt. Berätta om ditt mål, så hjälper Labs dig att forma nästa steg."
+                : "Use this concept as a starting point. Share your goal and Labs will help you shape the next step."}
             </p>
           </div>
-          <Link href={projectBriefHref(project, lang)} className="labs-case-cta-link">
-            {sv ? "Prata om ett projekt" : "Discuss a project"} <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
+          <div className="labs-case-cta-actions">
+            <a href={`${CONTACT_MAILTO}?subject=${encodeURIComponent(`${project.title} — ${sv ? "projektförfrågan" : "project enquiry"}`)}&body=${encodeURIComponent(project.prompt[lang])}`} className="labs-case-cta-link">
+              {sv ? "Mejla om projektet" : "Email about this project"} <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <Link href={projectBriefHref(project, lang)} className="labs-case-brief-link">
+              {sv ? "Eller få hjälp med en brief" : "Or get help shaping a brief"}
+            </Link>
+          </div>
         </section>
 
         <Link href={projectHref(nextProject.slug, lang)} className="labs-case-next">
@@ -139,6 +146,7 @@ export default function ProjectCaseStudy({ project, lang }: { project: LabProjec
             : "This is an original concept created by Stilledev Labs to show possible directions. It is not a completed client project."}
         </p>
       </main>
+      <LabsFooter journeyStage="closed" />
     </article>
   );
 }

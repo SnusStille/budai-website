@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     siteName: "Stilledev",
     title,
     description,
-    images: [{ url: "/stilledev-social.png", width: 1200, height: 630, alt: "Stilledev — founded by Oliver Stille" }],
+    images: [{ url: "/oliver-stille-stilledev.jpg", width: 928, height: 1152, alt: "Oliver Stille, founder of Stilledev." }],
     locale: "en_US",
     alternateLocale: ["sv_SE"],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/stilledev-social.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/oliver-stille-stilledev.jpg"] },
   keywords: ["Oliver Stille", "Stilledev", "Founder", "Swedish software studio", "digital development", "AI"],
 };
 

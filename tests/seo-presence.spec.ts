@@ -58,7 +58,7 @@ test("secondary pages share the legal reading surface, typography and language c
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toHaveCount(0);
       await expect(page.locator(".standalone-page-tools")).toHaveCount(0);
     } else {
-      if (path.includes("legal") || path.includes("changelog")) await expect(page.getByRole("progressbar", { name: /Reading progress|Läsförlopp/ })).toBeVisible();
+      if (path.includes("legal") || path.includes("changelog") || path.includes("oliver-stille")) await expect(page.getByRole("progressbar", { name: /Reading progress|Läsförlopp/ })).toBeVisible();
       else await expect(page.getByRole("progressbar")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toBeVisible();
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toHaveCount(1);
@@ -109,7 +109,7 @@ test("standalone pages expose useful reading progress and copy a shareable canon
   await expect(progress).toHaveAttribute("aria-valuenow", "100");
 });
 
-test("homepage uses BudAI site icons while keeping Stilledev and Oliver linked in search metadata", async ({ page }) => {
+test("homepage uses the Stilledev icon family and connects Oliver in search metadata", async ({ page }) => {
   await prepare(page);
   await page.goto("/");
   await expect(page).toHaveTitle(/Stilledev.*Oliver Stille/i);
@@ -117,7 +117,11 @@ test("homepage uses BudAI site icons while keeping Stilledev and Oliver linked i
   await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /stilledev-social\.png/);
   const icons = await page.locator('link[rel="icon"]').evaluateAll(nodes => nodes.map(node => (node as HTMLLinkElement).href).join(" "));
   expect(icons).toContain("favicon.svg");
-  expect(icons).toContain("favicon-32.png");
+  expect(icons).toContain("favicon.ico");
+  expect(icons).toContain("favicon-16x16.png");
+  expect(icons).toContain("favicon-32x32.png");
+  expect(icons).toContain("favicon-48x48.png");
+  await expect(page.locator("link[rel=manifest]")).toHaveAttribute("href", "/site.webmanifest");
   expect(icons).not.toContain("stilledev-mark.svg");
   const appleIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
   expect(appleIcon).toBe("/apple-touch-icon.png");
@@ -129,7 +133,7 @@ test("homepage uses BudAI site icons while keeping Stilledev and Oliver linked i
   const person = graph.find(node => node["@type"] === "Person");
   expect(organization?.url).toBe("https://stilledev.se");
   expect(organization?.logo).toMatchObject({ url: "https://stilledev.se/stilledev-mark-512.png", width: 512, height: 512 });
-  expect(person).toMatchObject({ name: "Oliver Stille", url: "https://stilledev.se/oliver-stille", worksFor: { "@id": "https://stilledev.se/#organization" } });
+  expect(person).toMatchObject({ name: "Oliver Stille", url: "https://stilledev.se/oliver-stille", worksFor: { "@id": "https://stilledev.se/#organization" }, image: { url: "https://stilledev.se/oliver-stille-stilledev.jpg" } });
   await expect(page.getByRole("navigation", { name: "Company" }).getByRole("link", { name: "Oliver Stille" })).toHaveAttribute("href", "/oliver-stille");
   await expect(page.locator(".builder-byline a", { hasText: "Oliver Stille" })).toHaveAttribute("href", "/oliver-stille");
   await expect(page.locator(".hero-credit a", { hasText: "Stilledev" })).toHaveAttribute("href", "#about");
@@ -178,6 +182,7 @@ test("sitemap and robots publish the founder profile while keeping Labs non-inde
   expect(sitemap).not.toContain("<lastmod>");
   const robots = await robotsResponse.text();
   expect(robots).toContain("https://stilledev.se/sitemap.xml");
+  expect(robots).toContain("https://stilledev.se/image-sitemap.xml");
   expect(robots).not.toMatch(/Disallow:\s*\/admin/i);
   const admin = await request.get("/admin");
   expect(admin.headers()["x-robots-tag"]).toMatch(/noindex/i);

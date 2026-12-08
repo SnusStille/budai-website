@@ -124,3 +124,15 @@ test("Swedish mobile composer shows the real budget without losing text", async 
   await expect(input).toHaveValue(text);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a streamed provider configuration error is shown instead of a generic retry message", async ({ page }) => {
+  await page.route("**/api/playground", route => route.fulfill({
+    status: 200,
+    contentType: "text/plain; charset=utf-8",
+    body: '\u0000{"error":"The AI provider rejected the server credential. Please contact info@stilledev.se."}',
+  }));
+  await page.goto("/#playground");
+  await page.getByRole("textbox", { name: "Message BudAI" }).fill("Hello");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("The AI provider rejected the server credential. Please contact info@stilledev.se.")).toBeVisible();
+});

@@ -94,9 +94,10 @@ export default function LabsFooter({ journeyStage }: { journeyStage: string }) {
             </Link>
             <p className="labs-footer-desc">
               {isSv
-                ? "Stilledev.Labs hjälper dig forma projektidéer till konkreta blåböcker. Utvecklat av Stilledev, grundat av Oliver Stille i Sverige."
-                : "Stilledev.Labs turns project ideas into concrete blueprints. Built by Stilledev, founded by Oliver Stille in Sweden."}
+                ? "Stilledev Labs är studion bakom digitala upplevelser, produkter och skräddarsyk mjukvara. Grundat av Oliver Stille i Sverige."
+                : "Stilledev Labs is the studio behind digital experiences, products and custom software. Founded by Oliver Stille in Sweden."}
             </p>
+            <a href={CONTACT_MAILTO} className="labs-footer-email">info@stilledev.se</a>
             <div className="labs-footer-socials">
               {socials.map((s) => (
                 <a

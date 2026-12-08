@@ -53,3 +53,27 @@ See also [SECURITY.md](../../SECURITY.md) and [GO_LIVE.md](GO_LIVE.md).
 
 
 Optional email: `RESEND_API_KEY` + `EMAIL_FROM` (a verified sender on a domain you control) enable contact/waitlist lead notifications to `info@stilledev.se` and submitter confirmations. Contact and waitlist entries are persisted in the admin CRM before email delivery; when the provider is not configured or delivery fails, no email is sent but the saved lead remains available in the dashboard.
+
+## Playground provider troubleshooting
+
+The existing production `ANTHROPIC_API_KEY` is a sensitive Vercel variable. Its
+presence in the environment-variable list does **not** prove that the provider
+still accepts it, and the Vercel connector cannot decrypt sensitive values.
+Never paste the key into chat, source control, a URL, or a client-side variable.
+
+1. In Vercel, confirm `ANTHROPIC_API_KEY` is enabled for **Production** and
+   `BUDAI_AI_DISABLED` is not `1`.
+2. Confirm `ANTHROPIC_MODEL` is a model available to that Anthropic account.
+   If it is unset, the code uses `claude-sonnet-4-6`.
+3. Redeploy after changing either variable; runtime values do not change an
+   already-built deployment.
+4. Send one normal Playground message and check the response:
+   - `503 not_configured`: the variable is absent or still a placeholder.
+   - `503 provider_auth` / streamed credential message: replace the provider key
+     in Vercel, then redeploy.
+   - `429`: provider rate limit or load; retry later.
+   - `model is unavailable`: correct the model or its account access.
+
+For an API-level check, send a normal request to the deployed site's
+`/api/playground` endpoint with `messages`, `lang`, and `modelTier`. Do not put
+credentials in that request; authentication is server-side only.

@@ -11,7 +11,7 @@ export default function LabsBridge() {
   const sv = lang === "sv";
 
   return (
-    <section className="labs-bridge" aria-labelledby="labs-bridge-title">
+    <section className="labs-bridge labs-bridge--editorial" aria-labelledby="labs-bridge-title">
       <div className="labs-bridge-inner">
         <ScrollReveal className="labs-bridge-copy">
           <span className="labs-bridge-kicker"><i aria-hidden="true" />STILLEDEV LABS</span>
@@ -36,23 +36,24 @@ export default function LabsBridge() {
 
         <ScrollReveal className="labs-bridge-visual" delay={0.12} direction="scale">
           <Link href={`${sv ? "/sv" : ""}/labs/work/aether`} className="labs-bridge-card labs-bridge-card-main" aria-label={sv ? "Utforska Aether-konceptet" : "Explore the Aether concept"}>
-            <Image src="/work/aether.webp" alt="" fill sizes="(max-width: 767px) 80vw, 38vw" />
+            <Image src="/work/aether.webp" alt={sv ? "Aether — visuellt koncept för en uppslukande 3D-värld" : "Aether — visual exploration of an immersive 3D world"} fill sizes="(max-width: 767px) 92vw, 48vw" />
             <div className="labs-bridge-card-shade" aria-hidden="true" />
             <div className="labs-bridge-card-label">
-              <span>01 / IMMERSIVE 3D</span>
+              <span>01 / IMMERSIVE 3D · CONCEPT</span>
               <strong>Aether</strong>
+              <small>{sv ? "En värld bortom skärmen." : "A world beyond the screen."}</small>
             </div>
             <span className="labs-bridge-card-arrow"><ArrowUpRight size={16} aria-hidden="true" /></span>
           </Link>
           <Link href={`${sv ? "/sv" : ""}/labs/work/maison`} className="labs-bridge-card labs-bridge-card-secondary" aria-label={sv ? "Utforska Maison-konceptet" : "Explore the Maison concept"}>
-            <Image src="/work/maison.webp" alt="" fill sizes="(max-width: 767px) 48vw, 20vw" />
+            <Image src="/work/maison.webp" alt={sv ? "Maison — visuellt koncept för en lyxig digital upplevelse" : "Maison — visual exploration of a luxury digital experience"} fill sizes="(max-width: 767px) 48vw, 25vw" />
             <div className="labs-bridge-card-shade" aria-hidden="true" />
             <div className="labs-bridge-card-label">
-              <span>02 / LUXURY</span>
+              <span>02 / LUXURY · CONCEPT</span>
               <strong>Maison</strong>
             </div>
           </Link>
-          <div className="labs-bridge-orbit" aria-hidden="true"><span /><span /><span /></div>
+          <div className="labs-bridge-index" aria-hidden="true"><span>SELECTED EXPLORATIONS</span><span>01—02</span></div>
         </ScrollReveal>
       </div>
     </section>

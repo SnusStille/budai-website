@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import StandalonePageShell from "@/components/site/StandalonePageShell";
@@ -33,12 +34,20 @@ export default function FounderProfile({ sv = false, nonce }: { sv?: boolean; no
       <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePage).replace(/</g, "\\u003c") }} />
       <div className="founder-profile">
         <div className="founder-profile-intro">
-          <div className="founder-monogram" aria-hidden="true"><span>OS</span><i /><b /></div>
+          <div className="founder-profile-portrait">
+            <picture>
+              <source srcSet="/oliver-stille-stilledev.webp" type="image/webp" />
+              <Image src="/oliver-stille-stilledev.jpg" alt="Oliver Stille, founder of Stilledev." width={928} height={1152} sizes="(max-width: 767px) calc(100vw - 80px), 300px" priority />
+            </picture>
+          </div>
           <div>
             <p className="standalone-profile-lead text-base leading-relaxed text-white sm:text-lg">
               {sv
                 ? "Grundare av Stilledev — en svensk mjukvarustudio för digital utveckling och AI."
                 : "Founder of Stilledev — a Swedish software studio focused on digital development and AI."}
+            </p>
+            <p className="founder-profile-quote">
+              {sv ? "Bygger digitala produkter, AI-lösningar och intelligent mjukvara." : "Building digital products, AI solutions and intelligent software."}
             </p>
             <div className="founder-profile-meta">
               <span>{sv ? "Grundare & utvecklare" : "Founder & developer"}</span>

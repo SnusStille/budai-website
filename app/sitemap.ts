@@ -1,23 +1,27 @@
 import type { MetadataRoute } from "next";
+import { LAB_PROJECTS } from "@/lib/labs/projects";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://stilledev.se").replace(/\/$/, "");
 const pair = (en: string, sv: string) => ({ languages: { en, sv, "x-default": en } });
+const absolute = (path: string) => `${siteUrl}${path}`;
 
-/** Only canonical, indexable pages are listed. No synthetic lastModified dates:
- * static pages do not pretend to change on every sitemap request. */
+/** Canonical, indexable pages only. Concept imagery is explicitly labeled. */
 export default function sitemap(): MetadataRoute.Sitemap {
+  const founderImage = absolute("/oliver-stille-stilledev.jpg");
+  const projectImages = LAB_PROJECTS.map((project) => absolute(project.image));
+
   return [
-    { url: siteUrl, changeFrequency: "weekly", priority: 1, alternates: pair(siteUrl, `${siteUrl}/sv`) },
-    { url: `${siteUrl}/sv`, changeFrequency: "weekly", priority: 0.9, alternates: pair(siteUrl, `${siteUrl}/sv`) },
-    { url: `${siteUrl}/oliver-stille`, changeFrequency: "yearly", priority: 0.7, alternates: pair(`${siteUrl}/oliver-stille`, `${siteUrl}/sv/oliver-stille`) },
-    { url: `${siteUrl}/sv/oliver-stille`, changeFrequency: "yearly", priority: 0.6, alternates: pair(`${siteUrl}/oliver-stille`, `${siteUrl}/sv/oliver-stille`) },
-    { url: `${siteUrl}/contact`, changeFrequency: "yearly", priority: 0.5, alternates: pair(`${siteUrl}/contact`, `${siteUrl}/sv/contact`) },
-    { url: `${siteUrl}/sv/contact`, changeFrequency: "yearly", priority: 0.4, alternates: pair(`${siteUrl}/contact`, `${siteUrl}/sv/contact`) },
-    { url: `${siteUrl}/changelog`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${siteUrl}/legal/privacy`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/legal/terms`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/legal/cookies`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/legal/gdpr`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/legal/data`, changeFrequency: "yearly", priority: 0.3 },
+    { url: siteUrl, changeFrequency: "weekly", priority: 1, alternates: pair(siteUrl, absolute("/sv")), images: [founderImage, ...projectImages] },
+    { url: absolute("/sv"), changeFrequency: "weekly", priority: 0.9, alternates: pair(siteUrl, absolute("/sv")), images: [founderImage, ...projectImages] },
+    { url: absolute("/oliver-stille"), changeFrequency: "yearly", priority: 0.8, alternates: pair(absolute("/oliver-stille"), absolute("/sv/oliver-stille")), images: [founderImage] },
+    { url: absolute("/sv/oliver-stille"), changeFrequency: "yearly", priority: 0.75, alternates: pair(absolute("/oliver-stille"), absolute("/sv/oliver-stille")), images: [founderImage] },
+    { url: absolute("/contact"), changeFrequency: "yearly", priority: 0.5, alternates: pair(absolute("/contact"), absolute("/sv/contact")) },
+    { url: absolute("/sv/contact"), changeFrequency: "yearly", priority: 0.45, alternates: pair(absolute("/contact"), absolute("/sv/contact")) },
+    { url: absolute("/changelog"), changeFrequency: "monthly", priority: 0.4 },
+    { url: absolute("/legal/privacy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absolute("/legal/terms"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absolute("/legal/cookies"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absolute("/legal/gdpr"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absolute("/legal/data"), changeFrequency: "yearly", priority: 0.3 },
   ];
 }

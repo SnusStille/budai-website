@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, Plus, Bell, Sparkles, MessageSquare, ArrowLeft } from "lucide-react";
+import { Menu, Plus, Bell, Sparkles, MessageSquare, ArrowLeft, Mail } from "lucide-react";
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -125,6 +126,9 @@ export default function LabsHeader({
 
         {/* Right: nav controls */}
         <div className="labs-header-right">
+          <a href={CONTACT_MAILTO} className="platform-contact-link labs-header-contact" aria-label="Email Stilledev at info@stilledev.se">
+            <Mail size={14} aria-hidden="true" /><span>info@stilledev.se</span>
+          </a>
           {isOnDeepLink ? (
             <Link href={labsHref} className="platform-icon-btn" aria-label={t.nav.backToSite}>
               <ArrowLeft size={16} aria-hidden />
