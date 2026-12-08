@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowRight, Check, FileText, Languages, Mail, Network, Pause, Play, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Mail, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StockholmClock from "@/components/ui/StockholmClock";
@@ -17,47 +17,6 @@ export default function Hero() {
     document.documentElement.classList.toggle("budai-ambient-paused", motionPaused);
     return () => document.documentElement.classList.remove("budai-ambient-paused");
   }, [motionPaused]);
-  const chips = [
-    {
-      icon: FileText,
-      label: sv ? "Privat · skriv & planera" : "Personal · write & plan",
-      region: 0,
-      prompt: sv
-        ? "Hjälp mig skriva ett tydligt och vänligt mejl."
-        : "Help me write a clear, friendly email.",
-    },
-    {
-      icon: Zap,
-      label: sv ? "Företag · automatisera" : "Business · automate",
-      region: 2,
-      prompt: sv
-        ? "Hjälp mig göra en återkommande arbetsuppgift till tydliga steg."
-        : "Help me turn a recurring work task into clear steps.",
-    },
-    {
-      icon: Languages,
-      label: "SV / EN",
-      region: 1,
-      prompt: sv
-        ? "Hjälp mig skriva om en kort text på svenska och engelska med samma ton."
-        : "Help me rewrite a short text in Swedish and English with the same tone.",
-    },
-    {
-      icon: Network,
-      label: sv ? "Minne & röst" : "Memory & voice",
-      region: 3,
-      prompt: sv
-        ? "Hjälp mig formulera hur jag vill att mina svar ska vara."
-        : "Help me describe how I like my responses to be written.",
-    },
-  ];
-  const focusRegion = (region: number) => {
-    window.dispatchEvent(new CustomEvent("budai:brain-region", { detail: region }));
-  };
-  const activateChipPrompt = (prompt: string) => {
-    window.dispatchEvent(new CustomEvent("budai:prompt", { detail: prompt }));
-    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
-  };
   return (
     <section id="intelligence" className="hero-universe" aria-labelledby="hero-title">
       <div className="hero-content">
@@ -97,27 +56,6 @@ export default function Hero() {
             <Play size={13} fill="currentColor" aria-hidden="true" />
             <span>{sv ? "Se showreelen" : "Watch Showcase"}</span>
           </button>
-        </div>
-        <div className="hero-features" aria-label={sv ? "Prova en idé i Playground" : "Try an idea in Playground"}>
-          <span className="hero-feature-hint">
-            <span>{sv ? "VÄLJ EN IDÉ ATT BÖRJA MED" : "PICK AN IDEA TO GET STARTED"} <ArrowRight size={12} aria-hidden="true" /></span>
-          </span>
-          {chips.map(({ icon: Icon, label, region, prompt }) => (
-            <button
-              type="button"
-              key={label}
-              title={sv ? "Fyll i en idé i Playground" : "Fill an idea into Playground"}
-              data-hero-brain-region={region}
-              onPointerEnter={() => focusRegion(region)}
-              onPointerLeave={() => focusRegion(-1)}
-              onFocus={() => focusRegion(region)}
-              onBlur={() => focusRegion(-1)}
-              onClick={() => activateChipPrompt(prompt)}
-            >
-              <Icon size={13} />
-              {label} <ArrowRight className="hero-feature-arrow" size={12} aria-hidden="true" />
-            </button>
-          ))}
         </div>
         <p className="hero-credit">
           {sv ? "Grundat av " : "Founded by "}

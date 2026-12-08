@@ -133,7 +133,7 @@ test("homepage uses the Stilledev icon family and connects Oliver in search meta
   const person = graph.find(node => node["@type"] === "Person");
   expect(organization?.url).toBe("https://stilledev.se");
   expect(organization?.logo).toMatchObject({ url: "https://stilledev.se/stilledev-mark-512.png", width: 512, height: 512 });
-  expect(person).toMatchObject({ name: "Oliver Stille", url: "https://stilledev.se/oliver-stille", worksFor: { "@id": "https://stilledev.se/#organization" }, image: { url: "https://stilledev.se/oliver-stille-stilledev.jpg" } });
+  expect(person).toMatchObject({ name: "Oliver Stille", url: "https://stilledev.se/oliver-stille", worksFor: { "@id": "https://stilledev.se/#organization" }, image: { url: "https://stilledev.se/oliver-stille.jpg" } });
   await expect(page.getByRole("navigation", { name: "Company" }).getByRole("link", { name: "Oliver Stille" })).toHaveAttribute("href", "/oliver-stille");
   await expect(page.locator(".builder-byline a", { hasText: "Oliver Stille" })).toHaveAttribute("href", "/oliver-stille");
   await expect(page.locator(".hero-credit a", { hasText: "Stilledev" })).toHaveAttribute("href", "#about");

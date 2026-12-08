@@ -710,7 +710,7 @@ test("cookie preference controls live on Cookie Policy rather than at the footer
   await expect(settings).toHaveCount(0);
 });
 
-test("the landing keeps gentle depth and starter prompts without a random Surprise me action", async ({ page }) => {
+test("the landing keeps gentle depth and a compact Labs doorway without a random Surprise me action", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   let apiCalls = 0;
   await page.route("**/api/playground", async route => { apiCalls++; await route.fulfill({ status: 200, body: "Unexpected submission" }); });
@@ -726,9 +726,11 @@ test("the landing keeps gentle depth and starter prompts without a random Surpri
   await page.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(page.locator("html")).not.toHaveClass(/budai-ambient-paused/);
   await expect(page.locator(".hero-universe .hero-surprise")).toHaveCount(0);
-  await page.locator(".hero-universe").getByRole("button", { name: "Personal · write & plan" }).click();
-  const input = page.getByRole("textbox", { name: "Message BudAI", exact: true });
-  await expect(input).toHaveValue(/.+/);
+  await expect(page.locator(".hero-features")).toHaveCount(0);
+  await expect(page.locator(".hero-signal-card")).toContainText("Digital craft");
+  await page.locator(".hero-signal-card").getByRole("link", { name: /Enter the showcase/ }).click();
+  await expect(page).toHaveURL(/\/labs$/);
+  await expect(page.locator(".labs-textarea")).toBeVisible();
   expect(apiCalls).toBe(0);
 });
 

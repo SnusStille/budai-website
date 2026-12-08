@@ -6,7 +6,7 @@ const absolute = (path: string) => `${siteUrl}${path}`;
 
 /** Canonical, indexable pages only. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const founderImage = absolute("/oliver-stille-stilledev.jpg");
+  const founderImage = absolute("/oliver-stille.jpg");
 
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1, alternates: pair(siteUrl, absolute("/sv")), images: [founderImage] },

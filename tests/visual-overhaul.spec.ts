@@ -16,6 +16,10 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   await expect(page.locator(".hero-contact")).toHaveText("info@stilledev.se");
   await expect(page.locator(".hero-assurance")).toContainText("No account needed");
   await expect(page.locator(".hero-signal-card")).toBeVisible();
+  await expect(page.locator(".hero-features")).toHaveCount(0);
+  await expect(page.locator(".hero-signal-card")).toContainText("Digital craft");
+  await expect(page.locator(".hero-signal-card")).not.toContainText("LIVE SIGNAL");
+  await expect(page.locator(".hero-title-accent")).toHaveCSS("background-image", /57, 167, 255/);
   await expect(page.locator(".hero-bottom .studio-clock")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -42,10 +46,7 @@ test("the landing restores the brain without the rejected value or portfolio blo
   await expect(page.locator("[data-brain-journey]")).toBeVisible();
   await expect(page.locator(".original-brain-stage")).toHaveCount(5);
   await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
-  await expect(page.locator(".founder-interlude")).toContainText("Oliver Stille");
-  await expect(page.locator(".founder-interlude")).toContainText("Founder of Stilledev");
-  await expect(page.locator(".founder-interlude")).toContainText("Building digital products, AI solutions and intelligent software.");
-  await expect(page.locator(".founder-portrait-image")).toBeVisible();
+  await expect(page.locator(".founder-interlude")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

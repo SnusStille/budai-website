@@ -8,22 +8,17 @@ async function quiet(page: Page) {
   });
 }
 
-test("the homepage replaces the studio note with a real, linked founder presentation", async ({ page }) => {
+test("the homepage stays focused and keeps Oliver's dedicated profile crawlable", async ({ page }) => {
   await quiet(page);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.locator(".landing-details, #studio-note-title")).toHaveCount(0);
-  await expect(page.locator("body")).not.toContainText("0159.3293° N");
-  await expect(page.locator("body")).not.toContainText("Built in Sweden. Made for clarity.");
-  const founder = page.locator(".founder-interlude");
-  await expect(founder.getByRole("heading", { name: "Oliver Stille" })).toBeVisible();
-  await expect(founder).toContainText("Founder of Stilledev");
-  await expect(founder).toContainText("Building digital products, AI solutions and intelligent software.");
-  await expect(founder.getByRole("link", { name: "Meet Oliver and the studio" })).toHaveAttribute("href", "/oliver-stille");
-  const portrait = founder.locator("img");
-  await portrait.scrollIntoViewIfNeeded();
+  await expect(page.locator(".founder-interlude")).toHaveCount(0);
+  await expect(page.locator(".hero-credit a", { hasText: "Oliver Stille" })).toHaveAttribute("href", "/oliver-stille");
+  await page.goto("/oliver-stille");
+  const portrait = page.locator(".founder-profile-portrait img");
   await expect(portrait).toHaveAttribute("alt", "Oliver Stille, founder of Stilledev.");
+  await expect(portrait).toHaveAttribute("fetchpriority", "high");
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
@@ -80,7 +75,7 @@ test("the complete Stilledev icon set, manifest and image sitemap are served", a
   expect(imageSitemap.ok()).toBe(true);
   const xml = await imageSitemap.text();
   expect(xml).toContain("xmlns:image");
-  expect(xml).toContain("https://stilledev.se/oliver-stille-stilledev.jpg");
+  expect(xml).toContain("https://stilledev.se/oliver-stille.jpg");
   expect(xml).toContain("Oliver Stille");
 });
 
@@ -88,7 +83,7 @@ test("founder pages use the portrait in Open Graph and expose the same bilingual
   await quiet(page);
   for (const path of ["/oliver-stille", "/sv/oliver-stille"]) {
     await page.goto(path);
-    await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /oliver-stille-stilledev\.jpg/);
+    await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /oliver-stille\.jpg/);
     await expect(page.locator(".founder-profile-portrait img")).toBeVisible();
     await expect(page.locator(".founder-profile-portrait img")).toHaveAttribute("alt", "Oliver Stille, founder of Stilledev.");
     await expect(page.locator(".founder-profile-quote")).toContainText(path.startsWith("/sv") ? "Bygger digitala produkter" : "Building digital products");
@@ -104,7 +99,6 @@ test("changed surfaces stay within the viewport on narrow phones", async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
   await page.goto("/");
-  await page.locator(".founder-interlude").scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await page.locator("[data-brain-journey]").scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
