@@ -220,7 +220,7 @@ html[data-budai-intro="revealing"] .opening-surface {display:block;}
   ) scale(calc(var(--hero-scale) + (1 - var(--hero-scale)) * var(--core-entry, 0)));
   transition: transform 850ms cubic-bezier(.22, 1, .36, 1);
 }
-html[data-budai-intro="done"] .intelligence-stage[data-scene-role="journey"] .intelligence-frame {
+html[data-budai-intro="done"] .intelligence-stage[data-positioned="true"] .intelligence-frame {
   transition: none;
 }
 html[data-budai-intro="preparing"] .intelligence-stage,
@@ -868,7 +868,8 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 .neural-exit-title { visibility:hidden; } /* Arrival's real heading is the destination, not another interstitial. */
 .brain-journey-sticky {pointer-events:none;}
 .neural-hud-top>a {pointer-events:auto;min-height:32px;}
-.neural-hud-top,.neural-hud-bottom {opacity:clamp(0,calc((.72 - var(--neural-progress))*12),1);}
+.brain-journey[data-enhanced="true"] .neural-hud-top,
+.brain-journey[data-enhanced="true"] .neural-hud-bottom { opacity:clamp(0,calc((.91 - var(--neural-progress))*9),1); }
 .playground-experience {margin-top:-110svh;position:relative;z-index:7;padding-bottom:0;}
 .playground-introduction {position:relative;max-width:640px;margin-left:auto;margin-right:auto;padding-top:15px;}
 .playground-introduction .section-badge {background:transparent;border:0;font:9px var(--font-jetbrains),monospace;letter-spacing:.1em;gap:8px;margin-bottom:12px;}
@@ -1226,10 +1227,36 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
 .hero-bottom .hero-motion-toggle { min-height: 36px; }
 .core-coordinate, .core-caption { display: none; }
 
-/* Keep the neural chapter title readable while the camera is still approaching. */
-.brain-journey[data-enhanced="true"] .neural-entry-title { opacity: clamp(0, calc(1 - (var(--neural-progress) - .26) * 7), 1); }
+.brain-journey[data-enhanced="true"] .neural-entry-title { opacity: clamp(0, calc((.18 - var(--neural-progress)) * 11), 1); }
 .neural-entry-title h2 { color: #f3f9fc; text-shadow: 0 10px 40px #020205, 0 2px 12px #020205; }
 .neural-entry-title .signal-meaning { color: #a9bdc7; }
+.neural-hud-top > a { min-height: 44px; }
+.neural-hud-top > a[aria-hidden="true"] { pointer-events: none; }
+.neural-progress-track { position: relative; }
+.neural-progress-tick { position: absolute; top: -2px; width: 1px; height: 6px; background: #aec6f175; }
+.brain-journey[data-enhanced="true"] .original-brain-stage {
+  isolation: isolate;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+.brain-journey[data-enhanced="true"] .original-brain-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18% -13%;
+  background: radial-gradient(ellipse at 34% 72%, #020509 4%, #020509d9 35%, transparent 72%);
+}
+.brain-journey[data-enhanced="true"] .original-brain-stage p { color: #c1d3de; }
+.brain-journey[data-enhanced="true"] .neural-digital-synthesis {
+  position: absolute;
+  inset: 20% auto auto max(6vw,calc((100vw - 1200px)/2));
+  width: min(335px, 30vw);
+}
+@media (max-width: 767px) {
+  .brain-journey[data-enhanced="true"] .neural-hud-bottom { bottom: max(75px, calc(env(safe-area-inset-bottom) + 60px)); }
+  .brain-journey[data-enhanced="true"] .original-brain-tour { bottom: max(13%, 102px); }
+  .brain-journey[data-enhanced="true"] .neural-digital-synthesis { inset: 18% 24px auto; width: auto; }
+}
 
 @media (max-width: 1000px) and (min-width: 768px) {
   .hero-content { width: 62%; }
