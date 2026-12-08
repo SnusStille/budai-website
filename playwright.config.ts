@@ -13,6 +13,7 @@ export default defineConfig({
   outputDir: "test-results",
   use: {
     baseURL,
+    storageState: process.env.TEST_STORAGE_STATE,
     viewport: { width: 1440, height: 1000 },
     launchOptions: {
       executablePath: process.env.BROWSER_EXECUTABLE_PATH,

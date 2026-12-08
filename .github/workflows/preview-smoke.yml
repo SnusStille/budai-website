@@ -52,7 +52,39 @@ jobs:
       - name: Check that the Preview is accessible
         env:
           TEST_BASE_URL: ${{ steps.deployment.outputs.url }}
-        run: curl --fail --silent --show-error --output /dev/null --max-time 25 "$TEST_BASE_URL/"
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          umask 077
+          probe="$RUNNER_TEMP/preview.html"
+          status=$(curl --silent --show-error --output "$probe" --write-out '%{http_code}' --max-time 25 "$TEST_BASE_URL/sv")
+          if [[ "$status" == 200 ]] && grep -q 'id="hero-title"' "$probe"; then exit 0; fi
+          if [[ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]]; then
+            echo "::error::Vercel Preview returned its access screen (HTTP $status) and the existing VERCEL_AUTOMATION_BYPASS_SECRET is unavailable to this workflow."
+            exit 1
+          fi
+          jar="$RUNNER_TEMP/preview-cookies.txt"
+          printf 'x-vercel-protection-bypass: %s\nx-vercel-set-bypass-cookie: true\n' "$VERCEL_AUTOMATION_BYPASS_SECRET" |
+            curl --fail --silent --show-error --header @- --cookie-jar "$jar" --output /dev/null --max-time 25 "$TEST_BASE_URL/sv"
+          curl --fail --silent --show-error --cookie "$jar" --output "$probe" --max-time 25 "$TEST_BASE_URL/sv"
+          if ! grep -q 'id="hero-title"' "$probe"; then
+            echo "::error::The configured Vercel verification credential did not open the preview."
+            exit 1
+          fi
+          state="$RUNNER_TEMP/preview-state.json"
+          node - "$jar" "$state" <<'NODE'
+          const fs = require("node:fs");
+          const [jar, file] = process.argv.slice(2);
+          const cookies = fs.readFileSync(jar, "utf8").split("\n").filter(line =>
+            line && (!line.startsWith("#") || line.startsWith("#HttpOnly_"))
+          ).map(line => {
+            const [domain, , path, secure, expires, name, value] = line.split("\t");
+            return { domain: domain.replace(/^#HttpOnly_/, ""), path, secure: secure === "TRUE", expires: Number(expires) || -1,
+              name, value, httpOnly: domain.startsWith("#HttpOnly_"), sameSite: "Lax" };
+          });
+          fs.writeFileSync(file, JSON.stringify({ cookies, origins: [] }), { mode: 0o600 });
+          NODE
+          rm "$jar"
+          echo "TEST_STORAGE_STATE=$state" >> "$GITHUB_ENV"
       - name: Verify the published site and scroll rendering
         env:
           TEST_BASE_URL: ${{ steps.deployment.outputs.url }}
