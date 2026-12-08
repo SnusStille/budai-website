@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Check, Cookie, Copy, Database, FileText, FlaskConical, History, Mail, Scale, Share2, Shield, UserRound } from "lucide-react";
 import BackToBudAI from "@/components/ui/BackToBudAI";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -105,6 +106,8 @@ export default function StandalonePageShell({
   }, [title]);
 
   const sv = lang === "sv";
+  const labsHref = sv ? "/sv/labs" : "/labs";
+  const contactHref = sv ? "/sv/contact" : "/contact";
 
   return (
     <main id="main" tabIndex={-1} className="standalone-page-shell min-h-screen bg-background px-4 pb-16 pt-20 text-white sm:px-6">
@@ -123,6 +126,10 @@ export default function StandalonePageShell({
       <div className={`mx-auto w-full ${wide ? "max-w-4xl" : "max-w-3xl"}`}>
         <nav className="standalone-page-nav mb-8 flex items-center justify-between gap-3" aria-label={lang === "sv" ? "Sidnavigering och språk" : "Page navigation and language"}>
           <BackToBudAI href={backHref ?? (lang === "sv" ? "/sv" : "/")} lang={lang} nativeLink={nativeBackLink} />
+          <div className="standalone-page-destinations">
+            <Link href={labsHref}>Labs</Link>
+            {enHref !== "/contact" && <Link href={contactHref}>{sv ? "Kontakt" : "Contact"}</Link>}
+          </div>
           <LangSwitcher variant="dropdown" labsContext="main" />
         </nav>
 

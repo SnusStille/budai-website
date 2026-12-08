@@ -173,3 +173,21 @@
   .labs-prototype[data-phase] .labs-prototype-caption > :not([data-prototype-caption="static"]) { display: none; }
   .labs-prototype-caption [data-prototype-caption="static"] { display: block; }
 }
+
+.labs-prototype-stage {
+  background: radial-gradient(ellipse at 57% 55%, #214460 0%, #12253a 42%, #0a1321 84%);
+}
+.labs-prototype-view {
+  background: linear-gradient(180deg, #080f1c00 78%, #070e1b54);
+}
+.labs-prototype[data-phase="prototype"] .labs-prototype-caption {
+  background: linear-gradient(0deg, #152e44 0%, transparent 100%);
+}
+.labs-studio-intro { margin-bottom: 18px; }
+.labs-studio-intro ~ .labs-showcase {
+  margin-top: 30px;
+  background: radial-gradient(ellipse 75% 540px at 50% 0%, #12263d 0%, transparent 100%);
+}
+.labs-showcase-heading > p { color: #a3b7c8; }
+.labs-showcase-caption small, .labs-showcase-credit { color: #a0b4c6; }
+.labs-showcase-card:is(:hover, :focus-visible) .labs-showcase-image { border-color: #9bd4ff7d; }

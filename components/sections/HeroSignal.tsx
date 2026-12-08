@@ -21,8 +21,14 @@ export default function HeroSignal({ sv = false }: { sv?: boolean }) {
         <figcaption>BudAI Playground</figcaption>
       </figure>
       <div className="hero-signal-card">
-        <Link href={`${labs}#showcase`}>{sv ? "Digitalt hantverk" : "Digital craft"}<ArrowUpRight size={13} aria-hidden="true" /></Link>
-        <Link href={labs} aria-label={sv ? "Se hela showroomen" : "Enter the showcase"}>Stilledev Labs<ArrowUpRight size={13} aria-hidden="true" /></Link>
+        <Link className="hero-labs-entry" href={labs} aria-label={sv ? "Öppna Stilledev Labs" : "Enter the showcase — Stilledev Labs"}>
+          <span>
+            <strong>Stilledev Labs</strong>
+            <small>{sv ? "Från idé till prototyp" : "From idea to prototype"}</small>
+          </span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+        <Link href={`${labs}#showcase`} className="hero-labs-showcase">{sv ? "Digitalt hantverk" : "Digital craft"}<ArrowUpRight size={13} aria-hidden="true" /></Link>
       </div>
     </aside>
   );

@@ -23,7 +23,7 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
 
   const wireMaterial = new THREE.LineBasicMaterial({ color: "#89cbee", transparent: true });
   const frameMaterial = new THREE.MeshStandardMaterial({ color: "#274058", metalness: 0.63, roughness: 0.28, transparent: true });
-  const boardMaterial = new THREE.MeshStandardMaterial({ color: "#163336", metalness: 0.47, roughness: 0.42 });
+  const boardMaterial = new THREE.MeshStandardMaterial({ color: "#20515a", metalness: 0.39, roughness: 0.42, transparent: true });
   const chipMaterial = new THREE.MeshStandardMaterial({ color: "#142431", metalness: 0.53, roughness: 0.33 });
   const trimMaterial = new THREE.MeshStandardMaterial({ color: "#4b8aa3", metalness: 0.4, roughness: 0.34 });
   const traceMaterial = new THREE.LineBasicMaterial({ color: "#6dd9ce", transparent: true, opacity: 0.7 });
@@ -38,7 +38,8 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   const base = new THREE.Group();
   const board = new THREE.Group();
   const face = new THREE.Group();
-  model.add(base, board, face);
+  const mount = new THREE.Group();
+  model.add(base, board, face, mount);
 
   base.add(box(5.58, 2.96, 0.29, 0.14, frameMaterial));
   const plate = box(5.28, 2.67, 0.075, 0.06, boardMaterial);
@@ -69,6 +70,13 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   led.position.set(0, -1.32, 0.069);
   face.add(led);
 
+  // The cradle gives the assembled object a footprint in the same scene.
+  const foot = box(2.42, 0.16, 1.49, 0.075, frameMaterial);
+  foot.position.set(0, -1.96, -0.22);
+  const riser = box(0.7, 0.64, 0.38, 0.12, frameMaterial);
+  riser.position.set(0, -1.66, -0.31);
+  mount.add(foot, riser);
+
   const sketch = new THREE.Group();
   model.add(sketch);
   const outline = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.59, 2.97, 0.28));
@@ -82,6 +90,12 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
     new THREE.Vector3(-2.8, 1.49, 0.91), new THREE.Vector3(2.8, -1.49, 0.91),
   ];
   sketch.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(diagonals), wireMaterial));
+  const deckSketch = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.42, 0.16, 1.49)),
+    wireMaterial
+  );
+  deckSketch.position.copy(foot.position);
+  sketch.add(deckSketch);
 
   const grid = new THREE.GridHelper(34, 34, "#486c82", "#284558");
   grid.position.y = -2.02;
@@ -94,6 +108,19 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   const rim = new THREE.PointLight("#76b7f9", 46, 14);
   rim.position.set(5, 0.7, -3);
   scene.add(rim);
+  const fill = new THREE.DirectionalLight("#7de5fc", 0.7);
+  fill.position.set(4, -1, 4);
+  scene.add(fill);
+
+  const floorMarks: THREE.Vector3[] = [];
+  for (const z of [-3.6, 3.6]) for (const x of [-4.25, 4.25]) {
+    floorMarks.push(
+      new THREE.Vector3(x, -2, z), new THREE.Vector3(x * 0.8, -2, z),
+      new THREE.Vector3(x, -2, z), new THREE.Vector3(x, -2, z * 0.76)
+    );
+  }
+  const floorMaterial = new THREE.LineBasicMaterial({ color: "#6d9fc6", transparent: true, opacity: 0.54 });
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(floorMarks), floorMaterial));
 
   const shadowCanvas = document.createElement("canvas");
   shadowCanvas.width = shadowCanvas.height = 64;
@@ -130,37 +157,42 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
         camera.updateProjectionMatrix();
       }
       const build = smooth((progress - 0.14) / 0.24);
-      const settle = smooth((progress - 0.47) / 0.4);
+      const settle = smooth((progress - 0.50) / 0.35);
       const spread = build * (1 - settle);
-      const orbit = Math.sin(progress * Math.PI);
-      const circuitry = smooth((progress - 0.27) / 0.13) * (1 - smooth((progress - 0.41) / 0.14));
-      const glass = smooth((progress - 0.52) / 0.15) * (1 - smooth((progress - 0.69) / 0.16));
-      const closeUp = (1.85 * circuitry + 1.55 * glass) * (lite ? 0.58 : 1);
-      const angle = lerp(0.36, 0.18, settle) + orbit * (lite ? 0.37 : 0.54) - glass * 0.18;
-      const distance = Math.max(9.4, 8.55 / camera.aspect) + spread * 1.28 - closeUp;
-      camera.position.set(Math.sin(angle) * distance, 2.15 + orbit * 1.6 - glass * 0.78, Math.cos(angle) * distance);
-      camera.lookAt(-0.2 * circuitry + 0.23 * glass, -0.07 + 0.22 * glass, 0);
-      camera.rotateZ(-0.042 * circuitry + 0.024 * glass);
-      light.intensity = 3.1 + circuitry * 1.25;
+      const orbit = Math.sin(smooth((progress - 0.08) / 0.78) * Math.PI);
+      const circuitry = smooth((progress - 0.26) / 0.13) * (1 - smooth((progress - 0.42) / 0.14));
+      const glass = smooth((progress - 0.53) / 0.13) * (1 - smooth((progress - 0.68) / 0.18));
+      const closeUp = (2.35 * circuitry + 2.0 * glass) * (lite ? 0.61 : 1);
+      const angle = lerp(0.28, -0.19, settle) + orbit * (lite ? 0.51 : 0.74) - glass * 0.22;
+      const distance = Math.max(9.5, 8.65 / camera.aspect) + spread * 1.2 - closeUp + 0.55 * settle;
+      camera.position.set(Math.sin(angle) * distance, lerp(2.18, 1.18, settle) + orbit * 1.65 - glass * 0.52, Math.cos(angle) * distance);
+      camera.lookAt(-0.38 * circuitry + 0.15 * glass, -0.28 + 0.42 * glass, 0);
+      camera.rotateZ(-0.06 * circuitry + 0.039 * glass);
+      light.intensity = 3.25 + circuitry * 1.28;
       light.position.set(-5 + 6.5 * settle, 6 - glass, 8);
+      fill.intensity = 0.75 + 0.62 * glass + 0.42 * settle;
       model.rotation.z = -0.09 + 0.09 * settle;
       base.position.set(-0.88 * spread, -0.32 * spread, -0.24 - 1.56 * spread);
       board.position.set(0, 0.16 * spread, -0.08 + 0.24 * spread);
       face.position.set(0.78 * spread, 0.52 * spread, 0.08 + 1.83 * spread);
       face.rotation.y = -0.35 * spread;
+      mount.position.set(-0.37 * spread, -0.26 * spread, -0.68 * spread);
       wireMaterial.opacity = 0.82 * (1 - smooth((progress - 0.15) / 0.31));
       sketch.visible = wireMaterial.opacity > 0.005;
       frameMaterial.opacity = smooth((progress - 0.16) / 0.17);
       frameMaterial.transparent = frameMaterial.opacity < 1;
       base.visible = frameMaterial.opacity > 0.005;
-      board.visible = progress >= 0.22;
-      face.visible = progress >= 0.26;
+      mount.visible = base.visible;
+      boardMaterial.opacity = smooth((progress - 0.20) / 0.17);
+      board.visible = boardMaterial.opacity > 0.04;
+      face.visible = progress >= 0.245;
       base.scale.setScalar(lerp(0.83, 1, build));
       board.scale.setScalar(lerp(0.86, 1, build));
       face.scale.setScalar(lerp(0.9, 1, build));
-      display.opacity = lerp(0.29, 1, settle);
-      traceMaterial.opacity = lerp(0.82, 0.35, settle);
+      display.opacity = smooth((progress - 0.25) / 0.14) * lerp(0.36, 1, settle);
+      traceMaterial.opacity = boardMaterial.opacity * lerp(0.88, 0.35, settle);
       grid.material.opacity = lerp(0.43, 0.19, settle);
+      floorMaterial.opacity = lerp(0.54, 0.22, settle);
       render();
     },
     dispose() {

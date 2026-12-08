@@ -133,3 +133,57 @@ test("the mobile Playground shortcut only appears between the landing and Playgr
   await expect(nudge).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
+
+for (const width of [1440, 390]) {
+  test(`site destinations and rendered Labs scroll at ${width}px`, async ({ page }) => {
+    await quiet(page);
+    await page.setViewportSize({ width, height: 900 });
+    const home = await page.goto("/sv");
+    expect(home?.ok()).toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done");
+    const hero = page.locator("#intelligence");
+    await expect(hero.getByRole("link", { name: "Öppna Stilledev Labs" })).toHaveAttribute("href", "/sv/labs");
+    await hero.getByRole("link", { name: "Öppna Playground", exact: true }).click();
+    await expect(page.locator("#playground")).toBeInViewport();
+    await expect(page.locator("#playground textarea")).toBeVisible();
+
+    for (const route of ["/sv/contact", "/sv/oliver-stille", "/legal/privacy", "/changelog"]) {
+      expect((await page.goto(route))?.ok()).toBe(true);
+      await expect(page.locator(".standalone-page-nav").getByRole("link", { name: "Labs", exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+    }
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect((await page.goto("/sv/labs"))?.ok()).toBe(true);
+    const prototype = page.locator("[data-labs-prototype]");
+    const canvas = prototype.locator("canvas");
+    const input = page.locator("#labs-composer textarea");
+    await expect(page.locator(".labs-studio-identity [data-stilledev-wordmark]")).toBeVisible();
+    await expect(input).toBeInViewport();
+    await input.fill("Test av en prototyp");
+    await expect(prototype).toHaveAttribute("data-scene", "ready");
+    await expect(prototype).toHaveAttribute("data-phase", "sketch");
+
+    const move = (progress: number) => prototype.evaluate((section, p) => {
+      const stage = section.querySelector<HTMLElement>(".labs-prototype-stage")!;
+      const top = Number.parseFloat(getComputedStyle(stage).top);
+      scrollTo({
+        top: section.getBoundingClientRect().top + scrollY - top + (section.offsetHeight - stage.offsetHeight) * p,
+        behavior: "instant" as ScrollBehavior,
+      });
+    });
+    await move(0.94);
+    await expect(prototype).toHaveAttribute("data-phase", "prototype");
+    const finished = await canvas.screenshot();
+    await move(0.41);
+    await expect(prototype).toHaveAttribute("data-phase", "build");
+    expect(await canvas.screenshot()).not.toEqual(finished);
+    await move(0);
+    await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    await expect(input).toHaveValue("Test av en prototyp");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(prototype).toHaveAttribute("data-scene", "static");
+    await expect(prototype.locator(".labs-prototype-still img")).toBeVisible();
+    await expect(input).toBeEditable();
+  });
+}
