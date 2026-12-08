@@ -13,14 +13,14 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Make room");
   await expect(page.locator(".hero-actions .btn-primary")).toHaveCount(1);
-  await expect(page.locator(".hero-contact")).toHaveText("Contact us");
+  await expect(page.locator(".hero-contact")).toHaveText("info@stilledev.se");
   await expect(page.locator(".hero-assurance")).toContainText("No account needed");
   await expect(page.locator(".hero-signal-card")).toBeVisible();
   await expect(page.locator(".hero-bottom .studio-clock")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the product switcher sits beside Stilledev and the landing details add three human touches", async ({ page }) => {
+test("the product switcher sits beside Stilledev and the obsolete studio note is gone", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
   const wordmark = await page.locator(".platform-wordmark").boundingBox();
@@ -30,19 +30,22 @@ test("the product switcher sits beside Stilledev and the landing details add thr
   expect(switcher!.x).toBeGreaterThan(wordmark!.x + wordmark!.width);
   expect(switcher!.x - (wordmark!.x + wordmark!.width)).toBeLessThan(16);
   await expect(page.locator(".platform-topbar-center .labs-switcher")).toHaveCount(0);
-  await expect(page.locator(".landing-detail-time time")).toHaveText(/^\d{2}:\d{2}$/);
-  await expect(page.locator(".landing-detail-note p")).not.toBeEmpty();
-  await expect(page.locator(".landing-detail-principle p")).toContainText("Built first in Sweden");
+  await expect(page.locator(".landing-details, #studio-note-title")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("STUDIO NOTE");
+  await expect(page.locator(".xmas-fab, .xmas-cal-panel")).toHaveCount(0);
 });
 
-test("the landing pairs a three-part value rail with a light editorial studio interlude", async ({ page }) => {
+test("the landing pairs three product promises with the real founder portrait", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
   await expect(page.locator(".value-rail-item")).toHaveCount(3);
   await expect(page.locator(".value-rail-item").first()).toContainText("One calm workspace");
-  await expect(page.locator(".landing-details")).toHaveCSS("color", "rgb(9, 23, 17)");
-  await expect(page.locator("#studio-note-title")).toContainText("Built in Sweden.");
-  await expect(page.locator(".landing-details-signature")).toContainText("Oliver Stille");
+  await expect(page.locator(".founder-interlude")).toContainText("Oliver Stille");
+  await expect(page.locator(".founder-interlude")).toContainText("Founder of Stilledev");
+  await expect(page.locator(".founder-interlude")).toContainText("Building digital products, AI solutions and intelligent software.");
+  await expect(page.locator(".founder-portrait-image")).toBeVisible();
+  await expect(page.locator(".value-rail-link")).toHaveCount(3);
+  for (const link of await page.locator(".value-rail-item").all()) await expect(link).toHaveAttribute("href", "#playground");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -78,6 +81,7 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
     body: 'Berätta vem som ska använda tjänsten.\u0000{"conversationId":"00000000-0000-0000-0000-000000000001","done":true}',
   }));
   await page.goto("/sv/labs");
+  await page.getByRole("button", { name: "Få hjälp med briefen" }).click();
   const input = page.locator(".labs-textarea");
   await expect(input).toBeInViewport();
   await input.fill("Jag vill bygga en bokningsapp.");
@@ -189,7 +193,10 @@ test("Labs hydrates cleanly in both languages on a phone", async ({ page }) => {
   page.on("pageerror", error => errors.push(error.message));
   for (const path of ["/labs", "/sv/labs"]) {
     await page.goto(path);
+    await expect(page.locator(".labs-work-card")).toHaveCount(10);
+    await page.locator("#studio-contact").getByRole("button").click();
     await expect(page.locator(".labs-textarea")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(errors).toEqual([]);
 });

@@ -16,6 +16,7 @@ import "./home-surprises.css";
 import "./faq.css";
 import "./phone-welcome.css";
 import "./landing.css";
+import "./evolution.css";
 import Providers from "@/components/Providers";
 import VercelAnalytics from "@/components/VercelAnalytics";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
@@ -27,7 +28,6 @@ import { isPhoneUserAgent } from "@/lib/phone-gate";
 import PhoneWelcome from "@/components/sections/PhoneWelcome";
 import MobileProviders from "@/components/MobileProviders";
 import SiteSnow from "@/components/effects/SiteSnow";
-import ChristmasPopup from "@/components/christmas/ChristmasPopup";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://stilledev.se").replace(/\/$/, "");
@@ -35,6 +35,7 @@ const websiteId = `${siteUrl}/#website`;
 const organizationId = `${siteUrl}/#organization`;
 const personId = `${siteUrl}/#person`;
 const founderUrl = `${siteUrl}/oliver-stille`;
+const founderImageUrl = `${siteUrl}/oliver-stille-stilledev.jpg`;
 const stilledevLogoUrl = `${siteUrl}/stilledev-mark-512.png`;
 
 // One stable entity graph: company, person, website and the actual product.
@@ -78,6 +79,10 @@ const jsonLd = {
         height: 512,
       },
       founder: { "@id": personId },
+      sameAs: [
+        "https://github.com/SnusStille",
+        "https://www.linkedin.com/in/oliver-stille-8bb48a403/",
+      ],
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "business enquiries",
@@ -93,7 +98,17 @@ const jsonLd = {
       url: founderUrl,
       mainEntityOfPage: founderUrl,
       jobTitle: "Founder of Stilledev",
-      description: "Oliver Stille founded Stilledev and works in digital development and AI.",
+      description: "Oliver Stille is the founder of Stilledev, building digital products, AI solutions and intelligent software.",
+      image: {
+        "@type": "ImageObject",
+        "@id": `${siteUrl}/#founder-image`,
+        url: founderImageUrl,
+        contentUrl: founderImageUrl,
+        width: 928,
+        height: 1152,
+        caption: "Oliver Stille, founder of Stilledev",
+        creditText: "Stilledev",
+      },
       worksFor: { "@id": organizationId },
       sameAs: [
         "https://github.com/SnusStille",
@@ -153,7 +168,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: {
       default: seoTitle || (sv ? "Stilledev – svensk mjukvarustudio av Oliver Stille" : "Stilledev — Software studio by Oliver Stille"),
-      template: "%s · BudAI",
+      template: "%s · Stilledev",
     },
     description: seoDescription || copy.description,
     keywords: [
@@ -198,13 +213,15 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: [
-        { url: "/favicon.svg", type: "image/svg+xml" },
-        { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
-        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
       ],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
+    manifest: "/site.webmanifest",
     alternates: {
       canonical,
       // Only the homepage has a real reciprocal language pair. Pointing every
@@ -301,7 +318,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PageViewTracker />
         <VercelAnalytics enabled={process.env.VERCEL === "1"} />
         <SiteSnow />
-        <ChristmasPopup />
       </body>
     </html>
   );

@@ -254,8 +254,10 @@ test("reduced motion: no intro, no WebGL, full static code and accessible forms"
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   await scrollSection(page, "signal", 0);
-  await expect(page.locator(".brain-journey-fallback [data-brain-poster]")).toBeVisible();
-  await expect(page.locator("#signal")).toHaveCSS("height", "1000px");
+  await expect(page.locator("[data-signal-system]")).toBeVisible();
+  await expect(page.locator("#signal-title")).toHaveText("A signal gains context.");
+  await expect(page.locator(".signal-chapter-rail button")).toHaveCount(4);
+  await expect(page.locator("#signal")).toHaveCSS("position", "relative");
   await scrollSection(page, "about", 0);
   await expect(page.locator("[data-world-canvas], [data-brain-canvas]")).toHaveCount(0);
   await expect(page.locator(".fallback-central-screen [data-code-characters]")).toHaveAttribute("data-code-characters", String((await import("../lib/experience/code")).CODE_LENGTH));

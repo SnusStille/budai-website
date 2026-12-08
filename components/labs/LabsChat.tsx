@@ -60,6 +60,7 @@ import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
 import QuickReplyChips from "./QuickReplyChips";
 import StarterPrompts from "./StarterPrompts";
+import StudioInquiry from "./StudioInquiry";
 import StepTransitionToast from "./StepTransitionToast";
 
 type Message = {
@@ -190,6 +191,7 @@ export default function LabsChat() {
   const isSv = lang === "sv";
   const searchParams = useSearchParams();
 
+  const [showWelcomeComposer, setShowWelcomeComposer] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -228,7 +230,11 @@ export default function LabsChat() {
   // Case studies can hand off a concrete starting point without sending it.
   useEffect(() => {
     const idea = searchParams.get("idea");
-    if (idea) setInput(idea.slice(0, 4000));
+    if (idea) {
+      setInput(idea.slice(0, 4000));
+      setShowWelcomeComposer(true);
+      window.setTimeout(() => document.getElementById("labs-composer")?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+    }
   }, [searchParams]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -264,7 +270,9 @@ export default function LabsChat() {
     if (!anchor) return;
     const rect = anchor.getBoundingClientRect();
     const absoluteTop = rect.top + window.scrollY;
-    const target = Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
+    const target = window.innerWidth <= 860
+      ? Math.max(0, absoluteTop - window.innerHeight / 2 + rect.height / 2)
+      : Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastProgrammaticScrollRef.current = performance.now();
     window.scrollTo({ top: target, behavior: reduced ? "auto" : behavior });
@@ -280,12 +288,14 @@ export default function LabsChat() {
     }
   }, [scrollComposerIntoView]);
 
-  // Scroll to bottom when new message is added (complete message, not every token)
+  // Scroll to bottom when new message is added (complete message, not every token).
+  // On mobile, centering the composer keeps it reachable above the keyboard;
+  // the scroll handler's bottom test should not treat that centered position as intent to leave.
   useEffect(() => {
     if (messages.length > 0) {
       const lastMsg = messages[messages.length - 1];
-      // Smooth scroll on new user message; instant on final assistant message
       const isUser = lastMsg.role === "user";
+      isAtBottomRef.current = true;
       maybeScrollToBottom(isUser ? "smooth" : "auto");
     }
   // Only react when message count changes, not content updates during streaming
@@ -595,6 +605,7 @@ export default function LabsChat() {
     setPrevStep(1);
     setBlueprintConfetti(false);
     setHistoryOpen(false);
+    setShowWelcomeComposer(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
   };
@@ -827,9 +838,12 @@ export default function LabsChat() {
     setIsStreaming(true);
     isStreamingRef.current = true;
     setStreamingCursor(true);
-    // When user sends a message, force scroll to bottom for the response
+    // Leaving the long-form portfolio restores the compact chat viewport.
+    // Scroll once after React has committed the welcome content away from the tree.
     justSentRef.current = true;
+    userScrollingRef.current = false;
     isAtBottomRef.current = true;
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollComposerIntoView("auto")));
 
     const assistantMsg: Message = { role: "assistant", content: "" };
     setMessages((prev) => [...prev, assistantMsg]);
@@ -1282,15 +1296,11 @@ export default function LabsChat() {
         {isWelcome ? (
           <div className="labs-welcome-state labs-welcome-minimal">
             <LabsStudioHero />
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.9 }}
-              className="labs-welcome-signature"
-            >
-              <span className="labs-welcome-sig-dot" />
-              {isSv ? "Oliver bygger om idén håller." : "Oliver builds if the idea holds."}
-            </motion.p>
+            <div className="labs-work-breakout"><SelectedWork /></div>
+            <StudioInquiry onStartBrief={() => {
+              setShowWelcomeComposer(true);
+              window.setTimeout(() => document.getElementById("labs-composer")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+            }} />
           </div>
         ) : (
           <>
@@ -1492,7 +1502,7 @@ export default function LabsChat() {
                   </div>
                   <div className="labs-message-body">
                     <div className="labs-message-role">
-                      {msg.role === "user" ? (isSv ? "Du" : "You") : "BudAI"}
+                      {msg.role === "user" ? (isSv ? "Du" : "You") : "Labs"}
                     </div>
                     <div className="labs-message-content">
                       {msg.role === "assistant" && msg.content.length === 0 && isStreaming && i === messages.length - 1 ? (
@@ -1751,8 +1761,8 @@ export default function LabsChat() {
           </motion.div>
         )}
 
-        {/* ── SINGLE SHARED TEXTAREA (always visible — the ONLY input on the page) ── */}
-        <div id="labs-composer" ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+        {/* The portfolio leads; the guided brief is an optional second path. */}
+        <div id="labs-composer" ref={composerRef} hidden={isWelcome && !showWelcomeComposer} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
@@ -1844,7 +1854,7 @@ export default function LabsChat() {
           </div>
         </div>
 
-        {isWelcome && (
+        {isWelcome && showWelcomeComposer && (
           <StarterPrompts
             lang={lang}
             onPick={(prompt) => { void sendMessage(prompt); }}
@@ -1883,9 +1893,11 @@ export default function LabsChat() {
           </div>
         )}
 
-        <div className="labs-work-breakout">
-          <SelectedWork />
-        </div>
+        {!isWelcome && (
+          <div className="labs-work-breakout">
+            <SelectedWork />
+          </div>
+        )}
 
         {/* Spacer to ensure footer never hides under the sticky input's gradient fade */}
         <div style={{ height: 32, flexShrink: 0 }} aria-hidden />

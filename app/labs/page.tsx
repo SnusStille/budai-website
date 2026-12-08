@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "Stilledev Labs — Digitala upplevelser, produkter och experiment"
     : "Stilledev Labs — Digital experiences, products and experiments";
   const description = sv
-    ? "Utforska originalkoncept för webbplatser, produkter och digitala världar. Berätta sedan vad du vill bygga — BudAI hjälper dig att forma idén och Oliver tar det vidare."
-    : "Explore original concepts for websites, products and digital worlds. Then tell us what you want to build — BudAI helps shape the idea and Oliver takes it from there.";
+    ? "Stilledev Labs är studion bakom webbplatser, digitala produkter, AI-lösningar och experiment. Utforska originalkoncept och kontakta Oliver om ditt projekt."
+    : "Stilledev Labs is the studio behind websites, digital products, AI solutions and experiments. Explore original concepts and contact Oliver about your project.";
   return {
     title: { absolute: title },
     description,
@@ -30,10 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Stilledev",
       title,
       description,
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Stilledev Labs" }],
+      images: [{ url: "/stilledev-social.png", width: 1200, height: 630, alt: "Stilledev Labs — the studio behind BudAI" }],
       locale: sv ? "sv_SE" : "en_US",
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/stilledev-social.png"] },
   };
 }
 

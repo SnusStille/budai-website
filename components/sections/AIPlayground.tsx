@@ -1193,7 +1193,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
       }
     }
     if (meta.error || !text) {
-      pushError(lang === "sv" ? "Svaret kunde inte slutföras. Försök igen." : "The response could not be completed. Please try again.", retry);
+      pushError(meta.error || (lang === "sv" ? "Svaret kunde inte slutföras. Försök igen." : "The response could not be completed. Please try again."), retry);
       return;
     }
     await bumpServer("messages");

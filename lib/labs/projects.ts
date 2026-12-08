@@ -13,6 +13,7 @@ export type LabProject = {
   accent: string;
   surface: string;
   span: "wide" | "tall" | "standard";
+  group: "web" | "product" | "immersive";
   features: Array<{ title: Record<ProjectLang, string>; body: Record<ProjectLang, string> }>;
   stack: string[];
   palette: string[];
@@ -43,6 +44,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#8ff5e1",
     surface: "#071012",
     span: "wide",
+    group: "immersive",
     features: [
       { title: { en: "Scroll as camera", sv: "Scroll som kamera" }, body: { en: "A reversible camera path turns native scroll into a guided journey through the object.", sv: "En reversibel kamerabana gör native scroll till en guidad resa genom objektet." } },
       { title: { en: "Responsive atmosphere", sv: "Responsiv atmosfär" }, body: { en: "Light density, particle count and render resolution adapt to the device instead of flattening the experience.", sv: "Ljusdensitet, partikelantal och renderupplösning anpassas till enheten i stället för att experiencen plattas till." } },
@@ -74,6 +76,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#d8b98b",
     surface: "#e9e1d4",
     span: "tall",
+    group: "web",
     features: [
       { title: { en: "Editorial pacing", sv: "Redaktionell takt" }, body: { en: "Full-bleed imagery alternates with narrow reading columns to create rhythm and restraint.", sv: "Fullbleeda bilder växlar med smala läskolumner för att skapa rytm och återhållsamhet." } },
       { title: { en: "Material-led interface", sv: "Materialstyrt gränssnitt" }, body: { en: "Warm neutrals, fine rules and serif details make the digital surface feel tactile.", sv: "Varma neutraler, tunna linjer och serifdetaljer gör den digitala ytan taktil." } },
@@ -105,6 +108,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#67d9ff",
     surface: "#07111d",
     span: "standard",
+    group: "product",
     features: [
       { title: { en: "Progressive disclosure", sv: "Progressiv disclosure" }, body: { en: "The interface reveals depth only when the user asks for it, keeping the first layer calm.", sv: "Gränssnittet visar djup först när användaren ber om det, vilket håller det första lagret lugnt." } },
       { title: { en: "Decision-first data", sv: "Beslutsstyrd data" }, body: { en: "Charts are composed around questions and outcomes rather than raw metric volume.", sv: "Grafer komponeras kring frågor och utfall snarare än rå mängd mått." } },
@@ -136,6 +140,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#ff6846",
     surface: "#f1eee7",
     span: "tall",
+    group: "web",
     features: [
       { title: { en: "Kinetic identity", sv: "Kinetisk identitet" }, body: { en: "The wordmark and project titles share a motion language based on weight, stretch and snap.", sv: "Wordmark och projekttitlar delar ett rörelsespråk byggt på vikt, sträck och snärt." } },
       { title: { en: "Playful geometry", sv: "Lekfull geometri" }, body: { en: "Simple 3D forms become navigation, transitions and a recognizable studio signature.", sv: "Enkla 3D-former blir navigation, övergångar och en igenkännlig studiosignatur." } },
@@ -167,6 +172,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#a8f0cf",
     surface: "#101211",
     span: "standard",
+    group: "web",
     features: [
       { title: { en: "Object-first product pages", sv: "Objektförst produktpages" }, body: { en: "Large material studies and restrained copy make each product feel considered and distinct.", sv: "Stora materialstudier och återhållsam text gör varje produkt genomtänkt och unik." } },
       { title: { en: "Interactive detail", sv: "Interaktiv detalj" }, body: { en: "Subtle rotation, light changes and detail reveals replace repetitive thumbnail galleries.", sv: "Subtil rotation, ljusförändringar och detaljavslöjanden ersätter repetitiva miniatyrgallerier." } },
@@ -198,6 +204,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#8ed8d0",
     surface: "#0b1113",
     span: "tall",
+    group: "immersive",
     features: [
       { title: { en: "Spatial storytelling", sv: "Rumslig berättelse" }, body: { en: "A guided sequence connects exterior, interior and detail without feeling like a gallery.", sv: "En guidad sekvens kopplar ihop exteriör, interiör och detalj utan att kännas som ett galleri." } },
       { title: { en: "Precision meets atmosphere", sv: "Precision möter atmosfär" }, body: { en: "Technical information is layered into a cinematic visual world instead of replacing it.", sv: "Teknisk information lageras in i en filmisk visuell värld i stället för att ersätta den." } },
@@ -229,6 +236,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#5ce1e6",
     surface: "#090d12",
     span: "standard",
+    group: "product",
     features: [
       { title: { en: "Stable spatial model", sv: "Stabil rumslig modell" }, body: { en: "Panels keep consistent positions and relationships as the dataset changes.", sv: "Paneler behåller konsekventa positioner och relationer när datamängden förändras." } },
       { title: { en: "Layered zoom", sv: "Lagrad zoom" }, body: { en: "Overview, segment and record views share context instead of resetting the user.", sv: "Översikt, segment och postvyer delar sammanhang i stället för att återställa användaren." } },
@@ -260,6 +268,7 @@ export const LAB_PROJECTS: LabProject[] = [
     accent: "#9b8cff",
     surface: "#050509",
     span: "wide",
+    group: "immersive",
     features: [
       { title: { en: "Generative particle field", sv: "Generativt partikelfält" }, body: { en: "Thousands of points form a living surface driven by pointer, time and optional audio input.", sv: "Tusentals punkter bildar en levande yta driven av pekare, tid och valfri ljudinput." } },
       { title: { en: "Elastic typography", sv: "Elastisk typografi" }, body: { en: "Type stretches, fragments and reforms as a direct expression of the system state.", sv: "Typografi sträcker sig, fragmenteras och omformas som ett direkt uttryck för systemets tillstånd." } },
@@ -270,6 +279,70 @@ export const LAB_PROJECTS: LabProject[] = [
     prompt: {
       en: "I want to create an experimental interactive web experience with generative visuals and reactive typography. Can you help me turn the idea into a feasible technical concept?",
       sv: "Jag vill skapa en experimentell interaktiv webbupplevelse med generativa visualiseringar och reaktiv typografi. Kan du hjälpa mig att göra idén till ett genomförbart tekniskt koncept?",
+    },
+  },
+  {
+    slug: "north",
+    index: "09",
+    title: "North",
+    category: { en: "Architecture studio website", sv: "Arkitektstudiohemsida" },
+    tagline: { en: "Space, material and light — given room to speak.", sv: "Rum, material och ljus — med plats att tala." },
+    summary: {
+      en: "A refined business website concept for an architecture practice, built around spatial imagery and a clear route from portfolio to enquiry.",
+      sv: "En raffinerad företagshemsida för ett arkitektpraktik, byggd kring rumsliga bilder och en tydlig väg från portfolio till förfrågan.",
+    },
+    concept: {
+      en: "North translates the experience of moving through a building into a website. Full-width architectural views alternate with concise project stories, while a restrained navigation keeps the work in focus. The commercial path is direct: understand the practice, explore a project, start a conversation.",
+      sv: "North översätter upplevelsen av att röra sig genom en byggnad till en webbplats. Fullbredda arkitektoniska vyer växlar med kortfattade projektberättelser, medan en återhållsam navigation håller arbetet i fokus. Vägen till kund är direkt: förstå verksamheten, utforska ett projekt, starta ett samtal.",
+    },
+    year: "2026",
+    image: "/work/north.webp",
+    accent: "#d9c3a1",
+    surface: "#171813",
+    span: "wide",
+    group: "web",
+    features: [
+      { title: { en: "Editorial project stories", sv: "Redaktionella projektberättelser" }, body: { en: "Large image sequences, short captions and project facts create a clear portfolio without visual clutter.", sv: "Stora bildsekvenser, korta bildtexter och projektfakta skapar en tydlig portfolio utan visuellt brus." } },
+      { title: { en: "A clear practice", sv: "En tydlig verksamhet" }, body: { en: "Services, approach and people are introduced progressively, so visitors understand the studio before making contact.", sv: "Tjänster, arbetssätt och människor introduceras gradvis, så att besökaren förstår studion innan kontakt tas." } },
+      { title: { en: "Built to convert", sv: "Byggt för att leda till kontakt" }, body: { en: "Persistent but quiet contact access and project-specific enquiry links remove friction from the final step.", sv: "Ihållande men diskret kontaktåtkomst och projektspecifika förfrågelslänkar tar bort friktion i sista steget." } },
+    ],
+    stack: ["Next.js", "Sanity", "Motion", "Image pipeline"],
+    palette: ["#171813", "#d9c3a1", "#e8e4da"],
+    prompt: {
+      en: "I need a premium business website for an architecture or design practice, with a strong portfolio, concise project stories and a clear contact path. Can we explore a direction like North?",
+      sv: "Jag behöver en premiumhemsida för ett arkitektur- eller designföretag, med en stark portfolio, kortfattade projektberättelser och en tydlig kontaktväg. Kan vi utforska en riktning som North?",
+    },
+  },
+  {
+    slug: "vela",
+    index: "10",
+    title: "Vela",
+    category: { en: "Digital product & mobile app", sv: "Digital produkt & mobilapp" },
+    tagline: { en: "A calmer way to plan the day and protect your focus.", sv: "Ett lugnare sätt att planera dagen och skydda din fokus." },
+    summary: {
+      en: "A mobile product concept that turns tasks, routines and focus sessions into one gentle daily rhythm.",
+      sv: "En mobilproduktkoncept som samlar uppgifter, rutiner och fokussessioner i en lugnt daglig rytm.",
+    },
+    concept: {
+      en: "Vela explores a softer alternative to the crowded productivity dashboard. The interface prioritises a small number of meaningful actions, uses progressive disclosure for detail and makes progress feel visible without becoming demanding. The concept covers product strategy, interface design and a scalable design-system direction.",
+      sv: "Vela utforskar ett mjukare alternativ till det trånga produktivitetsgränssnittet. Gränssnittet prioriterar få meningsfulla handlingar, visar detaljer gradvis och gör framsteg synliga utan att bli krävande. Konceptet omfattar produktstrategi, gränssnittsdesign och en skalbar riktning för designsystem.",
+    },
+    year: "2026",
+    image: "/work/vela.webp",
+    accent: "#b9a4ff",
+    surface: "#eeebf7",
+    span: "standard",
+    group: "product",
+    features: [
+      { title: { en: "One daily focus", sv: "Ett dagligt fokus" }, body: { en: "A focused home surface answers what matters now, with secondary tasks kept quietly out of the way.", sv: "En fokuserad startsida visar det viktigaste just nu, med sekundära uppgifter stillsamt i bakgrunden." } },
+      { title: { en: "Routines that adapt", sv: "Rutiner som anpassar sig" }, body: { en: "Flexible planning responds to changing capacity instead of punishing a missed day.", sv: "Flexibel planering anpassar sig till förändrad kapacitet i stället för att straffa en missad dag." } },
+      { title: { en: "A scalable product system", sv: "Ett skalbart produktsystem" }, body: { en: "Reusable components, motion rules and accessible states create a foundation for future releases.", sv: "Återanvändbara komponenter, rörelseregler och tillgängliga tillstånd skapar en grund för framtida releaser." } },
+    ],
+    stack: ["React Native", "Expo", "TypeScript", "Figma"],
+    palette: ["#eeebf7", "#b9a4ff", "#282333"],
+    prompt: {
+      en: "I have an idea for a calm productivity or wellbeing app. Can you help me define the product, design the first mobile experience and plan a scalable MVP?",
+      sv: "Jag har en idé om en lugn produktivitets- eller välmåendeapp. Kan du hjälpa mig att definiera produkten, designa den första mobilupplevelsen och planera en skalbar MVP?",
     },
   },
 ];

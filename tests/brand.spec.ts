@@ -23,16 +23,21 @@ test("one living Confluence identity reaches the real UI, installed icons and bo
   await expect(page.locator("footer").getByRole("link", { name: "Stilledev home", exact: true })).toContainText("Stilledev.BudAI");
   const favicon = await request.get("/favicon.svg");
   expect(favicon.ok()).toBe(true);
-  expect(await favicon.text()).toContain(BUDAI_MARK_PATH);
+  expect(await favicon.text()).toContain("Stilledev mark");
+  expect(await favicon.text()).toContain("#8edee9");
   expect(await favicon.text()).not.toMatch(/linearGradient|animate|filter/);
-  for (const [file, size] of [["favicon-32.png", 32], ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]] as const) {
+  for (const [file, size] of [["favicon-16x16.png", 16], ["favicon-32x32.png", 32], ["favicon-48x48.png", 48], ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]] as const) {
     const response = await request.get(`/${file}`);
     expect(response.ok()).toBe(true);
     const bytes = await response.body();
     expect(bytes.subarray(1, 4).toString()).toBe("PNG");
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([size, size]);
   }
-  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  const ico = await request.get("/favicon.ico");
+  expect(ico.ok()).toBe(true);
+  expect((await ico.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+  const manifest = await (await request.get("/site.webmanifest")).json();
+  expect(manifest.name).toContain("Stilledev");
   expect(manifest.icons).toEqual(expect.arrayContaining([
     expect.objectContaining({ sizes: "192x192" }),
     expect.objectContaining({ sizes: "512x512", purpose: "maskable" }),

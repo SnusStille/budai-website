@@ -1,12 +1,14 @@
 /** Reproducible first-party brand assets. Start the local app before running. Node >=22. */
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { browserRuntime } from "./browser-runtime.mjs";
 import { BUDAI_BRAND, budaiMarkSvg } from "../lib/brand.ts";
 
-await writeFile("public/favicon.svg", budaiMarkSvg({ background: true }));
 await writeFile("public/budai-mark-on-dark.svg", budaiMarkSvg());
 await writeFile("public/budai-mark-on-light.svg", budaiMarkSvg({ light: true }));
+// The browser/site identity is Stilledev; BudAI keeps its own product mark in the UI.
+const siteMarkSvg = await readFile("public/stilledev-mark.svg", "utf8");
+await writeFile("public/favicon.svg", siteMarkSvg);
 const browser = await chromium.launch({ ...(await browserRuntime()), headless: true });
 try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -17,15 +19,31 @@ try {
     await document.fonts.load('400 12px "JetBrains Mono Variable"');
     await document.fonts.ready;
   });
-  for (const [file, size] of [["favicon-32.png", 32], ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]]) {
+  const siteIcons = [["favicon-16x16.png", 16], ["favicon-32x32.png", 32], ["favicon-48x48.png", 48], ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]];
+  const icoImages = [];
+  for (const [file, size] of siteIcons) {
+    const svg = size > 48 ? siteMarkSvg.replace('rx="15"', 'rx="0"') : siteMarkSvg;
     const data = await page.evaluate(async ({ svg, size }) => {
       const canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
       const img = new Image(); img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
       await img.decode(); canvas.getContext("2d").drawImage(img, 0, 0, size, size);
       return canvas.toDataURL("image/png").split(",")[1];
-    }, { svg: budaiMarkSvg({ installed: size > 32, background: true }), size });
-    await writeFile(`public/${file}`, Buffer.from(data, "base64"));
+    }, { svg, size });
+    const png = Buffer.from(data, "base64");
+    await writeFile(`public/${file}`, png);
+    if (size <= 48) icoImages.push({ size, png });
   }
+  // ICO container with PNG-encoded 16/32/48 images for broad browser support.
+  const header = Buffer.alloc(6 + icoImages.length * 16);
+  header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(icoImages.length, 4);
+  let offset = header.length;
+  icoImages.forEach(({ size, png }, index) => {
+    const entry = 6 + index * 16;
+    header[entry] = size; header[entry + 1] = size; header.writeUInt16LE(1, entry + 4);
+    header.writeUInt16LE(32, entry + 6); header.writeUInt32LE(png.length, entry + 8); header.writeUInt32LE(offset, entry + 12);
+    offset += png.length;
+  });
+  await writeFile("public/favicon.ico", Buffer.concat([header, ...icoImages.map(({ png }) => png)]));
   const social = await page.evaluate(async ({ colors, svg }) => {
     const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 630;
     const ctx = canvas.getContext("2d");
@@ -47,5 +65,5 @@ try {
     return canvas.toDataURL("image/png").split(",")[1];
   }, { colors: BUDAI_BRAND, svg: budaiMarkSvg() });
   await writeFile("public/og.png", Buffer.from(social, "base64"));
-  console.log("Generated Confluence SVGs, 32/180/192/512px PNG icons and 1200×630 social image from the shared brand path.");
+  console.log("Generated BudAI product marks, the Stilledev favicon/ICO/PWA family and the BudAI social image.");
 } finally { await browser.close(); }

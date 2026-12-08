@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
   const anthropic = getClient();
   if (!anthropic) {
     return NextResponse.json(
-      { error: "Playground is not configured. Set ANTHROPIC_API_KEY.", reply: null },
+      { error: "Playground is not configured. The server needs a valid ANTHROPIC_API_KEY.", code: "not_configured", reply: null },
       { status: 503 }
     );
   }
@@ -364,7 +364,9 @@ export async function POST(req: NextRequest) {
                 status === 429 || status === 529
                   ? "Provider rate limit or high load — please retry in a moment."
                   : status === 401 || status === 403
-                  ? "AI provider credential error on server."
+                  ? "The AI provider rejected the server credential. Please contact info@stilledev.se."
+                  : status === 404
+                  ? "The configured AI model is unavailable. Please try again later."
                   : "Generation failed";
               logEvent("error", "playground.stream", { requestId, status, message: errorMessage(err), durationMs: Date.now() - startedAt });
               logAiUsage(aiUsageEvent({ provider: "anthropic", operation: "chat", stream: true, ok: false, status, durationMs: Date.now() - startedAt }));
@@ -455,7 +457,7 @@ export async function POST(req: NextRequest) {
     }
     if (status === 401 || status === 403) {
       return NextResponse.json(
-        { error: "AI provider credential error on server." },
+        { error: "The AI provider rejected the server credential. Please contact info@stilledev.se.", code: "provider_auth" },
         { status: 503 }
       );
     }

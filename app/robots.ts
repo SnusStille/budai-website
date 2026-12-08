@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: { userAgent: "*", allow: "/" },
     // Keep the admin path crawlable only so crawlers can receive its explicit
     // noindex response header; authentication remains the security boundary.
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: [`${siteUrl}/sitemap.xml`, `${siteUrl}/image-sitemap.xml`],
   };
 }

@@ -2895,17 +2895,11 @@ button[aria-label*="Feedback"] {
   box-shadow: none !important;
 }
 /* Remove the gold notification badge (the "1d" circle) */
-[class*="gold"], [class*="gift-badge"],
+[class*="gold"],
 [style*="background: gold"], [style*="gold"],
 [class*="bg-amber"][class*="rounded-full"] {
   box-shadow: none !important;
 }
-/* Hide the decorative gift badge */
-button:has([class*="gift"]),
-[aria-label*="Feedback"] + * {
-  /* keep it accessible but less loud if it exists */
-}
-
 /* ── Gradient buttons everywhere: flatten to solid aqua ── */
 .playground-surface .bg-gradient-to-r.from-accent-cyan,
 .playground-surface .bg-gradient-to-r.from-accent-cyan\/90 {
@@ -2957,7 +2951,6 @@ button:has([class*="gift"]),
 /* Consent is the only temporary bottom-layer UI. It never covers a composer or utility. */
 .cookie-consent-banner { bottom: max(14px, env(safe-area-inset-bottom)); }
 body:has(.cookie-consent-banner) .feedback-launcher,
-body:has(.cookie-consent-banner) .xmas-fab,
 body:has(.cookie-consent-banner) .mobile-playground-nudge,
 body:has(.cookie-consent-banner) .labs-scroll-bottom,
 body:has(.cookie-consent-banner) .back-to-top { opacity: 0 !important; pointer-events: none !important; }
@@ -2967,4 +2960,24 @@ body:has(.labs-container) .cookie-consent-banner { bottom: calc(104px + env(safe
 @media (max-width: 640px) {
   .cookie-consent-banner { left: 10px; right: 10px; }
   body:has(.cookie-consent-banner) .site-footer { padding-bottom: 156px; }
+}
+
+/* Direct contact remains available without crowding the mobile topbar. */
+.platform-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: rgba(255,255,255,.52);
+  font-size: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease;
+}
+.platform-contact-link:hover { color: #fff; background: rgba(255,255,255,.05); }
+@media (max-width: 640px) {
+  .platform-contact-link { padding: 0 6px; }
+  .platform-contact-link span { display: none; }
 }

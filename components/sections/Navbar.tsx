@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Bell } from "lucide-react";
+import { Menu, X, Bell, Mail } from "lucide-react";
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevWordmark from "@/components/ui/StilledevWordmark";
 import LangSwitcher from "@/components/ui/LangSwitcher";
@@ -211,6 +212,9 @@ export default function Navbar() {
 
           {/* RIGHT column: bell + lang + CTA (no nav links here) */}
           <div className="platform-topbar-right">
+            <a href={CONTACT_MAILTO} className="platform-contact-link" aria-label="Email Stilledev at info@stilledev.se">
+              <Mail size={14} aria-hidden="true" /><span>info@stilledev.se</span>
+            </a>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
@@ -286,6 +290,9 @@ export default function Navbar() {
                 <Bell size={16} aria-hidden />
                 <span>{lang === "sv" ? "Vad är nytt" : "What's new"}</span>
               </button>
+              <a href={CONTACT_MAILTO} className="mobile-nav-link">
+                <Mail size={16} aria-hidden="true" /><span>info@stilledev.se</span>
+              </a>
               <LangSwitcher variant="dropdown" />
               <a href="#waitlist" onClick={() => setMobileOpen(false)} className="btn-primary mt-3 justify-center">
                 {t.nav.requestAccess}

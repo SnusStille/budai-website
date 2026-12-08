@@ -103,6 +103,7 @@ export default function Footer() {
                 ? "BudAI utvecklas av Stilledev, grundat av Oliver Stille i Sverige. En AI-arbetsyta för skrivande, planering och analys på svenska och engelska."
                 : "BudAI is built by Stilledev, founded by Oliver Stille in Sweden. An AI workspace for writing, planning and analysis in Swedish and English."}
             </p>
+            <a href={CONTACT_MAILTO} className="mb-5 inline-flex min-h-8 items-center text-sm text-muted transition-colors hover:text-white focus-visible:text-white">info@stilledev.se</a>
             <div className="flex items-center gap-2.5">
               {socials.map((s) => (
                 <a

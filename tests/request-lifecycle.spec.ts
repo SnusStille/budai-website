@@ -95,7 +95,7 @@ test("partial provider failure is visible and retry does not duplicate the faile
   await input.fill("Retry my question");
   await input.press("Enter");
   await expect(page.getByRole("log").getByText("Partial result")).toBeVisible();
-  await expect(page.getByText("The response could not be completed. Please try again.")).toBeVisible();
+  await expect(page.getByText("Generation failed", { exact: true })).toBeVisible();
   await expect(page.locator("#playground").getByText("5/5 left today")).toBeVisible();
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.getByRole("log").getByText("Successful retry")).toBeVisible();
