@@ -6,7 +6,8 @@ import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquar
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
-import LabsBriefHero from "@/components/labs/LabsBriefHero";
+import LabsPrototype from "@/components/labs/LabsPrototype";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import RealShowcase from "@/components/labs/RealShowcase";
 import {
   WELCOME_MESSAGE_SV,
@@ -1308,9 +1309,7 @@ export default function LabsChat() {
           </div>
         )}
 
-        {isWelcome ? (
-          <div className="labs-welcome-state labs-welcome-minimal" aria-hidden="true" />
-        ) : (
+        {!isWelcome && (
           <>
             {/* Service indicator when in a categorized chat */}
             {selectedService && messages.length <= 2 && (
@@ -1769,100 +1768,109 @@ export default function LabsChat() {
           </motion.div>
         )}
 
-        {/* The project brief is the primary path from the first visit. */}
-        <div id="labs-composer" ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
-          <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
-            <textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={isStreaming ? t.chat.typing + "…" : t.chat.placeholder}
-              className="labs-textarea"
-              rows={isWelcome ? 2 : 1}
-              disabled={isStreaming}
-              aria-label={t.chat.newMessage}
-              enterKeyHint="send"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (isStreaming) {
-                  abortRef.current?.abort();
-                  setIsStreaming(false);
-                  isStreamingRef.current = false;
-                  setStreamingCursor(false);
-                } else {
-                  void sendMessage();
-                }
-              }}
-              disabled={!isStreaming && !input.trim()}
-              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""} ${isWelcome ? "labs-project-btn" : ""}`}
-              aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : (isSv ? "Skicka meddelande" : "Send message")}
-              title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : t.chat.send}
-            >
-              {isWelcome ? <><span>{isSv ? "Mitt projekt" : "My project"}</span><ArrowUpRight size={16} aria-hidden="true" /></> : isStreaming ? (
-                <span className="labs-stop-icon" aria-hidden>
-                  <span className="labs-stop-square" />
-                </span>
-              ) : (
-                <Send size={16} />
-              )}
-            </button>
-          </div>
-          <div className="labs-input-footer">
-            <div className="labs-input-footer-left">
-              {isWelcome && conversations.length > 0 && (() => {
-                const last = conversations[0];
-                const diff = (now ?? 0) - new Date(last.updated_at).getTime();
-                const mins = Math.floor(diff / 60000);
-                const timeAgo = mins < 1 ? (isSv ? "nu" : "now")
-                  : mins < 60 ? `${mins}m`
-                  : (() => { const h = Math.floor(mins/60); return h < 24 ? `${h}h` : `${Math.floor(h/24)}d`; })();
-                return (
-                  <motion.button
-                    type="button"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.4, delay: 0.4 }}
-                    className="labs-continue-later"
-                    onClick={() => void openConversation(last.id)}
-                    title={isSv ? "Fortsätt tidigare konversation" : "Continue previous conversation"}
-                  >
-                    <MessageSquare size={11} aria-hidden />
-                    {last.title || (isSv ? "Tidigare" : "Previous")} · {timeAgo}
-                  </motion.button>
-                );
-              })()}
-              {conversationId && isChatActive && (
+        <div className={isWelcome ? "labs-studio-intro" : "labs-composer-flow"}>
+          <div className={isWelcome ? "labs-studio-brief" : "labs-composer-flow"}>
+            {isWelcome && (
+              <div className="labs-studio-identity">
+                <h2>{isSv ? "Vad vill du bygga?" : "What do you want to build?"}</h2>
+                <p>{isSv ? "Beskriv din idé så tar vi fram ett första projektunderlag." : "Describe your idea and we’ll shape an initial project brief."}</p>
+                <StilledevBrandLockup size="lg" />
+              </div>
+            )}
+            <div id="labs-composer" ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+              <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={isStreaming ? t.chat.typing + "…" : t.chat.placeholder}
+                  className="labs-textarea"
+                  rows={isWelcome ? 2 : 1}
+                  disabled={isStreaming}
+                  aria-label={t.chat.newMessage}
+                  enterKeyHint="send"
+                />
                 <button
                   type="button"
-                  className="labs-continue-later"
-                  onClick={copyContinueLink}
-                  title={t.continueLater.label}
+                  onClick={() => {
+                    if (isStreaming) {
+                      abortRef.current?.abort();
+                      setIsStreaming(false);
+                      isStreamingRef.current = false;
+                      setStreamingCursor(false);
+                    } else {
+                      void sendMessage();
+                    }
+                  }}
+                  disabled={!isStreaming && !input.trim()}
+                  className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""} ${isWelcome ? "labs-project-btn" : ""}`}
+                  aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : (isSv ? "Skicka meddelande" : "Send message")}
+                  title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : t.chat.send}
                 >
-                  {t.continueLater.label}
+                  {isWelcome ? <><span>{isSv ? "Mitt projekt" : "My project"}</span><ArrowUpRight size={16} aria-hidden="true" /></> : isStreaming ? (
+                    <span className="labs-stop-icon" aria-hidden>
+                      <span className="labs-stop-square" />
+                    </span>
+                  ) : (
+                    <Send size={16} />
+                  )}
                 </button>
-              )}
-            </div>
-            <div className="labs-input-footer-right">
-              <p className="labs-disclaimer">{t.footer.disclaimer}</p>
-              <span className="labs-kbd-hint" aria-hidden>
-                <kbd className="labs-kbd">⏎</kbd>
-                <span>{isSv ? "skicka" : "send"}</span>
-                <span className="labs-kbd-sep">·</span>
-                <kbd className="labs-kbd">⇧⏎</kbd>
-                <span>{isSv ? "ny rad" : "new line"}</span>
-                <span className="labs-kbd-sep">·</span>
-                <kbd className="labs-kbd">⌘↑</kbd>
-                <span>{isSv ? "redigera" : "edit"}</span>
-              </span>
-              <KeyboardHints lang={lang} />
+              </div>
+              <div className="labs-input-footer">
+                <div className="labs-input-footer-left">
+                  {isWelcome && conversations.length > 0 && (() => {
+                    const last = conversations[0];
+                    const diff = (now ?? 0) - new Date(last.updated_at).getTime();
+                    const mins = Math.floor(diff / 60000);
+                    const timeAgo = mins < 1 ? (isSv ? "nu" : "now")
+                      : mins < 60 ? `${mins}m`
+                      : (() => { const h = Math.floor(mins/60); return h < 24 ? `${h}h` : `${Math.floor(h/24)}d`; })();
+                    return (
+                      <motion.button
+                        type="button"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4, delay: 0.4 }}
+                        className="labs-continue-later"
+                        onClick={() => void openConversation(last.id)}
+                        title={isSv ? "Fortsätt tidigare konversation" : "Continue previous conversation"}
+                      >
+                        <MessageSquare size={11} aria-hidden />
+                        {last.title || (isSv ? "Tidigare" : "Previous")} · {timeAgo}
+                      </motion.button>
+                    );
+                  })()}
+                  {conversationId && isChatActive && (
+                    <button
+                      type="button"
+                      className="labs-continue-later"
+                      onClick={copyContinueLink}
+                      title={t.continueLater.label}
+                    >
+                      {t.continueLater.label}
+                    </button>
+                  )}
+                </div>
+                <div className="labs-input-footer-right">
+                  <p className="labs-disclaimer">{t.footer.disclaimer}</p>
+                  <span className="labs-kbd-hint" aria-hidden>
+                    <kbd className="labs-kbd">⏎</kbd>
+                    <span>{isSv ? "skicka" : "send"}</span>
+                    <span className="labs-kbd-sep">·</span>
+                    <kbd className="labs-kbd">⇧⏎</kbd>
+                    <span>{isSv ? "ny rad" : "new line"}</span>
+                    <span className="labs-kbd-sep">·</span>
+                    <kbd className="labs-kbd">⌘↑</kbd>
+                    <span>{isSv ? "redigera" : "edit"}</span>
+                  </span>
+                  <KeyboardHints lang={lang} />
+                </div>
+              </div>
             </div>
           </div>
+          {isWelcome && <LabsPrototype sv={isSv} />}
         </div>
-
-
 
         {/* Scroll anchor — after input so scrollIntoView shows input in view */}
         <div ref={messagesEndRef} className="labs-messages-end" aria-hidden />
