@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import { subscribeJourney } from "@/lib/experience/scroll";
-import { ORIGINAL_BRAIN_STAGES } from "@/lib/experience/brain-story";
-import { smooth } from "@/lib/experience/timeline";
+import { BRAIN_STAGE_BOUNDARIES, ORIGINAL_BRAIN_STAGES } from "@/lib/experience/brain-story";
+import { brainStageWeight } from "@/lib/experience/brain";
 import BrainPoster from "@/components/effects/BrainPoster";
 
 /** Original four-stage tour recovered from 43f44c9, with the shared camera owner.
@@ -16,34 +16,44 @@ export default function BrainScrollStory() {
   const sv=lang==="sv";
   const section=useRef<HTMLElement>(null);
   const [poster,setPoster]=useState(true);
-  useEffect(()=>subscribeJourney(frame=>{
-    const node=section.current;if(!node)return;
-    const p=frame.sections.signal??0;
-    const save=Boolean((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData);
-    const state=document.documentElement.dataset.brainState;
-    const enhanced=!frame.reduced&&!save&&state!=="fallback";
-    node.dataset.enhanced=String(enhanced);
-    const showPoster=(!enhanced||state!=="ready")&&p<.6;
-    setPoster(previous=>previous===showPoster?previous:showPoster);
-    node.style.setProperty("--neural-progress",String(p));
-    node.dataset.journeyProgress=p.toFixed(4);
-    const progress=node.querySelector<HTMLElement>(".neural-hud-bottom[role='progressbar']");
-    progress?.setAttribute("aria-valuenow",String(Math.round(p*100)));
-    const skip=node.querySelector<HTMLAnchorElement>(".neural-hud-top>a");
-    if(skip){skip.tabIndex=enhanced&&p>.7?-1:0;skip.setAttribute("aria-hidden",String(enhanced&&p>.7));}
-    node.querySelectorAll<HTMLElement>("[data-original-stage]").forEach((element,i)=>{
-      const center=.16+i*.125;
-      const opacity=smooth(1-Math.abs(p-center)/.06);
-      element.style.setProperty("--stage-opacity",String(opacity));
-      element.setAttribute("aria-hidden",String(enhanced&&opacity<.15));
+  useEffect(() => {
+    const node = section.current;
+    if (!node) return;
+    const stages = node.querySelectorAll<HTMLElement>(".original-brain-stage");
+    const progress = node.querySelector<HTMLElement>(".neural-hud-bottom");
+    const skip = node.querySelector<HTMLAnchorElement>(".neural-hud-top > a");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    let previousProgress = -1;
+    let previousEnhanced: boolean | undefined;
+    let previousPoster = true;
+    return subscribeJourney(frame => {
+      const p = frame.sections.signal ?? 0;
+      const state = document.documentElement.dataset.brainState;
+      const enhanced = !frame.reduced && !connection?.saveData && state !== "fallback";
+      const showPoster = !enhanced || (state !== "ready" && p < 0.6);
+      if (previousPoster !== showPoster) {
+        previousPoster = showPoster;
+        setPoster(showPoster);
+      }
+      if (p === previousProgress && enhanced === previousEnhanced) return;
+      previousProgress = p;
+      previousEnhanced = enhanced;
+      node.dataset.enhanced = String(enhanced);
+      node.style.setProperty("--neural-progress", String(p));
+      node.dataset.journeyProgress = p.toFixed(4);
+      progress?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+      if (skip) {
+        const hidden = enhanced && p > 0.8;
+        skip.tabIndex = hidden ? -1 : 0;
+        skip.setAttribute("aria-hidden", String(hidden));
+      }
+      stages.forEach((element, index) => {
+        const weight = brainStageWeight(p, index);
+        element.style.setProperty("--stage-opacity", String(weight));
+        element.setAttribute("aria-hidden", String(enhanced ? weight < 0.5 : index === stages.length - 1));
+      });
     });
-    const synth=node.querySelector<HTMLElement>("[data-digital-synthesis]");
-    if(synth){
-      const sOpacity=smooth(1-Math.abs(p-.69)/.07);
-      synth.style.setProperty("--stage-opacity",String(sOpacity));
-      synth.setAttribute("aria-hidden",String(enhanced&&sOpacity<.15));
-    }
-  }),[]);
+  }, []);
   return (
     <section ref={section} id="signal" className="brain-journey" aria-labelledby="signal-title" data-brain-journey data-original-source="43f44c9">
       <div className="brain-journey-sticky">
@@ -62,15 +72,21 @@ export default function BrainScrollStory() {
               <p>{copy.body}</p>
             </div>;
           })}
-          <div className="original-brain-stage neural-digital-synthesis" data-digital-synthesis aria-hidden="true">
-            <span>{sv?"KAPITEL 05 · DIN IDÉ BÖRJAR HÄR":"CHAPTER 05 · YOUR IDEA STARTS HERE"}</span>
-            <h3>{sv?"Du har sett vad som är möjligt.":"You've seen what's possible."}</h3>
-            <p>{sv?"Nu kan du skapa något eget direkt i den riktiga BudAI Playground nedan.":"Now make something of your own in the live BudAI Playground ahead."}</p>
-          </div>
+        </div>
+        <div className="original-brain-stage neural-digital-synthesis" data-digital-synthesis aria-hidden="true">
+          <h3>{sv?"Prova en egen idé.":"Try an idea of your own."}</h3>
+          <p>{sv?"Skriv, klistra in eller ladda upp något i BudAI Playground.":"Write, paste or upload something in BudAI Playground."}</p>
         </div>
 
         <div className="neural-hud-bottom" role="progressbar" aria-label={sv?"Förlopp från signal till Playground":"Progress from signal to Playground"} aria-valuemin={0} aria-valuemax={100}>
-          <span>{sv?"IDÉ":"IDEA"}</span><div><i/></div><span>{sv?"PLAYGROUND":"PLAYGROUND"}</span>
+          <span>{sv?"IDÉ":"IDEA"}</span>
+          <div className="neural-progress-track" aria-hidden="true">
+            <i />
+            {BRAIN_STAGE_BOUNDARIES.slice(1, -1).map(beat => (
+              <span className="neural-progress-tick" key={beat} style={{ left: `${beat * 100}%` }} />
+            ))}
+          </div>
+          <span>PLAYGROUND</span>
         </div>
       </div>
     </section>

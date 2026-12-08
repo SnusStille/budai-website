@@ -18,5 +18,4 @@ export const ORIGINAL_BRAIN_STAGES = [
   },
 ];
 
-/** Original region-facing poses, reconstructed absolutely rather than damped deltas. */
-export const ORIGINAL_REGION_POSES = [[0,.12],[-Math.PI/2,.12],[0,.9],[Math.PI,.12]] as const;
+export const BRAIN_STAGE_BOUNDARIES = [0.09, 0.215, 0.34, 0.465, 0.6, 0.765] as const;

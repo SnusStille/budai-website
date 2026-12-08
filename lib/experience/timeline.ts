@@ -74,10 +74,20 @@ export function cameraAt(chapter: number, builderProgress: number, mobile = fals
   const c = clamp(chapter, 0, 6);
   const a = Math.min(5, Math.floor(c));
   const b = a + 1;
-  const k = smooth(c - a);
+  const phase = c - a;
+  const k = smooth(phase);
   const position = POSES[a].position.map((v, i) => lerp(v, POSES[b].position[i], k)) as CameraPose["position"];
   const target = POSES[a].target.map((v, i) => lerp(v, POSES[b].target[i], k)) as CameraPose["target"];
-  const builderWeight = Math.max(0, 1 - Math.abs(c - 4));
+  // Lead into each room on a shallow arc, then land exactly on its framing.
+  const arc = 16 * phase ** 2 * (1 - phase) ** 2 * (mobile ? 0.48 : 1);
+  if (a >= 2 && a < 5) {
+    const lift = a === 2 ? 0.45 : a === 3 ? 0.85 : 1.5;
+    position[1] += lift * arc;
+    position[2] -= 2.45 * arc;
+    target[0] += 2.1 * arc;
+    target[1] += 0.3 * arc;
+  }
+  const builderWeight = smooth(1 - Math.abs(c - 4));
   const p = smooth(builderProgress);
   position[0] -= (1.5 + p * 0.9) * builderWeight;
   position[1] -= p * 1.05 * builderWeight;
@@ -97,7 +107,7 @@ export function worldChapterAt({ chapter, departure = 0 }: Pick<JourneyFrame, "c
 }
 export function worldOpacityAt(frame: Pick<JourneyFrame, "chapter" | "departure" | "sections">) {
   const chapter = worldChapterAt(frame);
-  return chapter < 2.8 ? 0.95 * smooth((chapter - 2.05) / 0.75) : chapter > 4.6 ? 0.65 : 0.95;
+  return 0.95 * smooth((chapter - 2.05) / 0.75) - 0.30 * smooth((chapter - 4.48) / 0.52);
 }
 
 /** Footer is part of the existing final chapter, never another loading scene. */

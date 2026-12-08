@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS, INTRO_GUARD_MS, introBootstrap } from "../lib/experience/intro";
 import { cameraAt, CHAPTERS, journeyAt, worldChapterAt, worldOpacityAt } from "../lib/experience/timeline";
-import { brainCameraAt, brainFovAt, brainJourneyProgress, brainVisualAt, playgroundProjectionAt, BRAIN_STORY_ORIGIN } from "../lib/experience/brain";
+import { brainCameraAt, brainFovAt, brainJourneyProgress, brainStageWeight, brainVisualAt, playgroundProjectionAt, BRAIN_STORY_ORIGIN } from "../lib/experience/brain";
+import { BRAIN_STAGE_BOUNDARIES } from "../lib/experience/brain-story";
+import { SIGNAL_VERTICES, writePlaygroundSignal } from "../lib/experience/playground-signal";
 import { codeCharactersAt, CODE_LENGTH, EXAMPLE_SOURCE, tokenizeLine } from "../lib/experience/code";
 import { readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync as fsWrite } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -73,6 +75,14 @@ test("code reveal is deterministic, monotonic, bounded, and preserves every sour
     expect(pose).toEqual(brainCameraAt({kind:"journey",progress:p}));
     if(i>0) expect(pose.z).toBeLessThan(brainCameraAt({kind:"journey",progress:p-.01}).z);
   }
+  // The dolly carries forward speed through the interior shot changes.
+  for (const p of [0.15, 0.28, 0.4, 0.52, 0.66, 0.84]) {
+    const z = (progress: number) => brainCameraAt({ kind: "journey", progress }).z;
+    const before = (z(p) - z(p - 0.00001)) / 0.00001;
+    const after = (z(p + 0.00001) - z(p)) / 0.00001;
+    expect(before).toBeLessThan(-1);
+    expect(Math.abs(after - before)).toBeLessThan(0.01);
+  }
   expect(brainCameraAt({kind:"journey",progress:1}).z).toBeLessThan(-2);
   expect(brainJourneyProgress(2800,1000,2800,1000)).toBe(1);
   expect(brainJourneyProgress(500,1000,2800,1000)).toBe(0);
@@ -82,6 +92,8 @@ test("mobile brain uses one full-height target and a finite reversible perspecti
   const hero = brainFovAt({ kind:"intro", progress:0 }, 844, true);
   expect(hero).toBeGreaterThan(.87);
   expect(brainFovAt({ kind:"journey", progress:0, entry:0 },844,true)).toBe(1.28);
+  expect(brainFovAt({ kind:"intro", progress:1 },844,true)).toBe(brainFovAt({ kind:"hero", progress:0 },844,true));
+  expect(brainFovAt({ kind:"hero", progress:0 },844,true)).toBe(brainFovAt({ kind:"journey", progress:0 },844,true));
   expect(brainFovAt({ kind:"journey", progress:.5, entry:1 },844,true)).toBe(1.28);
   expect(brainFovAt({ kind:"journey", progress:.5, entry:1 },1000,false)).toBe(.87);
   expect(brainFovAt({ kind:"intro", progress:0 },1000,false)).toBe(.87);
@@ -100,6 +112,7 @@ test("world departure is reversible and its invisible landing state is genuinely
   const values = [0,.1,.5,.9,1].map(departure=>worldChapterAt({chapter:4,departure}));
   expect([...values].sort((a,b)=>a-b)).toEqual(values);
   expect([1,.9,.5,.1,0].map(departure=>worldChapterAt({chapter:4,departure})).reverse()).toEqual(values);
+  expect(Math.abs(worldOpacityAt({ chapter: 4.601, sections: {} }) - worldOpacityAt({ chapter: 4.599, sections: {} }))).toBeLessThan(0.004);
 });
 
 test("opening actually crosses the cortex and resolves into the continuous hero brain pose without branding morph",()=>{
@@ -135,6 +148,23 @@ test("DOM-to-world unprojection follows the actual projection matrix",async()=>{
   for(const x of [-.8,0,.7])for(const y of [-.6,0,.9]){
     const [a,b,z]=worldAtNdc(m,x,y,-8),w=-z;
     expect((m[0]*a)/w).toBeCloseTo(x,7);expect((m[5]*b)/w).toBeCloseTo(y,7);
+  }
+  const canvas = { left: 0, top: 0, width: 1440, height: 900 };
+  const toolbar = { left: 280, top: 520, width: 800, height: 48 };
+  const data = new Float32Array((SIGNAL_VERTICES + 1) * 7);
+  writePlaygroundSignal(data, m, canvas, toolbar, 0.501);
+  const y = data[SIGNAL_VERTICES * 7 + 1];
+  const endpoint = writePlaygroundSignal(data, m, canvas, toolbar, 0.502);
+  expect(data[SIGNAL_VERTICES * 7 + 1]).not.toBe(y);
+  writePlaygroundSignal(data, m, canvas, toolbar, 1);
+  endpoint.forEach((value, i) => expect(data[SIGNAL_VERTICES * 7 + i]).toBeCloseTo(value, 6));
+});
+
+test("the neural story passes focus between consecutive chapters without a dead zone", () => {
+  for (const p of [0.2, 0.215, 0.23, 0.33, 0.34, 0.35, 0.45, 0.465, 0.48, 0.59, 0.6, 0.61]) {
+    const weights = BRAIN_STAGE_BOUNDARIES.slice(1).map((_, index) => brainStageWeight(p, index));
+    expect(weights.reduce((sum, weight) => sum + weight, 0)).toBeCloseTo(1, 8);
+    expect(weights.filter(weight => weight > 0).length).toBeLessThanOrEqual(2);
   }
 });
 
