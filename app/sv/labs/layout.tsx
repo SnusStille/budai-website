@@ -1,5 +1,6 @@
 import "../../labs/labs.css";
 import "../../labs/demos.css";
+import "../../labs/studio.css";
 
 export default function SvLabsLayout({
   children,

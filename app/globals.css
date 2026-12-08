@@ -5,6 +5,7 @@
 :root {
   --font-jakarta: "Plus Jakarta Sans Variable";
   --font-jetbrains: "JetBrains Mono Variable";
+  --font-serif: "Cormorant Garamond Variable";
   /* Legacy palette — use design tokens above for new code */
   --bg: #05070e;
   --surface: #0a0d16;

@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowRight, FileText, Languages, Mail, Network, Pause, Play, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, FileText, Languages, Mail, Network, Pause, Play, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/ui/LanguageContext";
 import StockholmClock from "@/components/ui/StockholmClock";
@@ -65,7 +65,7 @@ export default function Hero() {
           {t.hero.badge}
         </div>
         <h1 id="hero-title" tabIndex={-1}>
-          <span>{t.hero.title1}</span>
+          <span>{t.hero.title1}</span>{" "}
           <span className="hero-title-accent">{t.hero.title2}</span>
         </h1>
         <p className="hero-description">{t.hero.subtitle}</p>
@@ -79,6 +79,13 @@ export default function Hero() {
             <ArrowRight size={16} />
           </a>
         </div>
+        <p className="hero-assurance">
+          <span><Check size={12} aria-hidden="true" />{sv ? "Inget konto behövs" : "No account needed"}</span>
+          <i aria-hidden="true" />
+          <span>{sv ? "Svenska + engelska" : "Swedish + English"}</span>
+          <i aria-hidden="true" />
+          <span>{sv ? "Gratis preview" : "Free preview"}</span>
+        </p>
         <div className="hero-utility-actions" role="group" aria-label={sv ? "Snabba genvägar" : "Quick actions"}>
           <a className="hero-contact" href={sv ? "/sv/contact" : "/contact"}>
             <Mail size={15} aria-hidden="true" />
@@ -118,6 +125,21 @@ export default function Hero() {
           <a href="#about" className="text-accent-cyan hover:text-white">Stilledev</a>
           <span> · </span>{sv ? "Sverige" : "Sweden"}
         </p>
+      </div>
+      <div className="hero-signal-card" aria-hidden="true">
+        <div className="hero-signal-card-top">
+          <span><i />LIVE SIGNAL</span>
+          <span>SV / EN</span>
+        </div>
+        <div className="hero-signal-card-body">
+          <span className="hero-signal-card-index">01—03</span>
+          <p>{sv ? "Från tanke till tydligt nästa steg." : "From first thought to clear next step."}</p>
+        </div>
+        <div className="hero-signal-card-bottom">
+          <span>{sv ? "SKRIV" : "WRITE"}</span>
+          <span>{sv ? "PLANERA" : "PLAN"}</span>
+          <span>{sv ? "BESLUTA" : "DECIDE"}</span>
+        </div>
       </div>
       <div className="hero-bottom">
         <span>

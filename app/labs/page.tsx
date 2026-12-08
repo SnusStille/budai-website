@@ -11,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const path = h.get("x-budai-path") === "/sv/labs" ? "/sv/labs" : "/labs";
   const canonical = `${siteUrl}${path}`;
   const title = sv
-    ? "Stilledev Labs — Från idé till färdig digital lösning"
-    : "Stilledev Labs — From idea to finished digital product";
+    ? "Stilledev Labs — Digitala upplevelser, produkter och experiment"
+    : "Stilledev Labs — Digital experiences, products and experiments";
   const description = sv
-    ? "Jag heter Oliver Stille och bygger hemsidor, webbappar, FiveM/Roblox-script och skräddarsydda digitala lösningar. Börja med att beskriv din idé – BudAI hjälper oss förstå omfattningen, sedan hör jag av mig personligen."
-    : "I'm Oliver Stille and I build websites, web apps, FiveM/Roblox scripts, and custom digital solutions. Start by describing your idea — BudAI helps us understand the scope, then I'll get in touch personally.";
+    ? "Utforska originalkoncept för webbplatser, produkter och digitala världar. Berätta sedan vad du vill bygga — BudAI hjälper dig att forma idén och Oliver tar det vidare."
+    : "Explore original concepts for websites, products and digital worlds. Then tell us what you want to build — BudAI helps shape the idea and Oliver takes it from there.";
   return {
     title: { absolute: title },
     description,

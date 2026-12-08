@@ -61,6 +61,7 @@ import {
   Settings2,
   ChevronDown,
   Command,
+  ArrowUpRight,
 } from "lucide-react";
 import PlaygroundArrival from "@/components/experience/PlaygroundArrival";
 import BudAIWordmark from "@/components/ui/BudAIWordmark";
@@ -702,6 +703,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
   const [listening, setListening] = useState(false);
   const [genMode, setGenMode] = useState(false);
   const [imageGenEnabled, setImageGenEnabled] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
   const [modelTier,setModelTier]=useState<"quality"|"fast"|"deep">("quality");
   const [modelOptions,setModelOptions]=useState<Array<{id:"quality"|"fast"|"deep";label:string}>>([{id:"quality",label:"Quality"}]);
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -897,6 +899,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
       .then((r) => r.json())
       .then((d) => {
         if (!cancelled) {
+          setAiConfigured(typeof d.aiConfigured === "boolean" ? d.aiConfigured : null);
           setImageGenEnabled(!!d.imageGeneration);
           if(Array.isArray(d.models)) {
             const options=d.models.filter((o:{id?:string})=>o&&["quality","fast","deep"].includes(o.id??"")).map((o:{id:"quality"|"fast"|"deep"})=>({id:o.id,label:o.id==="quality"?"Quality":o.id==="fast"?"Fast":"Deep"}));
@@ -1962,7 +1965,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
     if (window.scrollY !== y) window.scrollTo(0, y); // collapsing the textarea must not move the page
   };
 
-  const renderCapabilityCard = (c: (typeof caps)[number]) => (
+  const renderCapabilityCard = (c: (typeof caps)[number], index: number) => (
     <button
       key={c.title}
       type="button"
@@ -2002,6 +2005,8 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
         <span className="pg-capability-title">{c.title}</span>
         {"blurb" in c && c.blurb ? <span className="pg-capability-blurb">{c.blurb}</span> : null}
       </span>
+      <span className="pg-capability-index" aria-hidden="true">0{index + 1}</span>
+      <ArrowUpRight className="pg-capability-arrow" size={13} aria-hidden="true" />
     </button>
   );
 
@@ -2546,7 +2551,7 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                               <span className="pg-more-capabilities-icon" aria-hidden="true">{showMoreCapabilities ? "−" : "+"}</span>
                             </button>
                             <div id="pg-extra-capabilities" className="pg-capability-grid pg-capability-grid-secondary" hidden={!showMoreCapabilities}>
-                              {caps.slice(6).map(renderCapabilityCard)}
+                              {caps.slice(6).map((c, index) => renderCapabilityCard(c, index + 6))}
                             </div>
                           </>
                         )}
@@ -3247,13 +3252,17 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                     rows={1}
                     aria-label={lang === "sv" ? "Meddelande till BudAI" : "Message BudAI"}
                     placeholder={
-                      genMode
+                      aiConfigured === false
                         ? lang === "sv"
-                          ? "Beskriv bilden…"
-                          : "Describe the image…"
-                        : lang === "sv"
-                          ? "Skriv till BudAI…"
-                          : "Message BudAI…"
+                          ? "BudAI är inte ansluten på den här miljön…"
+                          : "BudAI isn’t connected in this environment…"
+                        : genMode
+                          ? lang === "sv"
+                            ? "Beskriv bilden…"
+                            : "Describe the image…"
+                          : lang === "sv"
+                            ? "Skriv till BudAI…"
+                            : "Message BudAI…"
                     }
                     disabled={busy}
                     className="pg-composer-input flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] text-[14px] text-white placeholder:text-muted/50 focus:outline-none focus:border-accent-cyan/30 resize-none min-h-[44px] max-h-[140px]"
@@ -3293,6 +3302,13 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                     </button>
                   )}
                 </form>
+                {aiConfigured === false && (
+                  <p role="status" className="pg-config-notice">
+                    {lang === "sv"
+                      ? "AI-providern saknas på servern. Lägg till ANTHROPIC_API_KEY och driftsätt igen."
+                      : "The AI provider isn’t configured on this server. Add ANTHROPIC_API_KEY and redeploy."}
+                  </p>
+                )}
                 {/* Footer hints — very subtle, single line */}
                 <div className="pg-composer-footer mt-1 flex items-center gap-3 text-[10px] text-muted/30 px-1">
                   {auth.isGuest && (
