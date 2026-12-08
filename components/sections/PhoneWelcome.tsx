@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import PhoneDesktopNotice from "@/components/sections/PhoneDesktopNotice";
 import { ArrowDown, ArrowUpRight, Sparkles } from "lucide-react";
 import AIPlayground from "@/components/sections/AIPlayground";
-import { BudAIWordmark } from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import { useLang } from "@/components/ui/LanguageContext";
 
 /** A small-screen home for the actual Playground; the rest of the site stays desktop-first. */
@@ -36,7 +36,7 @@ export default function PhoneWelcome({ normalizeLanguagePath = false }: { normal
     <>
     <div className="phone-welcome" inert={noticeOpen}>
       <header className="phone-header">
-        <div className="phone-brand"><BudAIWordmark size="sm" /><span>by Stilledev</span></div>
+        <div className="phone-brand"><StilledevBrandLockup size="sm" variant="dark" /></div>
         <div className="phone-languages" role="group" aria-label={sv ? "Välj språk" : "Choose language"}>
           <button type="button" onClick={() => changeLanguage("sv")} aria-pressed={sv}>SV</button>
           <button type="button" onClick={() => changeLanguage("en")} aria-pressed={!sv}>EN</button>

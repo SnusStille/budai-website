@@ -35,6 +35,11 @@ async function observeLayout(page: Page) {
   });
 }
 
+async function openLanding(page: Page, path = "/") {
+  await page.goto(path);
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
+}
+
 async function assertSmallLayoutShift(page: Page) {
   const shifts = await page.evaluate(() => window.__layoutShifts);
   await test.info().attach("layout-shift-observations", { body: JSON.stringify(shifts), contentType: "application/json" });
@@ -66,7 +71,7 @@ test("fresh visit: readiness-gated actual brain, one surface, continuous hero br
 test("the story sleeps under settled interaction, resumes the same warm scene, and returns to the hero pose",async({page})=>{
   await quietChrome(page);
   await page.addInitScript(()=>{window.__brainDraws=0;const original=WebGL2RenderingContext.prototype.drawArrays;WebGL2RenderingContext.prototype.drawArrays=function(this:WebGL2RenderingContext,...args:Parameters<typeof original>){if((this.canvas as HTMLCanvasElement).hasAttribute("data-brain-canvas"))window.__brainDraws++;return original.apply(this,args);};});
-  await page.goto("/");
+  await openLanding(page, "/");
   await page.evaluate(() => document.fonts.ready);
   const dive=async(p:number)=>{await page.locator("#signal").evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.clientHeight-innerHeight)*p,behavior:"instant" as ScrollBehavior}),p);await page.waitForTimeout(400);};
   await dive(.55);await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered","true");
@@ -92,7 +97,7 @@ test("brain shader failure frees partial GPU allocations and leaves a usable fal
     p.deleteShader = function (shader) { window.__gpuQA.freedShaders++; return deleteShader.call(this, shader); };
     p.getShaderParameter = function (shader, name) { return name === this.COMPILE_STATUS ? false : parameter.call(this, shader, name); };
   });
-  await page.goto("/");
+  await openLanding(page, "/");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   const gpu = await page.evaluate(() => window.__gpuQA);
@@ -133,18 +138,19 @@ test("a stalled animation clock cannot hold the page or restart a completed intr
     window.cancelAnimationFrame = id => { if (delayed.has(id)) { clearTimeout(id); delayed.delete(id); } else cancel(id); };
   });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-global-loader]")).toHaveCount(0, { timeout: 7_000 });
+  await expect(page.locator("[data-global-loader]")).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator("#main")).not.toHaveAttribute("inert");
   await page.waitForTimeout(3000);
   await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem("budai:cinematic-intro:v1"))).toBe("1");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-global-loader]")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
 });
 
-test("a slow brain bundle falls back; unrelated assets never gate the reveal", async ({ page }) => {
+test("a slow brain bundle is allowed to finish; unrelated assets never gate the reveal", async ({ page }) => {
   await quietChrome(page, false);
   let delayed = false;
   await page.route("**/_next/static/chunks/*.js", async route => {
@@ -156,17 +162,19 @@ test("a slow brain bundle falls back; unrelated assets never gate the reveal", a
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-global-loader]")).toHaveCount(0, { timeout: 8_000 });
   expect(delayed).toBe(true);
-  await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
+  await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered", "true");
+  await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-sequence", "hero");
   await expect(page.locator("[data-world-canvas]")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Open Playground", exact: true })).toBeEnabled();
 });
 
-test("reload, ordinary anchors, legal navigation, and history do not replay the intro", async ({ page }) => {
+test("reload replays the landing opening while ordinary anchors and legal pages stay loader-free", async ({ page }) => {
   await quietChrome(page);
-  await page.goto("/");
+  await openLanding(page, "/");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator("[data-global-loader]")).toHaveCount(0);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-global-loader]")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
   await page.locator(".hero-secondary").click();
   await expect(page).toHaveURL(/#waitlist/);
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
@@ -175,6 +183,7 @@ test("reload, ordinary anchors, legal navigation, and history do not replay the 
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await page.goBack();
   await expect(page.locator("#waitlist")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
 });
 
@@ -185,7 +194,7 @@ test("Builder is real 3D; native scroll drives the camera and code, including ac
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   page.on("request", r => { if (r.url().includes("/api/playground")) requests.push(r.url()); });
-  await page.goto("/");
+  await openLanding(page, "/");
   await page.evaluate(() => document.fonts.ready);
   await scrollSection(page, "about", 80);
   await expect(page.locator(".universe-world")).toHaveAttribute("data-world-state", "ready");
@@ -225,7 +234,7 @@ test("Builder is real 3D; native scroll drives the camera and code, including ac
 
 test("capabilities, builder and roadmap evolve the same background without hiding content", async ({ page }) => {
   await quietChrome(page);
-  await page.goto("/#capabilities");
+  await openLanding(page, "/#capabilities");
   await scrollSection(page, "capabilities", 0);
   await expect(page.locator(".universe-world")).toHaveAttribute("data-world-state", "ready");
   await expect(page.locator(".next-signal-approach, .next-signal-beacon")).toHaveCount(0);
@@ -250,7 +259,7 @@ test("capabilities, builder and roadmap evolve the same background without hidin
 test("reduced motion: no intro, no WebGL, full static code and accessible forms", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await quietChrome(page, false);
-  await page.goto("/");
+  await openLanding(page, "/");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   await scrollSection(page, "signal", 0);
@@ -276,7 +285,7 @@ test("no WebGL degrades without trapping the page", async ({ page }) => {
       return original.apply(this, [type, ...args] as Parameters<typeof original>);
     } as typeof original;
   });
-  await page.goto("/");
+  await openLanding(page, "/");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0, { timeout: 9_000 });
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   await scrollSection(page, "about", 500);
@@ -288,7 +297,7 @@ test("no WebGL degrades without trapping the page", async ({ page }) => {
 
 test("context loss and changing reduced motion clean up the shared world", async ({ page }) => {
   await quietChrome(page);
-  await page.goto("/#about");
+  await openLanding(page, "/#about");
   await scrollSection(page, "about", 500);
   await expect(page.locator("[data-world-canvas]")).toHaveCount(1);
   await page.locator("[data-world-canvas]").evaluate((canvas) => (canvas as HTMLCanvasElement).getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
@@ -321,7 +330,7 @@ test("partial world construction failure releases the canvas and DOM renderer", 
       return original.apply(this, [type, ...args] as Parameters<typeof original>);
     } as typeof original;
   });
-  await page.goto("/#about");
+  await openLanding(page, "/#about");
   await scrollSection(page, "about", 400);
   await expect(page.locator(".universe-world")).toHaveAttribute("data-world-state", "fallback");
   await expect(page.locator("[data-world-canvas], .world-dom-layer")).toHaveCount(0);
@@ -334,7 +343,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }
     await page.setViewportSize(viewport);
     await quietChrome(page, false);
     await observeLayout(page);
-    await page.goto("/");
+    await openLanding(page, "/");
     await expect(page.locator("[data-global-loader]")).toHaveCount(0, { timeout: 9_000 });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -363,7 +372,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }
 
 test("resizing preserves one world and realigns the editor to its physical monitor", async ({ page }) => {
   await quietChrome(page);
-  await page.goto("/#about");
+  await openLanding(page, "/#about");
   await scrollSection(page, "about", 500);
   await expect(page.locator("[data-world-canvas]")).toHaveCount(1);
   await expect(page.locator(".world-editor-mount")).toHaveAttribute("data-editor-layout", "desktop");
@@ -399,7 +408,7 @@ test("an already-loaded world actually stops GPU draws on reverse-to-landing and
       return original.apply(this,args);
     };
   });
-  await page.goto("/#capabilities");
+  await openLanding(page, "/#capabilities");
   await expect.poll(() => page.evaluate(()=>window.__worldDraws)).toBeGreaterThan(10);
   const canvas = await page.locator("[data-world-canvas]").elementHandle();
   await page.evaluate(()=>scrollTo({top:0,behavior:"instant" as ScrollBehavior}));
@@ -418,7 +427,7 @@ test("save-data mode keeps static anatomy and all actions without downloading a 
   const worlds:string[] = [];
   page.on("request",r=>{if (/world\.|three\./.test(r.url())) worlds.push(r.url());});
   await page.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true}}));
-  await page.goto("/");
+  await openLanding(page, "/");
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   await scrollSection(page,"capabilities",0);

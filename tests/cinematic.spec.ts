@@ -9,6 +9,10 @@ async function prepare(page: Page, intro = false) {
     if (!intro) sessionStorage.setItem("budai:cinematic-intro:v1", "1");
   }, { intro });
 }
+async function openLanding(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
+}
 async function move(page: Page, selector: string, amount = 0) {
   await page.locator(selector).evaluate((el, offset) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + offset, behavior: "instant" as ScrollBehavior }), amount);
   await page.waitForTimeout(450);
@@ -23,7 +27,7 @@ test("restored neural journey is after landing and before the REAL Playground; o
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-  await page.goto("/#signal");
+  await openLanding(page, "/#signal");
   const brain = page.locator("[data-brain-canvas]");
   await expect(brain).toHaveAttribute("data-rendered", "true");
   await expect(brain).toHaveCount(1);
@@ -78,7 +82,7 @@ test("restored neural journey is after landing and before the REAL Playground; o
 
 test("one sparse information register organises six capabilities and three accurate access levels", async ({ page }) => {
   await prepare(page);
-  await page.goto("/");
+  await openLanding(page, "/");
   await page.evaluate(() => document.fonts.ready);
   await move(page, "[data-capability-system]", 180);
   await expect(page.locator("html")).toHaveAttribute("data-world-state", "ready");
@@ -125,7 +129,7 @@ test("one sparse information register organises six capabilities and three accur
 
 test("scrolling past Playground into Capabilities is smooth, pre-warmed, and free of back-and-forth jumps", async ({ page }) => {
   await prepare(page);
-  await page.goto("/");
+  await openLanding(page, "/");
   await page.locator("#capabilities").scrollIntoViewIfNeeded();
   await page.waitForTimeout(450);
   // WorldStage pre-warms in the Playground and reports ready after the first visible frame.
@@ -163,7 +167,7 @@ test("scrolling past Playground into Capabilities is smooth, pre-warmed, and fre
 
 test("05 / THE NEXT SIGNAL standalone section remains removed while early-access waitlist form and 05 Roadmap work cleanly", async ({ page }) => {
   await prepare(page);
-  await page.goto("/#waitlist");
+  await openLanding(page, "/#waitlist");
   await expect(page.locator(".next-signal-approach, .next-signal-beacon")).toHaveCount(0);
   await expect(page.getByText("05 / THE NEXT SIGNAL", { exact: false })).toHaveCount(0);
   await expect(page.locator("#roadmap")).toContainText("05 / THE SYSTEM EVOLVES");

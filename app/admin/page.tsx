@@ -12,7 +12,7 @@ import UserTable from "@/components/admin/UserTable";
 import ActivityChart, { type SeriesPoint } from "@/components/admin/ActivityChart";
 import AdminInbox from "@/components/admin/AdminInbox";
 import SystemTerminal from "@/components/admin/SystemTerminal";
-import BudAILogo from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import LabsProjects from "@/components/admin/LabsProjects";
 import Link from "next/link";
 import { getWaitlistUsers, getWaitlistStats } from "@/lib/data";
@@ -118,7 +118,7 @@ export default function AdminPage(){
   if(!authenticated) return (
     <main id="main" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-background px-4 text-white">
       <form onSubmit={handleLogin} className="w-full max-w-sm rounded-3xl border border-white/[0.08] bg-white/[0.02] p-7" aria-label="Admin login">
-        <div className="mb-5 flex items-center gap-3"><BudAILogo size="sm" animated/><div><h1 className="font-bold">Stilledev Control Center</h1><p className="text-xs text-muted">Admin Panel 2.0 · Owner access only</p></div></div>
+        <div className="mb-5 flex items-center gap-3"><StilledevBrandLockup size="sm" animated variant="dark"/><div><h1 className="font-bold">Stilledev Control Center</h1><p className="text-xs text-muted">Admin Panel 2.0 · Owner access only</p></div></div>
         <label className="mb-1.5 block text-sm text-white/80" htmlFor="admin-password">Admin password</label>
         <div className="relative"><Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"/><input id="admin-password" type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your key" className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-11 text-white placeholder:text-muted focus:border-accent-cyan/40 focus:outline-none" autoComplete="current-password"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted hover:text-white">{showPassword?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div>
         {hint&&<p className={`mt-3 rounded-lg px-3 py-2 text-xs ${error?"border border-red-400/25 bg-red-400/10 text-red-200":"text-muted"}`} role={error?"alert":"status"}>{hint}</p>}
@@ -147,7 +147,7 @@ export default function AdminPage(){
 
       {/* Sidebar */}
       <aside className="fixed left-0 top-0 z-40 hidden h-full w-64 flex-col border-r border-white/[0.08] bg-[#07070e] lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-white/[0.08] p-5"><BudAILogo size="sm" animated/><div><p className="text-sm font-bold leading-tight">Stilledev</p><p className="font-mono text-[10px] text-muted">Control Center 2.0</p></div></div>
+        <div className="flex items-center gap-2.5 border-b border-white/[0.08] p-5"><StilledevBrandLockup size="sm" animated variant="dark"/><div><p className="text-sm font-bold leading-tight">Control Center</p><p className="font-mono text-[10px] text-muted">Control Center 2.0</p></div></div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin sections">{NAV.map(item=>{
           const cls=`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${section===item.id?"border-accent-cyan/20 bg-accent-cyan/10 text-accent-cyan":"border-transparent text-muted hover:bg-white/5 hover:text-white"}`;
           if (item.href) {
@@ -162,7 +162,7 @@ export default function AdminPage(){
 
       {/* Mobile bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-white/[0.08] bg-[#07070e]/95 px-4 backdrop-blur lg:hidden">
-        <span className="flex items-center gap-2 text-sm font-bold"><BudAILogo size="xs" animated/> Stilledev Admin</span>
+        <span className="flex items-center gap-2 text-sm font-bold"><StilledevBrandLockup size="xs" animated variant="dark"/> Admin</span>
         <div className="flex items-center gap-1"><button type="button" onClick={()=>setPalette(true)} className="rounded-lg p-2 hover:bg-white/5" aria-label="Search"><Search className="h-5 w-5"/></button><button type="button" onClick={()=>setMobileOpen(v=>!v)} className="rounded-lg p-2 hover:bg-white/5" aria-label="Toggle menu" aria-expanded={mobileOpen}>{mobileOpen?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</button></div>
       </div>
       {mobileOpen&&(<nav className="fixed inset-x-0 top-14 z-30 space-y-1 border-b border-white/[0.08] bg-[#07070e] p-3 lg:hidden" aria-label="Admin sections mobile">{NAV.map(item=>(<button key={item.id} type="button" onClick={()=>{setSection(item.id);setMobileOpen(false);}} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm text-white/85 hover:bg-white/5"><item.icon className="h-4 w-4"/>{item.label}</button>))}<button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-muted"><LogOut className="h-4 w-4"/>Sign out</button></nav>)}

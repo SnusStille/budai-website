@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
-import BudAILogo from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 
 export default function LabsBriefHero() {
   const { lang } = useLang();
@@ -11,8 +11,7 @@ export default function LabsBriefHero() {
   return (
     <div className="labs-brief-hero">
       <div className="labs-brief-identity">
-        <BudAILogo size="xs" animated={false} variant="light" />
-        <span>{sv ? "Stilledev Labs" : "Stilledev Labs"}</span>
+        <StilledevBrandLockup size="xs" variant="dark" />
         <i aria-hidden="true" />
         <span>{sv ? "Projektstudio" : "Project studio"}</span>
       </div>

@@ -39,6 +39,7 @@ test("the film is launched only from the landing CTA in a clean portrait dialog"
     body: "<!doctype html><title>Mock Streamable player</title><body>Embed test</body>",
   }));
   const response = await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done", { timeout: 15_000 });
   const csp = response?.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("frame-src 'self' https://streamable.com");
 

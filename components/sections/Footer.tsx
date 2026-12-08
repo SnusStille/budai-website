@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Github, Linkedin, Mail, ArrowUpRight, Share2 } from "lucide-react";
 import {subscribeJourney} from "@/lib/experience/scroll";
-import { BudAIWordmark } from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import { useLang } from "@/components/ui/LanguageContext";
 import { CONTACT_MAILTO } from "@/lib/contact";
 
@@ -96,7 +96,7 @@ export default function Footer() {
         <div className="site-footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
           <div className="lg:col-span-2">
             <Link href={lang === "sv" ? "/sv" : "/"} aria-label={lang === "sv" ? "BudAI startsida" : "BudAI home"} className="flex items-center gap-3 mb-5 group">
-              <BudAIWordmark size="md" animated={false} variant="light" />
+              <StilledevBrandLockup size="md" variant="dark" />
             </Link>
             <p className="text-sm text-muted leading-relaxed max-w-sm mb-6">
               {lang === "sv"

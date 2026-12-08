@@ -3,8 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, BarChart3, Settings, LogOut, Terminal, Menu, X, KeyRound } from "lucide-react";
-import BudAIWordmark from "@/components/ui/BudAIWordmark";
-import BudAILogo from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 
 const NAV_ITEMS = [
   { id: "dashboard", icon: BarChart3, label: "Dashboard" },
@@ -64,13 +63,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <aside className="w-64 min-h-screen border-r border-white/[0.08] bg-[#07070e] fixed left-0 top-0 hidden lg:flex flex-col">
           <div className="p-5 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">
-              <BudAILogo size="sm" animated />
-              <div>
-                <div className="font-bold text-sm leading-tight">
-                  <BudAIWordmark />
-                </div>
-                <div className="text-[10px] text-muted font-mono">Control Center</div>
-              </div>
+              <StilledevBrandLockup size="sm" animated variant="dark" />
+              <div className="text-[10px] text-muted font-mono">Control Center</div>
             </div>
           </div>
 
@@ -120,10 +114,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
         <div className="lg:hidden fixed top-0 left-0 right-0 z-40 border-b border-white/[0.08] bg-[#07070e]/95 backdrop-blur-xl flex items-center justify-between px-4 h-14">
           <div className="flex items-center gap-2.5">
-            <BudAILogo size="xs" animated />
-            <span className="font-bold text-sm">
-              <BudAIWordmark /> Admin
-            </span>
+            <StilledevBrandLockup size="xs" animated variant="dark" />
+            <span className="font-bold text-sm">Admin</span>
           </div>
           <button
             type="button"

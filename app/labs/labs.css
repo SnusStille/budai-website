@@ -44,7 +44,6 @@
 body:has([data-labs-root]) {
   background: var(--labs-bg);
   color: var(--labs-text);
-  overscroll-behavior-y: none;
 }
 
 [data-labs-root] {
@@ -71,7 +70,7 @@ body:has([data-labs-root]) {
   color: var(--labs-text);
   font-family: var(--labs-font-stack);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding-top: var(--labs-header-height);
   transition: opacity 0.28s ease, transform 0.28s ease;
 }
@@ -4041,7 +4040,7 @@ body:has([data-labs-root]) {
 .labs-footer-breakout {
   margin: 0 calc(50% - 50vw);
   width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ── 3D-ish animated background ──
@@ -8216,13 +8215,14 @@ body:has([data-labs-root]) {
   color: rgba(255,255,255,0.3);
 }
 
-/* Fix scroll lock / overscroll */
+/* The document is the only vertical scroll owner. `clip` contains decorative
+   horizontal overflow without creating a nested scrolling box. */
 body:has([data-labs-root]) {
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
+  overflow-x: clip;
 }
 .labs-container {
-  overscroll-behavior-y: contain;
+  overflow-x: clip;
+  overscroll-behavior-y: auto;
 }
 
 /* ── Labs/BudAI switcher + wordmark — now driven by shared design system in globals.css (.labs-switcher, .platform-wordmark) ── */
@@ -10048,14 +10048,17 @@ body:has([data-labs-root]) {
   .labs-header-left { gap: 4px; min-width: 0; }
   .labs-header-right { gap: 2px; }
   .labs-header .platform-wordmark { padding-inline: 2px; }
+  .labs-header [data-stilledev-brand] { gap: 6px; }
+  .labs-header [data-stilledev-brand] [data-budai-mark] { width: 22px !important; height: 22px !important; }
+  .labs-header [data-stilledev-wordmark] > span:first-child { font-size: 12px !important; }
   .labs-header .labs-switcher { margin-left: 2px; }
-  .labs-header .labs-switcher-btn { padding-inline: 7px; }
+  .labs-header .labs-switcher-btn { padding-inline: 6px; }
+  .labs-header .labs-switcher-btn svg { display: none; }
   /* Labs already exposes feedback in its footer; do not cover the composer on phones. */
   .labs-container .feedback-launcher { display: none !important; }
 }
 @media (max-width: 380px) {
-  .labs-header .labs-switcher-btn svg { display: none; }
-  .labs-header .labs-switcher-btn { padding-inline: 7px; font-size: 11px; }
+  .labs-header .labs-switcher { display: none; }
   .labs-header .platform-icon-btn { width: 28px; }
 }
 

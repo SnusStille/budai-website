@@ -35,7 +35,7 @@ export default function StilledevWordmark({
   const suffixColor = variant === "light" ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.55)";
 
   return (
-    <span className={`inline-flex flex-col leading-none ${className}`}>
+    <span className={`inline-flex flex-col leading-none ${className}`} data-stilledev-wordmark>
       <span
         className="font-semibold tracking-tight"
         style={{ fontSize: px, color: baseColor, letterSpacing: "-0.035em", fontFamily: STILLEDEV_TYPE.family }}

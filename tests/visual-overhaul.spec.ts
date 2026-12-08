@@ -41,7 +41,7 @@ test("the landing restores the brain without the rejected value or portfolio blo
   await expect(page.locator(".value-rail-item, .labs-bridge, .signal-system")).toHaveCount(0);
   await expect(page.locator("[data-brain-journey]")).toBeVisible();
   await expect(page.locator(".original-brain-stage")).toHaveCount(5);
-  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
+  await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
   await expect(page.locator(".founder-interlude")).toContainText("Oliver Stille");
   await expect(page.locator(".founder-interlude")).toContainText("Founder of Stilledev");
   await expect(page.locator(".founder-interlude")).toContainText("Building digital products, AI solutions and intelligent software.");

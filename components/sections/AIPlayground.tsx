@@ -64,8 +64,8 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import PlaygroundArrival from "@/components/experience/PlaygroundArrival";
-import BudAIWordmark from "@/components/ui/BudAIWordmark";
 import BudAILogo from "@/components/ui/BudAILogo";
+import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import AssistantMark from "@/components/ui/AssistantMark";
 import { useLang } from "@/components/ui/LanguageContext";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -2238,10 +2238,9 @@ export default function AIPlayground({ phoneOnly = false }: { phoneOnly?: boolea
                   >
                     <PanelLeft className="w-4 h-4" />
                   </button>
-                  <BudAILogo size="xs" animated mode={activity !== "idle" ? "thinking" : "idle"} />
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
-                      <BudAIWordmark />
+                      <StilledevBrandLockup size="xs" animated mode={activity !== "idle" ? "thinking" : "idle"} variant="dark" />
                       <span
                         data-phone-guest-status={phoneOnly || undefined}
                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md border ${

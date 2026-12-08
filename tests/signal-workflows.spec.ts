@@ -7,7 +7,8 @@ async function chooseLanguage(page: Page, language: "English" | "Svenska") {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem("budai_intro_seen", "1"); });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => { localStorage.setItem("budai-cookies", "declined"); });
 });
 
 test("visible suggestion cards prefill without an AI request, in both languages", async ({ page }) => {
