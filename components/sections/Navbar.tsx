@@ -212,7 +212,7 @@ export default function Navbar() {
 
           {/* RIGHT column: bell + lang + CTA (no nav links here) */}
           <div className="platform-topbar-right">
-            <a href={CONTACT_MAILTO} className="platform-contact-link hidden sm:inline-flex" aria-label="Email Stilledev at info@stilledev.se">
+            <a href={CONTACT_MAILTO} className="platform-contact-link" aria-label="Email Stilledev at info@stilledev.se">
               <Mail size={14} aria-hidden="true" /><span>info@stilledev.se</span>
             </a>
             <button

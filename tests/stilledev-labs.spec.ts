@@ -124,7 +124,7 @@ test("Labs reduced-motion entry keeps a stable hydrated tree", async ({ page }) 
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto("/labs");
   await expect(page.locator(".labs-route-template")).toBeVisible();
-  await expect(page.locator(".labs-work-card")).toHaveCount(8);
+  await expect(page.locator(".labs-work-card")).toHaveCount(10);
   await page.getByRole("button", { name: "Get help with a brief" }).click();
   await expect(page.locator(".labs-textarea")).toBeVisible();
   expect(errors.join("\n")).not.toContain("#418");
@@ -142,7 +142,7 @@ test("Labs is mobile-responsive", async ({ browser }) => {
   await quiet(page);
   await page.goto("/sv/labs");
   await expect(page.locator(".labs-container")).toBeVisible();
-  await expect(page.locator(".labs-work-card")).toHaveCount(8);
+  await expect(page.locator(".labs-work-card")).toHaveCount(10);
   await page.getByRole("button", { name: "Få hjälp med briefen" }).click();
   await expect(page.locator(".labs-textarea")).toBeVisible();
   for (const width of [320, 360, 390]) {
@@ -177,13 +177,13 @@ test("Labs API routes exist and respond properly", async ({ request }) => {
   }
 });
 
-test("Labs presents eight original concepts in an asymmetric portfolio", async ({ page }) => {
+test("Labs presents ten original concepts in an asymmetric portfolio", async ({ page }) => {
   await quiet(page);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/labs");
-  await expect(page.locator(".labs-work-card")).toHaveCount(8);
-  await expect(page.locator(".labs-work-cell--wide")).toHaveCount(2);
+  await expect(page.locator(".labs-work-card")).toHaveCount(10);
+  await expect(page.locator(".labs-work-cell--wide")).toHaveCount(3);
   await expect(page.locator(".labs-work-card-status").first()).toHaveText("Concept");
   await expect(page.locator(".labs-work-note")).toContainText("do not represent completed client work");
   await page.locator("#work").scrollIntoViewIfNeeded();
@@ -191,7 +191,7 @@ test("Labs presents eight original concepts in an asymmetric portfolio", async (
 
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-  await expect(page.locator(".labs-work-card")).toHaveCount(8);
+  await expect(page.locator(".labs-work-card")).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 
@@ -202,6 +202,8 @@ test("a concept opens a bilingual case study and hands a prefilled brief back to
   await expect(page.locator(".labs-case-stamp")).toContainText("CONCEPT");
   await expect(page.locator(".labs-case-disclaimer")).toContainText("not a completed client project");
   await expect(page.locator(".labs-case-feature")).toHaveCount(3);
+  await expect(page.locator(".labs-interface-preview")).toBeVisible();
+  await expect(page.locator(".labs-interface-caption")).toContainText("not a live product");
   await expect(page.getByRole("link", { name: "Email about this project" })).toHaveAttribute("href", /^mailto:info@stilledev\.se\?subject=Aether/);
   await page.getByRole("link", { name: "Or get help shaping a brief" }).click();
   await expect(page).toHaveURL(/\/labs\?idea=/);
@@ -220,5 +222,44 @@ test("contact is consistently available from both landing pages and case studies
     await expect(page.locator(".platform-topbar, .labs-header").getByRole("link", { name: "Email Stilledev at info@stilledev.se" })).toHaveAttribute("href", "mailto:info@stilledev.se");
     const footer = page.locator("footer");
     await expect(footer.locator("a[href='mailto:info@stilledev.se']").first()).toBeAttached();
+  }
+});
+
+test("portfolio filters reveal the right competencies without leaving the page", async ({ page }) => {
+  await quiet(page);
+  await page.goto("/labs");
+  const filters = page.locator(".labs-work-filters");
+  await filters.getByRole("button", { name: /Digital products/ }).click();
+  await expect(page.locator(".labs-work-card")).toHaveCount(3);
+  await expect(page.locator(".labs-work-card-caption strong")).toHaveText(["Nodal", "Pulse", "Vela"]);
+  await filters.getByRole("button", { name: /Websites/ }).click();
+  await expect(page.locator(".labs-work-card")).toHaveCount(4);
+  await expect(page.locator(".labs-work-card-caption strong")).toHaveText(["Maison", "Forma", "Objet", "North"]);
+  await filters.getByRole("button", { name: /All work/ }).click();
+  await expect(page.locator(".labs-work-card")).toHaveCount(10);
+});
+
+test("every concept has a bilingual case page with an honest interface study", async ({ request }) => {
+  const slugs = ["aether", "maison", "nodal", "forma", "objet", "monolith", "pulse", "signal", "north", "vela"];
+  for (const slug of slugs) {
+    for (const prefix of ["", "/sv"]) {
+      const response = await request.get(`${prefix}/labs/work/${slug}`);
+      expect(response.status(), `${prefix}/labs/work/${slug}`).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(prefix ? "Gränssnittsstudie" : "Interface study");
+      expect(html).toContain(prefix ? "inte en liveprodukt" : "not a live product");
+    }
+  }
+});
+
+test("mobile topbars keep direct contact visible without horizontal overflow", async ({ page }) => {
+  await quiet(page);
+  for (const path of ["/", "/sv", "/labs", "/sv/labs"]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const contact = page.locator(".platform-topbar, .labs-header").getByRole("link", { name: "Email Stilledev at info@stilledev.se" });
+    await expect(contact).toBeVisible();
+    await expect(contact).toHaveAttribute("href", "mailto:info@stilledev.se");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
 });

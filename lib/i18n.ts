@@ -15,7 +15,7 @@ export const translations = {
       developedBy: "Utvecklad av",
     },
     hero: {
-      badge: "AI-arbetsyta · byggd i Sverige",
+      badge: "BudAI · vår AI-arbetsyta",
       title1: "Ge plats åt",
       title2: "det viktiga.",
       titleAccent: "Sverige",
@@ -118,7 +118,7 @@ export const translations = {
       developedBy: "Developed by",
     },
     hero: {
-      badge: "The Swedish AI workspace",
+      badge: "BudAI · our AI workspace",
       title1: "Make room for",
       title2: "what matters.",
       titleAccent: "Sweden",

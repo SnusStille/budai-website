@@ -270,7 +270,9 @@ export default function LabsChat() {
     if (!anchor) return;
     const rect = anchor.getBoundingClientRect();
     const absoluteTop = rect.top + window.scrollY;
-    const target = Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
+    const target = window.innerWidth <= 860
+      ? Math.max(0, absoluteTop - window.innerHeight / 2 + rect.height / 2)
+      : Math.max(0, absoluteTop - window.innerHeight + rect.height + 12);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastProgrammaticScrollRef.current = performance.now();
     window.scrollTo({ top: target, behavior: reduced ? "auto" : behavior });
@@ -286,12 +288,14 @@ export default function LabsChat() {
     }
   }, [scrollComposerIntoView]);
 
-  // Scroll to bottom when new message is added (complete message, not every token)
+  // Scroll to bottom when new message is added (complete message, not every token).
+  // On mobile, centering the composer keeps it reachable above the keyboard;
+  // the scroll handler's bottom test should not treat that centered position as intent to leave.
   useEffect(() => {
     if (messages.length > 0) {
       const lastMsg = messages[messages.length - 1];
-      // Smooth scroll on new user message; instant on final assistant message
       const isUser = lastMsg.role === "user";
+      isAtBottomRef.current = true;
       maybeScrollToBottom(isUser ? "smooth" : "auto");
     }
   // Only react when message count changes, not content updates during streaming
@@ -834,9 +838,12 @@ export default function LabsChat() {
     setIsStreaming(true);
     isStreamingRef.current = true;
     setStreamingCursor(true);
-    // When user sends a message, force scroll to bottom for the response
+    // Leaving the long-form portfolio restores the compact chat viewport.
+    // Scroll once after React has committed the welcome content away from the tree.
     justSentRef.current = true;
+    userScrollingRef.current = false;
     isAtBottomRef.current = true;
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollComposerIntoView("auto")));
 
     const assistantMsg: Message = { role: "assistant", content: "" };
     setMessages((prev) => [...prev, assistantMsg]);

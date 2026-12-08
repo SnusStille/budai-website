@@ -19,8 +19,8 @@ export default function StudioInquiry({ onStartBrief }: { onStartBrief: () => vo
         <div className="labs-studio-contact-copy">
           <span className="labs-studio-kicker"><i aria-hidden="true" />{sv ? "Nästa steg" : "Next step"}</span>
           <h2 id="studio-contact-title">
-            {sv ? "Vad vill du bygga?" : "What do you want to build?"}
-            <em>{sv ? "Låt oss börja där." : "Let’s start there."}</em>
+            {sv ? "Har du något i tankarna?" : "Have something in mind?"}
+            <em>{sv ? "Låt oss bygga något meningsfullt." : "Let’s build something meaningful."}</em>
           </h2>
           <p>
             {sv

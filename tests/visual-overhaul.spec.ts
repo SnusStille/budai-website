@@ -81,6 +81,7 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
     body: 'Berätta vem som ska använda tjänsten.\u0000{"conversationId":"00000000-0000-0000-0000-000000000001","done":true}',
   }));
   await page.goto("/sv/labs");
+  await page.getByRole("button", { name: "Få hjälp med briefen" }).click();
   const input = page.locator(".labs-textarea");
   await expect(input).toBeInViewport();
   await input.fill("Jag vill bygga en bokningsapp.");
@@ -192,7 +193,10 @@ test("Labs hydrates cleanly in both languages on a phone", async ({ page }) => {
   page.on("pageerror", error => errors.push(error.message));
   for (const path of ["/labs", "/sv/labs"]) {
     await page.goto(path);
+    await expect(page.locator(".labs-work-card")).toHaveCount(10);
+    await page.locator("#studio-contact").getByRole("button").click();
     await expect(page.locator(".labs-textarea")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(errors).toEqual([]);
 });
