@@ -18,9 +18,10 @@ test("one living Confluence identity reaches the real UI, installed icons and bo
   expect(words.length).toBeGreaterThanOrEqual(1);
   expect(new Set(words)).toEqual(new Set(["BudAI"]));
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
-  await expect(page.locator(".platform-topbar .platform-wordmark")).toContainText("Stilledev");
-  // Stilledev keeps its independent typographic lockup beside the BudAI product mark.
-  await expect(page.locator("footer").getByRole("link", { name: "Stilledev home", exact: true })).toContainText("Stilledev.BudAI");
+  await expect(page.locator(".platform-topbar .platform-wordmark")).toContainText("BudAI");
+  await expect(page.locator(".platform-topbar .platform-wordmark [data-budai-mark=confluence]")).toBeVisible();
+  // The same Playground identity is used in the footer.
+  await expect(page.locator("footer").getByRole("link", { name: "BudAI home", exact: true })).toContainText("BudAI");
   const favicon = await request.get("/favicon.svg");
   expect(favicon.ok()).toBe(true);
   expect(await favicon.text()).toContain("Stilledev mark");

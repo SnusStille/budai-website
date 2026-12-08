@@ -1,1 +1,1 @@
-export { default, generateMetadata, generateStaticParams } from "../../../../labs/work/[slug]/page";
+export { default, generateMetadata } from "../../../../labs/work/[slug]/page";

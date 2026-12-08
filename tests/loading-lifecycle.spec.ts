@@ -94,8 +94,7 @@ test("WebGL failure releases the single opening and never swaps in a different b
 
 test("reduced motion has no opening or hero graphics; story, product and navigation remain available",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});await instrument(page);await page.goto("/");await settledHero(page,false);await verify(page,false);
-  await page.locator("#signal").scrollIntoViewIfNeeded();await expect(page.locator('#signal [role="tab"]')).toHaveCount(4);
-  await expect(page.locator('#signal .signal-chapter-panels [role="tabpanel"]')).toHaveCount(4);
+  await page.locator("#signal").scrollIntoViewIfNeeded();await expect(page.locator("#signal .original-brain-stage")).toHaveCount(5);
   await expect(page.locator("#signal")).toBeVisible();
 });
 

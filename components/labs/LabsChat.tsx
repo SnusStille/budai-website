@@ -2,12 +2,12 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, RefreshCw, Check, Sparkles } from "lucide-react";
+import { Send, Plus, X, User, ChevronRight, ChevronDown, ArrowLeft, MessageSquare, Lightbulb, UserCheck, FileText, Trash2, RefreshCw, Check, Sparkles, ArrowUpRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import LabsHeader from "@/components/labs/LabsHeader";
-import LabsStudioHero from "@/components/labs/LabsStudioHero";
-import SelectedWork from "@/components/labs/SelectedWork";
+import LabsBriefHero from "@/components/labs/LabsBriefHero";
+import RealShowcase from "@/components/labs/RealShowcase";
 import {
   WELCOME_MESSAGE_SV,
   WELCOME_MESSAGE_EN,
@@ -60,7 +60,6 @@ import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
 import QuickReplyChips from "./QuickReplyChips";
 import StarterPrompts from "./StarterPrompts";
-import StudioInquiry from "./StudioInquiry";
 import StepTransitionToast from "./StepTransitionToast";
 
 type Message = {
@@ -191,7 +190,6 @@ export default function LabsChat() {
   const isSv = lang === "sv";
   const searchParams = useSearchParams();
 
-  const [showWelcomeComposer, setShowWelcomeComposer] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -232,7 +230,6 @@ export default function LabsChat() {
     const idea = searchParams.get("idea");
     if (idea) {
       setInput(idea.slice(0, 4000));
-      setShowWelcomeComposer(true);
       window.setTimeout(() => document.getElementById("labs-composer")?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
     }
   }, [searchParams]);
@@ -605,7 +602,6 @@ export default function LabsChat() {
     setPrevStep(1);
     setBlueprintConfetti(false);
     setHistoryOpen(false);
-    setShowWelcomeComposer(false);
     window.history.replaceState({}, "", isSv ? "/sv/labs" : "/labs");
     setTimeout(() => textareaRef.current?.focus(), 100);
   };
@@ -1295,12 +1291,7 @@ export default function LabsChat() {
 
         {isWelcome ? (
           <div className="labs-welcome-state labs-welcome-minimal">
-            <LabsStudioHero />
-            <div className="labs-work-breakout"><SelectedWork /></div>
-            <StudioInquiry onStartBrief={() => {
-              setShowWelcomeComposer(true);
-              window.setTimeout(() => document.getElementById("labs-composer")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-            }} />
+            <LabsBriefHero />
           </div>
         ) : (
           <>
@@ -1761,8 +1752,8 @@ export default function LabsChat() {
           </motion.div>
         )}
 
-        {/* The portfolio leads; the guided brief is an optional second path. */}
-        <div id="labs-composer" ref={composerRef} hidden={isWelcome && !showWelcomeComposer} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
+        {/* The project brief is the primary path from the first visit. */}
+        <div id="labs-composer" ref={composerRef} className={`labs-input-wrap ${isWelcome ? "labs-input-wrap-welcome" : ""}`}>
           <div className={`labs-input-container ${isWelcome ? "labs-hero-input" : ""}`} style={isWelcome ? { maxWidth: "640px", margin: "0 auto" } : undefined}>
             <textarea
               ref={textareaRef}
@@ -1789,11 +1780,11 @@ export default function LabsChat() {
                 }
               }}
               disabled={!isStreaming && !input.trim()}
-              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""}`}
-              aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : (isSv ? "Skicka meddelande" : "Send message")}
-              title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : t.chat.send}
+              className={`labs-send-btn ${isStreaming ? "labs-send-btn-stop" : ""} ${input.trim() && !isStreaming ? "labs-send-ready" : ""} ${isWelcome ? "labs-project-btn" : ""}`}
+              aria-label={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : (isSv ? "Skicka meddelande" : "Send message")}
+              title={isStreaming ? (isSv ? "Stoppa generering" : "Stop generating") : isWelcome ? (isSv ? "Mitt projekt" : "My project") : t.chat.send}
             >
-              {isStreaming ? (
+              {isWelcome ? <><span>{isSv ? "Mitt projekt" : "My project"}</span><ArrowUpRight size={16} aria-hidden="true" /></> : isStreaming ? (
                 <span className="labs-stop-icon" aria-hidden>
                   <span className="labs-stop-square" />
                 </span>
@@ -1854,7 +1845,7 @@ export default function LabsChat() {
           </div>
         </div>
 
-        {isWelcome && showWelcomeComposer && (
+        {isWelcome && (
           <StarterPrompts
             lang={lang}
             onPick={(prompt) => { void sendMessage(prompt); }}
@@ -1893,11 +1884,7 @@ export default function LabsChat() {
           </div>
         )}
 
-        {!isWelcome && (
-          <div className="labs-work-breakout">
-            <SelectedWork />
-          </div>
-        )}
+        <RealShowcase />
 
         {/* Spacer to ensure footer never hides under the sticky input's gradient fade */}
         <div style={{ height: 32, flexShrink: 0 }} aria-hidden />

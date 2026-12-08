@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Menu, Plus, Bell, Sparkles, MessageSquare, ArrowLeft, Mail } from "lucide-react";
 import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
-import StilledevWordmark from "@/components/ui/StilledevWordmark";
+import { BudAIWordmark } from "@/components/ui/BudAILogo";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SwedishClock from "@/components/ui/SwedishClock";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
@@ -75,10 +75,10 @@ export default function LabsHeader({
           <Link
             href={budaiHref}
             className="platform-wordmark"
-            aria-label="Stilledev home"
+            aria-label="BudAI home"
             onClick={handleBudaiClick}
           >
-            <StilledevWordmark size="sm" />
+            <BudAIWordmark size="xs" animated={false} variant="light" />
           </Link>
 
           <nav
@@ -114,8 +114,8 @@ export default function LabsHeader({
         {/* Center: studio navigation and a quiet local-time detail. */}
         <div className="labs-header-center">
           <nav className="labs-header-nav" aria-label={isSv ? "Studionavigering" : "Studio navigation"}>
-            <Link href={`${labsHref}#work`} aria-current={pathname.includes("/labs/work/") ? "page" : undefined}>
-              {t.nav.work}
+            <Link href={`${labsHref}#showcase`}>
+              Showcase
             </Link>
             <Link href={`${labsHref}#labs-composer`}>
               {t.nav.startProject}

@@ -28,48 +28,25 @@ test("the homepage replaces the studio note with a real, linked founder presenta
   expect(errors).toEqual([]);
 });
 
-test("the three feature messages remain intact and each opens the Playground", async ({ page }) => {
+test("the rejected value and Signal-system sections are gone and the 3D brain is restored", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
-  const items = page.locator(".value-rail-item");
-  await expect(items).toHaveCount(3);
-  await expect(items.nth(0)).toContainText("One calm workspace");
-  await expect(items.nth(1)).toContainText("Swedish by design");
-  await expect(items.nth(2)).toContainText("Memory with boundaries");
-  for (const item of await items.all()) {
-    await expect(item).toHaveAttribute("href", "#playground");
-    await expect(item).toContainText("Try it in Playground");
-  }
-  await items.nth(1).hover();
-  await expect(page.locator(".value-specimen-header")).toContainText("02 — 03");
-  await expect(page.locator(".specimen-language-copy")).toContainText("The same thought, in your language.");
+  await expect(page.locator(".value-rail-item, .value-system, .signal-system")).toHaveCount(0);
+  await expect(page.getByText("DESIGNED FOR CLARITY")).toHaveCount(0);
+  await expect(page.getByText("A signal gains context.")).toHaveCount(0);
+  await expect(page.locator("[data-brain-journey]")).toBeVisible();
+  await expect(page.locator(".original-brain-stage")).toHaveCount(5);
+  await expect(page.locator("#signal-title")).toHaveText("A workspace for your mind.");
+  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
 });
 
-test("the signal path has four purposeful stages, keyboard selection and a Playground handoff", async ({ page }) => {
+test("Labs is reachable as a brief-first project studio", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
-  await expect(page.locator("#signal-title")).toHaveText("A signal gains context.");
-  const tabs = page.locator(".signal-chapter-rail button");
-  await expect(tabs).toHaveCount(4);
-  await tabs.nth(3).click();
-  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#signal-panel-3")).toContainText("Voice & vision");
-  await expect(page.locator("#signal-panel-3").getByRole("link", { name: "Open the Playground" })).toHaveAttribute("href", "#playground");
-  await tabs.nth(3).press("ArrowDown");
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-});
-
-test("Labs keeps both concept destinations and the product/studio distinction", async ({ page }) => {
-  await quiet(page);
-  await page.goto("/");
-  const bridge = page.locator(".labs-bridge");
-  await expect(bridge).toContainText("The product is BudAI.");
-  await expect(bridge).toContainText("The studio is Labs.");
-  await expect(bridge.getByRole("link", { name: "Explore Labs" })).toHaveAttribute("href", "/labs");
-  await expect(bridge.getByRole("link", { name: "See selected work" })).toHaveAttribute("href", "/labs#work");
-  await expect(bridge.getByRole("link", { name: "Explore the Aether concept" })).toHaveAttribute("href", "/labs/work/aether");
-  await expect(bridge.getByRole("link", { name: "Explore the Maison concept" })).toHaveAttribute("href", "/labs/work/maison");
-  await expect(bridge).toContainText("CONCEPT");
+  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
+  const labs = page.locator('.labs-switcher a[href="/labs"]');
+  await expect(labs).toBeVisible();
+  await expect(labs).toHaveText("Labs");
 });
 
 test("the floating gift and calendar are absent in both languages without hiding workflow UI", async ({ page }) => {
@@ -129,6 +106,6 @@ test("changed surfaces stay within the viewport on narrow phones", async ({ page
   await page.goto("/");
   await page.locator(".founder-interlude").scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-  await page.locator("#signal").scrollIntoViewIfNeeded();
+  await page.locator("[data-brain-journey]").scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });

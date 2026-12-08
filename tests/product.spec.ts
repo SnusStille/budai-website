@@ -853,7 +853,7 @@ test("unknown legal slugs are real 404s and logo links point home (A6)", async (
   await page.goto("/");
   await expect(page.locator("[data-budai-logo]")).toHaveAttribute("href", "/");
   await expect(
-    page.locator("#continuation").getByRole("link", { name: "Stilledev home", exact: true })
+    page.locator("#continuation").getByRole("link", { name: "BudAI home", exact: true })
   ).toHaveAttribute("href", "/");
 });
 
