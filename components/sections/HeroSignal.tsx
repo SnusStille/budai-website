@@ -1,10 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 
 /** Preview of the same Playground visitors can open from the primary action. */
 export default function HeroSignal({ sv = false }: { sv?: boolean }) {
-  const labs = sv ? "/sv/labs" : "/labs";
   return (
     <aside className="hero-product-preview" aria-label="BudAI Playground">
       <figure>
@@ -20,16 +17,6 @@ export default function HeroSignal({ sv = false }: { sv?: boolean }) {
         </a>
         <figcaption>BudAI Playground</figcaption>
       </figure>
-      <div className="hero-signal-card">
-        <Link className="hero-labs-entry" href={labs} aria-label={sv ? "Öppna Stilledev Labs" : "Enter the showcase — Stilledev Labs"}>
-          <span>
-            <strong>Stilledev Labs</strong>
-            <small>{sv ? "Från idé till prototyp" : "From idea to prototype"}</small>
-          </span>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-        <Link href={`${labs}#showcase`} className="hero-labs-showcase">{sv ? "Digitalt hantverk" : "Digital craft"}<ArrowUpRight size={13} aria-hidden="true" /></Link>
-      </div>
     </aside>
   );
 }

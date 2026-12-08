@@ -142,7 +142,8 @@ for (const width of [1440, 390]) {
     expect(home?.ok()).toBe(true);
     await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done");
     const hero = page.locator("#intelligence");
-    await expect(hero.getByRole("link", { name: "Öppna Stilledev Labs" })).toHaveAttribute("href", "/sv/labs");
+    await expect(hero.locator(".hero-product-preview a[href*='labs']")).toHaveCount(0);
+    await expect(page.locator(".budai-labs-doorway").getByRole("link", { name: "Öppna Stilledev Labs" })).toHaveAttribute("href", "/sv/labs");
     await hero.getByRole("link", { name: "Öppna Playground", exact: true }).click();
     await expect(page.locator("#playground")).toBeInViewport();
     await expect(page.locator("#playground textarea")).toBeVisible();
@@ -162,6 +163,9 @@ for (const width of [1440, 390]) {
     await expect(input).toBeInViewport();
     await expect(prototype).toHaveAttribute("data-scene", "ready");
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    const opening = () => prototype.evaluate(element => getComputedStyle(element).getPropertyValue("--prototype-inset").trim());
+    const initialInset = await opening();
+    expect(initialInset).toBe(width === 1440 ? "45.5%" : "0%");
     await input.fill("Test av en prototyp");
 
     const move = (progress: number) => prototype.evaluate((section, p) => {
@@ -174,12 +178,14 @@ for (const width of [1440, 390]) {
     }, progress);
     await move(0.94);
     await expect(prototype).toHaveAttribute("data-phase", "prototype");
+    expect(await opening()).toBe("0%");
     const finished = await canvas.screenshot();
     await move(0.41);
     await expect(prototype).toHaveAttribute("data-phase", "build");
     expect(await canvas.screenshot()).not.toEqual(finished);
     await move(0);
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    expect(await opening()).toBe(initialInset);
     await expect(input).toHaveValue("Test av en prototyp");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(prototype).toHaveAttribute("data-scene", "static");

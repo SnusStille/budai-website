@@ -15,10 +15,10 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   await expect(page.locator(".hero-actions .btn-primary")).toHaveCount(1);
   await expect(page.locator(".hero-contact")).toHaveText("info@stilledev.se");
   await expect(page.locator(".hero-assurance")).toContainText("No account needed");
-  await expect(page.locator(".hero-signal-card")).toBeVisible();
+  await expect(page.locator(".hero-product-preview")).toBeVisible();
   await expect(page.locator(".hero-features")).toHaveCount(0);
-  await expect(page.locator(".hero-signal-card")).toContainText("Digital craft");
-  await expect(page.locator(".hero-signal-card")).not.toContainText("LIVE SIGNAL");
+  await expect(page.locator(".hero-product-preview a[href*='labs']")).toHaveCount(0);
+  await expect(page.locator(".budai-labs-doorway")).toContainText("From idea to prototype");
   await expect(page.locator(".hero-title-accent")).toHaveCSS("background-image", /57, 167, 255/);
   await expect(page.locator(".hero-bottom .studio-clock")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

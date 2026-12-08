@@ -692,9 +692,12 @@ export default function BrainFlight({
       };
 
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, software ? .75 : window.innerWidth < 768 ? 1 : 1.25);
-        const w = Math.max(2, Math.round(canvas.clientWidth * dpr));
-        const h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+        const width = Math.max(2, canvas.clientWidth);
+        const height = Math.max(2, canvas.clientHeight);
+        const pixelBudget = software ? 900_000 : width < 768 ? 900_000 : 2_500_000;
+        const dpr = Math.min(window.devicePixelRatio || 1, software ? .75 : width < 768 ? 1 : 1.25, Math.sqrt(pixelBudget / (width * height)));
+        const w = Math.max(2, Math.round(width * dpr));
+        const h = Math.max(2, Math.round(height * dpr));
         if (w === canvas.width && h === canvas.height && scene) return;
         canvas.width = w;
         canvas.height = h;

@@ -8,6 +8,7 @@ import Signature from "@/components/ui/Signature";
 import FocusMode from "@/components/ui/FocusMode";
 import Navbar from "@/components/sections/Navbar";
 import Hero from "@/components/sections/Hero";
+import LabsDoorway from "@/components/sections/LabsDoorway";
 import Capabilities from "@/components/sections/Capabilities";
 import BrainScrollStory from "@/components/sections/BrainScrollStory";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
@@ -97,6 +98,7 @@ export default function Home() {
           <AIPlayground />
         </ErrorBoundary>
         <ShowcaseFilm />
+        <LabsDoorway />
         <Capabilities />
         <About />
         <Faq />

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import { clamp } from "@/lib/experience/timeline";
+import { clamp, smooth } from "@/lib/experience/timeline";
 
 type Scene = ReturnType<typeof import("@/lib/labs/prototype-scene").createPrototypeScene>;
 
@@ -20,6 +20,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const shortViewport = window.matchMedia("(max-height: 580px)");
+    const wide = window.matchMedia("(min-width: 901px)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const shouldShowStill = () => motion.matches || shortViewport.matches || connection?.saveData;
     const labels = sectionNode.querySelectorAll("ol li");
@@ -29,60 +30,86 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     let lastProgress = -1;
     let lastWidth = 0;
     let lastHeight = 0;
+    let lastWide = wide.matches;
     let visible = false;
+    let measuring = true;
+    let startY = 0;
+    let travel = 1;
+    let width = 0;
+    let height = 0;
+    let lastPhase = -1;
+    let loading = false;
 
     const update = () => {
       raf = 0;
       if (!scene || !visible || document.hidden) return;
-      const bounds = sectionNode.getBoundingClientRect();
-      const top = Number.parseFloat(getComputedStyle(stageNode).top) || 0;
-      const width = canvasNode.clientWidth;
-      const height = canvasNode.clientHeight;
-      const progress = clamp((top - bounds.top) / Math.max(1, bounds.height - stageNode.offsetHeight));
-      if (progress === lastProgress && width === lastWidth && height === lastHeight) return;
+      if (measuring) {
+        startY = sectionNode.getBoundingClientRect().top + scrollY - (Number.parseFloat(getComputedStyle(stageNode).top) || 0);
+        travel = Math.max(1, sectionNode.offsetHeight - stageNode.offsetHeight);
+        width = canvasNode.clientWidth;
+        height = canvasNode.clientHeight;
+        measuring = false;
+      }
+      if (width < 2 || height < 2) return;
+      const progress = clamp((scrollY - startY) / travel);
+      const desktop = wide.matches;
+      if (progress === lastProgress && width === lastWidth && height === lastHeight && desktop === lastWide) return;
       lastProgress = progress;
       lastWidth = width;
       lastHeight = height;
+      lastWide = desktop;
+      const opening = desktop ? 0.455 * (1 - smooth((progress - 0.19) / 0.23)) : 0;
       try {
-        scene.update(progress, width, height);
+        scene.update(progress, width, height, opening);
       } catch {
         fallback();
         return;
       }
 
       const phase = progress < 0.19 ? 0 : progress < 0.79 ? 1 : 2;
-      sectionNode.dataset.phase = ["sketch", "build", "prototype"][phase];
       sectionNode.style.setProperty("--prototype-progress", String(progress));
-      labels.forEach((label, index) => {
-        if (index === phase) label.setAttribute("aria-current", "step");
-        else label.removeAttribute("aria-current");
-      });
-      sectionNode.dataset.scene = "ready";
+      sectionNode.style.setProperty("--prototype-inset", `${opening * 100}%`);
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        sectionNode.dataset.phase = ["sketch", "build", "prototype"][phase];
+        labels.forEach((label, index) => {
+          if (index === phase) label.setAttribute("aria-current", "step");
+          else label.removeAttribute("aria-current");
+        });
+      }
+      if (sectionNode.dataset.scene !== "ready") sectionNode.dataset.scene = "ready";
     };
     const schedule = () => {
       if (!raf && scene && visible) raf = requestAnimationFrame(update);
     };
     const fallback = () => {
       version++;
+      loading = false;
       cancelAnimationFrame(raf);
       raf = 0;
       scene?.dispose();
       scene = null;
       lastProgress = -1;
+      lastPhase = -1;
+      sectionNode.style.removeProperty("--prototype-inset");
+      sectionNode.style.removeProperty("--prototype-progress");
       sectionNode.dataset.scene = "static";
       sectionNode.dataset.phase = "prototype";
       labels.forEach(label => label.removeAttribute("aria-current"));
     };
     const start = () => {
-      if (scene) return;
+      if (scene || loading) return;
       if (shouldShowStill()) {
         fallback();
         return;
       }
       sectionNode.dataset.scene = "pending";
+      loading = true;
+      measuring = true;
       const request = ++version;
       import("@/lib/labs/prototype-scene").then(({ createPrototypeScene }) => {
         if (request !== version) return;
+        loading = false;
         try {
           scene = createPrototypeScene(canvasNode, fallback);
           schedule();
@@ -96,12 +123,19 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) return;
+      measuring = true;
       if (sectionNode.dataset.scene === "pending") start();
       schedule();
     }, { rootMargin: "200px" });
     observer.observe(stageNode);
-    const resize = new ResizeObserver(schedule);
+    const measure = () => {
+      measuring = true;
+      schedule();
+    };
+    const resize = new ResizeObserver(measure);
     resize.observe(stageNode);
+    resize.observe(sectionNode);
+    if (sectionNode.parentElement) resize.observe(sectionNode.parentElement);
     const preferenceChanged = () => {
       if (shouldShowStill()) fallback();
       else if (visible) start();
@@ -111,6 +145,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     else sectionNode.dataset.scene = "pending";
     motion.addEventListener("change", preferenceChanged);
     shortViewport.addEventListener("change", preferenceChanged);
+    wide.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     document.addEventListener("visibilitychange", schedule);
 
@@ -120,6 +155,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       resize.disconnect();
       motion.removeEventListener("change", preferenceChanged);
       shortViewport.removeEventListener("change", preferenceChanged);
+      wide.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
@@ -135,7 +171,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
         <div className="labs-prototype-view" aria-hidden="true">
           <div className="labs-prototype-sketch" />
           <div className="labs-prototype-still">
-            <Image src="/budai-playground-preview.webp" alt="" width={1100} height={518} />
+            <Image src="/labs-prototype-still.webp" alt="" width={1000} height={560} sizes="(max-width: 900px) 86vw, 42vw" />
           </div>
           <canvas ref={canvas} />
         </div>
