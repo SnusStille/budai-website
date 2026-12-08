@@ -4,8 +4,8 @@
 export type ModelTier = "quality"|"fast"|"deep";
 type Env=Record<string,string|undefined>;
 const clean=(value:string|undefined)=>value?.trim()&&!value.includes("your-")?value.trim():undefined;
-/** Keep the fallback on an actively supported Anthropic API model. */
-export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6";
+/** Preserve the model this deployment has historically used. */
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-20250514";
 export function configuredModels(env:Env=process.env) {
   return {quality:clean(env.ANTHROPIC_MODEL)||DEFAULT_ANTHROPIC_MODEL,fast:clean(env.ANTHROPIC_MODEL_FAST),deep:clean(env.ANTHROPIC_MODEL_DEEP)};
 }

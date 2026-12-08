@@ -64,7 +64,7 @@ Never paste the key into chat, source control, a URL, or a client-side variable.
 1. In Vercel, confirm `ANTHROPIC_API_KEY` is enabled for **Production** and
    `BUDAI_AI_DISABLED` is not `1`.
 2. Confirm `ANTHROPIC_MODEL` is a model available to that Anthropic account.
-   If it is unset, the code uses `claude-sonnet-4-6`.
+   If it is unset, the code uses `claude-sonnet-4-20250514`.
 3. Redeploy after changing either variable; runtime values do not change an
    already-built deployment.
 4. Send one normal Playground message and check the response:
