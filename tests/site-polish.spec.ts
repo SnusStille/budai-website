@@ -168,7 +168,7 @@ for (const width of [1440, 390]) {
       const stage = section.querySelector<HTMLElement>(".labs-prototype-stage")!;
       const top = Number.parseFloat(getComputedStyle(stage).top);
       scrollTo({
-        top: section.getBoundingClientRect().top + scrollY - top + (section.offsetHeight - stage.offsetHeight) * p,
+        top: section.getBoundingClientRect().top + scrollY - top + (section.clientHeight - stage.offsetHeight) * p,
         behavior: "instant" as ScrollBehavior,
       });
     }, progress);
