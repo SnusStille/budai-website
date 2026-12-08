@@ -46,8 +46,8 @@ for(const viewport of [{width:1440,height:1000},{width:834,height:1112},{width:3
   const brain=page.locator("[data-brain-canvas]"),surface=page.locator("[data-playground-surface]"),anchor=page.locator("[data-playground-arrival]");
   await dive(page,.15);
   await expect(brain).toHaveAttribute("data-rendered","true");
-  await expect(page.locator("#signal")).toHaveAttribute("data-original-source","43f44c9");
-  await expect(page.locator("[data-original-stage]")).toHaveCount(4);
+  await expect(page.locator("#signal")).toHaveAttribute("data-signal-system","true");
+  await expect(page.locator('#signal [role="tab"]')).toHaveCount(4);
   const input=page.getByRole("textbox",{name:"Message BudAI",exact:true}),sameInput=await input.elementHandle();
   const widths:number[]=[];
   for(const p of [.78,.86,.94]){

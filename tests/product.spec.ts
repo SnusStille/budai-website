@@ -187,7 +187,7 @@ test("existing routes and safe API contracts remain available", async ({ page, r
   expect((await request.get("/api/health")).status()).toBe(200);
   expect(await (await request.get("/api/health")).json()).toMatchObject({ ok: true });
   expect((await request.get("/api/features")).status()).toBe(200);
-  expect((await request.get("/manifest.webmanifest")).status()).toBe(200);
+  expect((await request.get("/site.webmanifest")).status()).toBe(200);
   expect([400, 503]).toContain((await request.post("/api/playground", { data: { messages: [] } })).status());
   expect([401, 501]).toContain((await request.post("/api/generate-image", { data: { prompt: "" } })).status());
   expect((await request.get("/s/not-a-real-id")).status()).toBe(404);
