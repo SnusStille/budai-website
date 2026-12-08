@@ -16,12 +16,12 @@ export const translations = {
     },
     hero: {
       badge: "BudAI · vår AI-arbetsyta",
-      title1: "Ge plats åt",
-      title2: "det viktiga.",
+      title1: "Skriv, planera",
+      title2: "och bygg.",
       titleAccent: "Sverige",
       words: [],
       subtitle:
-        "Skriv, planera, analysera och bygg i en och samma lugna AI-arbetsyta. På svenska eller engelska — med minne du själv styr.",
+        "BudAI är en AI-arbetsyta för att skriva, analysera och utveckla idéer på svenska och engelska. Du styr vad den minns.",
       ctaPrimary: "Öppna Playground",
       ctaSecondary: "Gå med i väntelistan",
     },
@@ -119,12 +119,12 @@ export const translations = {
     },
     hero: {
       badge: "BudAI · our AI workspace",
-      title1: "Make room for",
-      title2: "what matters.",
+      title1: "Write, plan",
+      title2: "and build.",
       titleAccent: "Sweden",
       words: [],
       subtitle:
-        "Write, plan, analyze and build in one calm AI workspace. In Swedish or English — with memory that stays yours.",
+        "BudAI is an AI workspace for drafting, analyzing and developing ideas in English and Swedish. You control what it remembers.",
       ctaPrimary: "Open Playground",
       ctaSecondary: "Join the waitlist",
     },

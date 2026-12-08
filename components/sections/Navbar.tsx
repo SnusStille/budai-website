@@ -219,16 +219,16 @@ export default function Navbar() {
               type="button"
               onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
               aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
-              className="platform-icon-btn hidden sm:inline-flex"
+              className="platform-icon-btn topbar-desktop-action"
             >
               <Bell size={15} />
               <span className="icon-dot" aria-hidden />
             </button>
 
-            <LangSwitcher variant="dropdown" className="hidden sm:inline-flex" />
+            <LangSwitcher variant="dropdown" className="topbar-desktop-action" />
 
             <MagneticButton strength={5} radius={60}>
-              <a href="#waitlist" className="btn-primary hidden sm:inline-flex" onClick={closeAll}>
+              <a href="#waitlist" className="btn-primary topbar-desktop-action" onClick={closeAll}>
                 <span>{t.nav.requestAccess}</span>
               </a>
             </MagneticButton>

@@ -1,12 +1,55 @@
 import { clamp, lerp, smooth } from "./timeline";
+import { BRAIN_STAGE_BOUNDARIES } from "./brain-story";
 
 export type BrainMotion = { kind: "intro" | "hero" | "journey"; progress: number; entry?: number };
 export const BRAIN_STORY_ORIGIN = -6.25;
 export const PLAYGROUND_PLANE_Z = -22;
-export const HERO_POSE = { x: 0, y: 0.25, z: BRAIN_STORY_ORIGIN + 4.6, yaw: 0.10, tilt: 0.10 } as const;
+export const HERO_POSE = { x: 0, y: 0.25, z: BRAIN_STORY_ORIGIN + 4.6, yaw: 0.10, tilt: 0.10, roll: 0 } as const;
 
-export function originalStageAt(progress: number) {
-  return Math.min(3, Math.floor(clamp((progress - 0.075) / 0.55) * 4));
+export function brainStageWeight(progress: number, stage: number) {
+  const start = BRAIN_STAGE_BOUNDARIES[stage];
+  const end = BRAIN_STAGE_BOUNDARIES[stage + 1];
+  const fade = 0.022;
+  return smooth((progress - start + fade) / (fade * 2)) * (1 - smooth((progress - end + fade) / (fade * 2)));
+}
+
+// Shot composition in brain-local coordinates. The z keyframes are monotonic,
+// so the camera never brakes to a stop or backs up between story beats.
+const SHOTS = [
+  { at: 0, x: 0, y: 0.25, z: 4.6, yaw: 0.10, tilt: 0.10, roll: 0 },
+  { at: 0.15, x: -0.36, y: 0.23, z: 4.1, yaw: 0.13, tilt: 0.10, roll: -0.04 },
+  { at: 0.28, x: -0.37, y: 0.17, z: 3.60, yaw: -0.145, tilt: 0.10, roll: 0.065 },
+  { at: 0.40, x: -0.21, y: 0.39, z: 2.58, yaw: -0.08, tilt: 0.138, roll: 0.03 },
+  { at: 0.52, x: 0.10, y: 0.14, z: 1.06, yaw: 0.13, tilt: 0.12, roll: -0.065 },
+  { at: 0.66, x: 0.14, y: -0.02, z: -0.47, yaw: -0.10, tilt: -0.03, roll: -0.07 },
+  { at: 0.84, x: -0.04, y: 0.04, z: -1.60, yaw: 0.05, tilt: 0, roll: 0.025 },
+  { at: 1, x: 0, y: 0.03, z: -2.80, yaw: 0, tilt: 0, roll: 0 },
+];
+
+type Axis = keyof Omit<(typeof SHOTS)[number], "at">;
+
+function tangent(index: number, axis: Axis) {
+  if (index === 0 || index === SHOTS.length - 1) return 0;
+  const a = SHOTS[index - 1], b = SHOTS[index], c = SHOTS[index + 1];
+  const incoming = (b[axis] - a[axis]) / (b.at - a.at);
+  const outgoing = (c[axis] - b[axis]) / (c.at - b.at);
+  return incoming * outgoing > 0 ? 2 * incoming * outgoing / (incoming + outgoing) : 0;
+}
+
+function shotAt(progress: number) {
+  let index = 0;
+  while (index < SHOTS.length - 2 && progress > SHOTS[index + 1].at) index++;
+  const a = SHOTS[index], b = SHOTS[index + 1];
+  const span = b.at - a.at;
+  const t = (progress - a.at) / span;
+  const blend = t * t * (3 - 2 * t);
+  const sample = (axis: Axis) =>
+    lerp(a[axis], b[axis], blend)
+    + span * t * (1 - t) * ((1 - t) * tangent(index, axis) - t * tangent(index + 1, axis));
+  return {
+    x: sample("x"), y: sample("y"), z: BRAIN_STORY_ORIGIN + sample("z"),
+    yaw: sample("yaw"), tilt: sample("tilt"), roll: sample("roll"),
+  };
 }
 
 /**
@@ -17,7 +60,7 @@ export function originalStageAt(progress: number) {
 export function brainCameraAt({ kind, progress }: BrainMotion) {
   const p = clamp(progress);
   if (kind === "hero") {
-    return { x: 0, y: HERO_POSE.y, z: HERO_POSE.z, yaw: HERO_POSE.yaw, tilt: HERO_POSE.tilt };
+    return HERO_POSE;
   }
   if (kind === "intro") {
     const travel = smooth(clamp((p - 0.06) / 0.84));
@@ -28,25 +71,10 @@ export function brainCameraAt({ kind, progress }: BrainMotion) {
       z: lerp(4.9, HERO_POSE.z, travel),
       yaw: lerp(-0.14, HERO_POSE.yaw, settle),
       tilt: lerp(0.14, HERO_POSE.tilt, settle),
+      roll: 0,
     };
   }
-  const beats = [
-    { at: 0, z: 4.6, y: 0.25, yaw: 0.10, tilt: 0.10 },
-    { at: 0.25, z: 3.6, y: 0.22, yaw: -0.14, tilt: 0.13 },
-    { at: 0.56, z: 0.62, y: 0.13, yaw: 0.04, tilt: 0.06 },
-    { at: 0.80, z: -1.2, y: 0.06, yaw: 0, tilt: 0 },
-    { at: 1, z: -2.8, y: 0.03, yaw: 0, tilt: 0 },
-  ];
-  let i = 0;
-  while (i < beats.length - 2 && p > beats[i + 1].at) i++;
-  const a = beats[i], b = beats[i + 1], t = smooth((p - a.at) / (b.at - a.at));
-  return {
-    x: 0.04 * Math.sin(p * Math.PI * 2),
-    y: lerp(a.y, b.y, t),
-    z: BRAIN_STORY_ORIGIN + lerp(a.z, b.z, t),
-    yaw: lerp(a.yaw, b.yaw, t),
-    tilt: lerp(a.tilt, b.tilt, t),
-  };
+  return shotAt(p);
 }
 
 /**
@@ -66,18 +94,16 @@ export function brainVisualAt(motion: BrainMotion) {
     return {
       offset: lerp(0, BRAIN_STORY_ORIGIN, travel) + dip,
       neural: 0.46 * Math.sin(p * Math.PI),
-      focus: -1,
       cortex: cortexEmergence,
     };
   }
   if (motion.kind === "hero") {
-    return { offset: BRAIN_STORY_ORIGIN, neural: 0, focus: -1, cortex: 1 };
+    return { offset: BRAIN_STORY_ORIGIN, neural: 0, cortex: 1 };
   }
   return {
     offset: BRAIN_STORY_ORIGIN,
-    neural: smooth((motion.progress - 0.32) / 0.36),
-    focus: motion.progress < 0.64 ? originalStageAt(motion.progress) : -1,
-    cortex: 1 - smooth((motion.progress - 0.62) / 0.32) * 0.82,
+    neural: smooth((motion.progress - 0.43) / 0.24),
+    cortex: 1 - smooth((motion.progress - 0.43) / 0.23) * 0.96,
   };
 }
 
@@ -87,10 +113,9 @@ export function brainJourneyProgress(y: number, top: number, height: number, vie
 
 /** Stable target: lens changes, never framebuffers on every scroll tick. */
 export function brainFovAt(motion: BrainMotion | undefined, height: number, mobile: boolean) {
-  // A wider portrait lens keeps the entire brain and story copy in separate
-  // visual lanes instead of letting the model balloon behind mobile text.
-  if (motion?.kind === "journey") return mobile ? 1.28 : 0.87;
-  return mobile ? 1.35 : 0.87;
+  if (!mobile) return 0.87;
+  // Open wide, then reach the same lens before handing off to native scroll.
+  return motion?.kind === "intro" ? lerp(1.35, 1.28, smooth(motion.progress)) : 1.28;
 }
 
 export function playgroundArrivalAt(progress: number) {
