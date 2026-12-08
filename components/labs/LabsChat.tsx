@@ -59,7 +59,6 @@ import BriefProgress from "./BriefProgress";
 import KeyboardHints from "./KeyboardHints";
 import StepProgram from "./StepProgram";
 import QuickReplyChips from "./QuickReplyChips";
-import StarterPrompts from "./StarterPrompts";
 import StepTransitionToast from "./StepTransitionToast";
 
 type Message = {
@@ -220,7 +219,6 @@ export default function LabsChat() {
   const [blueprintConfetti, setBlueprintConfetti] = useState(false);
   const [liveProfile, setLiveProfile] = useState<any | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [briefDockVisible, setBriefDockVisible] = useState(false);
@@ -331,25 +329,38 @@ export default function LabsChat() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveProfile?.current_step]);
 
-  // Native document scroll reporting, RAF-throttled to prevent jank.
+  // Native document scroll reporting. Only threshold crossings trigger React
+  // renders; the continuous progress bar is written directly to the DOM.
   useEffect(() => {
     let ticking = false;
+    let frame = 0;
+    const previous = { scrolled: false, backToTop: false, dock: false, streamingAway: false };
     const updateScrollState = () => {
+      frame = 0;
       const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+      const bar = rootRef.current?.querySelector<HTMLElement>("[data-scroll-progress]");
+      if (bar) bar.style.width = `${progress.toFixed(2)}%`;
       isAtBottomRef.current = composerIsInView();
       if (isAtBottomRef.current) userScrollingRef.current = false;
-      setScrolled(scrollY > 8);
-      setScrollProgress(docHeight > 0 ? Math.min(100, (scrollY / docHeight) * 100) : 0);
-      setShowScrollBtn(isStreamingRef.current && !isAtBottomRef.current);
-      setShowBackToTop(scrollY > 500);
-      setBriefDockVisible(scrollY > 200 && messages.length > 2);
+      const next = {
+        scrolled: scrollY > 8,
+        backToTop: scrollY > 500,
+        dock: scrollY > 200 && messages.length > 2,
+        streamingAway: isStreamingRef.current && !isAtBottomRef.current,
+      };
+      if (next.scrolled !== previous.scrolled) setScrolled(next.scrolled);
+      if (next.backToTop !== previous.backToTop) setShowBackToTop(next.backToTop);
+      if (next.dock !== previous.dock) setBriefDockVisible(next.dock);
+      if (next.streamingAway !== previous.streamingAway) setShowScrollBtn(next.streamingAway);
+      Object.assign(previous, next);
       ticking = false;
     };
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(updateScrollState);
+      frame = window.requestAnimationFrame(updateScrollState);
     };
     const markUserIntent = () => { userScrollingRef.current = true; };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -367,6 +378,7 @@ export default function LabsChat() {
       window.removeEventListener("wheel", markUserIntent);
       window.removeEventListener("touchmove", markUserIntent);
       window.removeEventListener("keydown", onKeyDown);
+      window.cancelAnimationFrame(frame);
     };
   }, [composerIsInView, messages.length]);
 
@@ -1222,7 +1234,6 @@ export default function LabsChat() {
         onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         showHistoryButton={conversations.length > 0 || isChatActive}
         scrolled={scrolled}
-        scrollProgress={scrollProgress}
       />
 
       {/* Ambient floating particles — subtle, calming, adds life without distraction */}
@@ -1263,6 +1274,7 @@ export default function LabsChat() {
       </div>
 
       <main ref={mainRef} className="labs-main">
+        <h1 className="sr-only">Stilledev Labs</h1>
         {/* Phase toast — announces journey stage advances */}
         {isChatActive && liveProfile?.conversation_stage && (
           <PhaseToast stage={liveProfile.conversation_stage} lang={lang} />
@@ -1297,9 +1309,7 @@ export default function LabsChat() {
         )}
 
         {isWelcome ? (
-          <div className="labs-welcome-state labs-welcome-minimal">
-            <LabsBriefHero />
-          </div>
+          <div className="labs-welcome-state labs-welcome-minimal" aria-hidden="true" />
         ) : (
           <>
             {/* Service indicator when in a categorized chat */}
@@ -1852,12 +1862,7 @@ export default function LabsChat() {
           </div>
         </div>
 
-        {isWelcome && (
-          <StarterPrompts
-            lang={lang}
-            onPick={(prompt) => { void sendMessage(prompt); }}
-          />
-        )}
+
 
         {/* Scroll anchor — after input so scrollIntoView shows input in view */}
         <div ref={messagesEndRef} className="labs-messages-end" aria-hidden />

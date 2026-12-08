@@ -35,7 +35,7 @@ const websiteId = `${siteUrl}/#website`;
 const organizationId = `${siteUrl}/#organization`;
 const personId = `${siteUrl}/#person`;
 const founderUrl = `${siteUrl}/oliver-stille`;
-const founderImageUrl = `${siteUrl}/oliver-stille-stilledev.jpg`;
+const founderImageUrl = `${siteUrl}/oliver-stille.jpg`;
 const stilledevLogoUrl = `${siteUrl}/stilledev-mark-512.png`;
 
 // One stable entity graph: company, person, website and the actual product.

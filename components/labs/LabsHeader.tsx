@@ -65,6 +65,7 @@ export default function LabsHeader({
       <div className={`labs-header-inner ${scrolled ? "scrolled" : ""}`}>
         <div
           className="labs-scroll-progress"
+          data-scroll-progress
           style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
           aria-hidden
         />

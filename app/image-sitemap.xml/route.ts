@@ -3,7 +3,7 @@ const escapeXml = (value: string) => value.replace(/[<>&'"]/g, (character) => ({
 
 /** Google image sitemap extension with titles and captions for owned assets. */
 export function GET() {
-  const portrait = { url: `${siteUrl}/oliver-stille-stilledev.jpg`, title: "Oliver Stille — Founder of Stilledev", caption: "Oliver Stille, founder of Stilledev, building digital products, AI solutions and intelligent software." };
+  const portrait = { url: `${siteUrl}/oliver-stille.jpg`, title: "Oliver Stille — Founder of Stilledev", caption: "Oliver Stille, founder of Stilledev, building digital products, AI solutions and intelligent software." };
   const pages = [
     { page: `${siteUrl}/oliver-stille`, images: [portrait] },
     { page: `${siteUrl}/sv/oliver-stille`, images: [portrait] },

@@ -14,7 +14,7 @@ async function quiet(page: Page) {
   }));
 }
 
-test("Labs starts with a visible brief, My project CTA and Stilledev identity", async ({ page }) => {
+test("Labs starts with only a focused composer and Stilledev identity", async ({ page }) => {
   await quiet(page);
   for (const [path, language, title, placeholder] of [
     ["/labs", "en", "What do you want to build?", "Describe your idea, problem, or question…"],
@@ -24,12 +24,12 @@ test("Labs starts with a visible brief, My project CTA and Stilledev identity", 
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stilledev Labs");
+    await expect(page.locator(".labs-brief-hero, .starter-prompts-wrap")).toHaveCount(0);
     const input = page.locator(".labs-textarea");
     await expect(input).toBeVisible();
     await expect(input).toHaveAttribute("placeholder", placeholder);
     await expect(page.getByRole("button", { name: language === "sv" ? "Mitt projekt" : "My project" })).toBeVisible();
-    await expect(page.locator(".labs-brief-secondary")).toHaveAttribute("href", "#showcase");
     await expect(page.locator(".labs-showcase-card")).toHaveCount(6);
   }
 });
@@ -85,6 +85,9 @@ test("Labs uses native document scrolling down, by keyboard, and after New chat"
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bottom = await page.locator(".labs-footer-full").evaluate((footer) => footer.getBoundingClientRect().bottom);
+  expect(Math.abs(bottom - await page.evaluate(() => innerHeight))).toBeLessThanOrEqual(2);
 });
 
 test("Labs native touch scrolling moves the document downward on phones", async ({ browser }) => {
@@ -121,11 +124,12 @@ test("user can type and send a message in Labs chat", async ({ page }) => {
   await expect(page.locator(".labs-message.assistant").filter({ hasText: "Hej! Det låter intressant" })).toBeVisible({ timeout: 10000 });
 });
 
-test("starter prompt buttons send messages", async ({ page }) => {
+test("welcome has no starter prompts or marketing pitch", async ({ page }) => {
   await quiet(page);
   await page.goto("/sv/labs");
-  await page.locator(".starter-prompt-card").first().click();
-  await expect(page.locator(".labs-message.user")).toBeVisible();
+  await expect(page.locator(".starter-prompts-wrap")).toHaveCount(0);
+  await expect(page.getByText("Or try one of these starters")).toHaveCount(0);
+  await expect(page.locator(".labs-textarea")).toBeInViewport();
 });
 
 test("new chat button resets the conversation and restores the welcome", async ({ page }) => {
@@ -135,7 +139,7 @@ test("new chat button resets the conversation and restores the welcome", async (
   await page.locator(".labs-send-btn").click();
   await expect(page.locator(".labs-message.user")).toBeVisible();
   await page.getByRole("button", { name: "Ny", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vad vill du bygga?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stilledev Labs");
   await expect(page.locator(".labs-textarea")).toBeVisible();
   await expect(page.locator(".labs-textarea")).toHaveValue("");
 });
@@ -258,4 +262,28 @@ test("mobile topbars keep direct contact visible without horizontal overflow", a
     await expect(contact).toHaveAttribute("href", "mailto:info@stilledev.se");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
+});
+
+test("Labs phone footer ends exactly at the document bottom without a black scroll region", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+    isMobile: true, hasTouch: true, reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await quiet(page);
+  await page.goto("/labs");
+  await expect(page.locator(".labs-textarea")).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const geometry = await page.evaluate(() => ({
+    viewport: innerHeight,
+    footerBottom: document.querySelector(".labs-footer-full")!.getBoundingClientRect().bottom,
+    scrollHeight: document.documentElement.scrollHeight,
+    scrollY,
+    overflow: document.documentElement.scrollWidth - innerWidth,
+  }));
+  expect(Math.abs(geometry.footerBottom - geometry.viewport)).toBeLessThanOrEqual(2);
+  expect(Math.abs(geometry.scrollY + geometry.viewport - geometry.scrollHeight)).toBeLessThanOrEqual(2);
+  expect(geometry.overflow).toBeLessThanOrEqual(1);
+  await context.close();
 });

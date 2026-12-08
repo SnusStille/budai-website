@@ -36,8 +36,8 @@ export default function FounderProfile({ sv = false, nonce }: { sv?: boolean; no
         <div className="founder-profile-intro">
           <div className="founder-profile-portrait">
             <picture>
-              <source srcSet="/oliver-stille-stilledev.webp" type="image/webp" />
-              <Image src="/oliver-stille-stilledev.jpg" alt="Oliver Stille, founder of Stilledev." width={928} height={1152} sizes="(max-width: 767px) calc(100vw - 80px), 300px" priority />
+              <source srcSet="/oliver-stille.webp" type="image/webp" />
+              <Image src="/oliver-stille.jpg" alt="Oliver Stille, founder of Stilledev." width={928} height={1152} sizes="(max-width: 767px) calc(100vw - 80px), 300px" priority fetchPriority="high" />
             </picture>
           </div>
           <div>
