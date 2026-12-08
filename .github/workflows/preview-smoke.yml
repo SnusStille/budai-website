@@ -56,4 +56,4 @@ jobs:
       - name: Verify the published site and scroll rendering
         env:
           TEST_BASE_URL: ${{ steps.deployment.outputs.url }}
-        run: npm test -- site-polish.spec.ts -g 'site destinations and rendered Labs scroll'
+        run: npm test -- site-polish.spec.ts --reporter=list,github -g 'site destinations and rendered Labs scroll'
