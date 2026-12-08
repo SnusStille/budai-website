@@ -254,9 +254,9 @@ test("reduced motion: no intro, no WebGL, full static code and accessible forms"
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
   await expect(page.locator("[data-brain-canvas],#intelligence [data-brain-poster],#intelligence [data-budai-mark]")).toHaveCount(0);
   await scrollSection(page, "signal", 0);
-  await expect(page.locator("[data-signal-system]")).toBeVisible();
-  await expect(page.locator("#signal-title")).toHaveText("A signal gains context.");
-  await expect(page.locator(".signal-chapter-rail button")).toHaveCount(4);
+  await expect(page.locator("[data-brain-journey]")).toBeVisible();
+  await expect(page.locator("#signal-title")).toHaveText("A workspace for your mind.");
+  await expect(page.locator(".original-brain-stage")).toHaveCount(5);
   await expect(page.locator("#signal")).toHaveCSS("position", "relative");
   await scrollSection(page, "about", 0);
   await expect(page.locator("[data-world-canvas], [data-brain-canvas]")).toHaveCount(0);

@@ -58,7 +58,7 @@ test("secondary pages share the legal reading surface, typography and language c
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toHaveCount(0);
       await expect(page.locator(".standalone-page-tools")).toHaveCount(0);
     } else {
-      if (path.includes("legal") || path.includes("changelog") || path.includes("oliver-stille")) await expect(page.getByRole("progressbar", { name: /Reading progress|Läsförlopp/ })).toBeVisible();
+      if (path.includes("legal") || path.includes("changelog")) await expect(page.getByRole("progressbar", { name: /Reading progress|Läsförlopp/ })).toBeVisible();
       else await expect(page.getByRole("progressbar")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toBeVisible();
       await expect(page.getByRole("button", { name: /Share page|Dela sidan/ })).toHaveCount(1);

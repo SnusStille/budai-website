@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Bell, Mail } from "lucide-react";
 import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
-import StilledevWordmark from "@/components/ui/StilledevWordmark";
+import { BudAIWordmark } from "@/components/ui/BudAILogo";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -150,7 +150,7 @@ export default function Navbar() {
               href={lang === "sv" ? "/sv" : "/"}
               data-budai-logo
               className="platform-wordmark"
-              aria-label="Stilledev — BudAI home"
+              aria-label="BudAI home"
               onClick={(e) => {
                 const p = lang === "sv" ? "/sv" : "/";
                 if (window.location.pathname === p) {
@@ -162,7 +162,7 @@ export default function Navbar() {
                 closeAll();
               }}
             >
-              <StilledevWordmark size="sm" />
+              <BudAIWordmark size="xs" animated={false} variant="light" />
               {busy && <span className="platform-busy-dot" aria-label="Thinking" />}
             </Link>
 

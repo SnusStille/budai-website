@@ -146,7 +146,7 @@ export default function Hero() {
           <i /> {sv ? "FORTSÄTT NEDÅT FÖR ATT SE HUR DET FUNGERAR" : "SCROLL TO SEE HOW IT WORKS"}
         </span>
         <a href="#signal" aria-label={sv ? "Utforska hjärnan och signalens väg till Playground" : "Explore the brain and follow the signal to Playground"}>
-          {sv ? "Utforska signalens väg" : "Explore the signal path"}
+          {sv ? "Utforska 3D-hjärnan" : "Explore the 3D brain"}
           <ArrowDown size={14} />
         </a>
         <div className="hero-bottom-tools">

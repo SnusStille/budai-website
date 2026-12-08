@@ -31,8 +31,8 @@ test("restored neural journey is after landing and before the REAL Playground; o
   await expect(page.locator(".hero-signal-sculpture, .hero-light")).toHaveCount(0);
   await expect(page.locator(".universe-depth-field .ambient-orbit")).toHaveCount(1);
   await expect(page.locator(".hero-bottom a")).toHaveAttribute("href", "#signal");
-  await expect(page.locator(".hero-bottom a")).toContainText("Explore the signal path");
-  await expect(page.locator(".signal-system-route")).toContainText("SIGNAL → CONTEXT → ACTION");
+  await expect(page.locator(".hero-bottom a")).toContainText("Explore the 3D brain");
+  await expect(page.locator(".journey-route-label")).toContainText("THINK → CREATE → MOVE FORWARD");
   await expect(page.getByText("THE SPARK · INTELLIGENCE CORE", { exact: false })).toHaveCount(0);
   await expect(page.getByText("From intelligence to action", { exact: false })).toHaveCount(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
@@ -46,7 +46,7 @@ test("restored neural journey is after landing and before the REAL Playground; o
   await expect(page.getByRole("textbox", { name: "Ask BudAI", exact: true })).toHaveCount(0);
   await dive(page, .12);
   await expect(brain).toHaveAttribute("data-sequence", "journey");
-  await expect(page.locator("#signal [data-signal-meter]")).toHaveAttribute("aria-valuenow", "12");
+  await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "12");
   const a = await brain.getAttribute("data-camera-pose");
   await page.screenshot({ path: "test-results/neural-entry-desktop.png" });
   await dive(page, .55);

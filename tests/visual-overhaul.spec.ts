@@ -20,7 +20,7 @@ test("the composed hero keeps one primary action and quiet supporting links", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the product switcher sits beside Stilledev and the obsolete studio note is gone", async ({ page }) => {
+test("the product switcher sits beside BudAI and the obsolete studio note is gone", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
   const wordmark = await page.locator(".platform-wordmark").boundingBox();
@@ -35,27 +35,17 @@ test("the product switcher sits beside Stilledev and the obsolete studio note is
   await expect(page.locator(".xmas-fab, .xmas-cal-panel")).toHaveCount(0);
 });
 
-test("the landing pairs three product promises with the real founder portrait", async ({ page }) => {
+test("the landing restores the brain without the rejected value or portfolio blocks", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
-  await expect(page.locator(".value-rail-item")).toHaveCount(3);
-  await expect(page.locator(".value-rail-item").first()).toContainText("One calm workspace");
+  await expect(page.locator(".value-rail-item, .labs-bridge, .signal-system")).toHaveCount(0);
+  await expect(page.locator("[data-brain-journey]")).toBeVisible();
+  await expect(page.locator(".original-brain-stage")).toHaveCount(5);
+  await expect(page.locator(".platform-wordmark [data-budai-wordmark]")).toBeVisible();
   await expect(page.locator(".founder-interlude")).toContainText("Oliver Stille");
   await expect(page.locator(".founder-interlude")).toContainText("Founder of Stilledev");
   await expect(page.locator(".founder-interlude")).toContainText("Building digital products, AI solutions and intelligent software.");
   await expect(page.locator(".founder-portrait-image")).toBeVisible();
-  await expect(page.locator(".value-rail-link")).toHaveCount(3);
-  for (const link of await page.locator(".value-rail-item").all()) await expect(link).toHaveAttribute("href", "#playground");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
-test("the homepage separates the BudAI product from the Labs studio", async ({ page }) => {
-  await quiet(page);
-  await page.goto("/");
-  await expect(page.locator(".labs-bridge")).toContainText("The product is BudAI.");
-  await expect(page.locator(".labs-bridge")).toContainText("The studio is Labs.");
-  await expect(page.locator(".labs-bridge-card")).toHaveCount(2);
-  await expect(page.locator(".labs-bridge-primary")).toHaveAttribute("href", "/labs");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -81,7 +71,6 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
     body: 'Berätta vem som ska använda tjänsten.\u0000{"conversationId":"00000000-0000-0000-0000-000000000001","done":true}',
   }));
   await page.goto("/sv/labs");
-  await page.getByRole("button", { name: "Få hjälp med briefen" }).click();
   const input = page.locator(".labs-textarea");
   await expect(input).toBeInViewport();
   await input.fill("Jag vill bygga en bokningsapp.");
@@ -193,8 +182,7 @@ test("Labs hydrates cleanly in both languages on a phone", async ({ page }) => {
   page.on("pageerror", error => errors.push(error.message));
   for (const path of ["/labs", "/sv/labs"]) {
     await page.goto(path);
-    await expect(page.locator(".labs-work-card")).toHaveCount(10);
-    await page.locator("#studio-contact").getByRole("button").click();
+    await expect(page.locator(".labs-showcase-card")).toHaveCount(6);
     await expect(page.locator(".labs-textarea")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

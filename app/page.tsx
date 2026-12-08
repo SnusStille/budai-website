@@ -26,8 +26,6 @@ import About from "@/components/sections/About";
 import AIPlayground from "@/components/sections/AIPlayground";
 import AnchorScrollManager from "@/components/ui/AnchorScrollManager";
 import FounderInterlude from "@/components/sections/FounderInterlude";
-import LabsBridge from "@/components/sections/LabsBridge";
-import ValueRail from "@/components/sections/ValueRail";
 
 
 export default function Home() {
@@ -95,14 +93,12 @@ export default function Home() {
         <FeedbackButton />
         <LazyEgg />
         <Hero />
-        <ValueRail />
         <BrainScrollStory />
         <ErrorBoundary>
           <AIPlayground />
         </ErrorBoundary>
         <ShowcaseFilm />
         <FounderInterlude />
-        <LabsBridge />
         <Capabilities />
         <About />
         <Faq />
