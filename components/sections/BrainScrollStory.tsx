@@ -16,16 +16,26 @@ export default function BrainScrollStory() {
   const sv=lang==="sv";
   const section=useRef<HTMLElement>(null);
   const [poster,setPoster]=useState(true);
+  const seek = (chapter: number) => {
+    const node = section.current;
+    if (!node || node.dataset.enhanced !== "true") return;
+    const progress = (BRAIN_STAGE_BOUNDARIES[chapter] + BRAIN_STAGE_BOUNDARIES[chapter + 1]) / 2;
+    const start = node.getBoundingClientRect().top + scrollY;
+    window.scrollTo({ top: start + Math.max(1, node.offsetHeight - innerHeight) * progress, behavior: "smooth" });
+  };
   useEffect(() => {
     const node = section.current;
     if (!node) return;
     const stages = node.querySelectorAll<HTMLElement>(".original-brain-stage");
     const progress = node.querySelector<HTMLElement>(".neural-hud-bottom");
+    const chapters = node.querySelectorAll<HTMLButtonElement>("[data-neural-chapter]");
+    const chapterNav = node.querySelector<HTMLElement>(".neural-chapters");
     const skip = node.querySelector<HTMLAnchorElement>(".neural-hud-top > a");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let previousProgress = -1;
     let previousEnhanced: boolean | undefined;
     let previousPoster = true;
+    let previousChapter = -1;
     return subscribeJourney(frame => {
       const p = frame.sections.signal ?? 0;
       const state = document.documentElement.dataset.brainState;
@@ -42,6 +52,20 @@ export default function BrainScrollStory() {
       node.style.setProperty("--neural-progress", String(p));
       node.dataset.journeyProgress = p.toFixed(4);
       progress?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+      // The Playground overlaps the last part of the track. Release the chapter
+      // controls before the product heading and actions enter the same space.
+      const hideChapterNav = !enhanced || p > 0.56;
+      if (chapterNav && chapterNav.inert !== hideChapterNav) chapterNav.inert = hideChapterNav;
+      const activeChapter = ORIGINAL_BRAIN_STAGES.findIndex((_, index) =>
+        p >= BRAIN_STAGE_BOUNDARIES[index] && p < BRAIN_STAGE_BOUNDARIES[index + 1]
+      );
+      if (activeChapter !== previousChapter) {
+        previousChapter = activeChapter;
+        chapters.forEach((button, index) => {
+          if (index === activeChapter) button.setAttribute("aria-current", "step");
+          else button.removeAttribute("aria-current");
+        });
+      }
       if (skip) {
         const hidden = enhanced && p > 0.8;
         skip.tabIndex = hidden ? -1 : 0;
@@ -78,15 +102,17 @@ export default function BrainScrollStory() {
           <p>{sv?"Skriv, klistra in eller ladda upp något i BudAI Playground.":"Write, paste or upload something in BudAI Playground."}</p>
         </div>
 
-        <div className="neural-hud-bottom" role="progressbar" aria-label={sv?"Förlopp från signal till Playground":"Progress from signal to Playground"} aria-valuemin={0} aria-valuemax={100}>
-          <span>{sv?"IDÉ":"IDEA"}</span>
-          <div className="neural-progress-track" aria-hidden="true">
-            <i />
-            {BRAIN_STAGE_BOUNDARIES.slice(1, -1).map(beat => (
-              <span className="neural-progress-tick" key={beat} style={{ left: `${beat * 100}%` }} />
-            ))}
+        <div className="neural-navigation">
+          <div className="neural-hud-bottom" role="progressbar" aria-label={sv?"Förlopp från signal till Playground":"Progress from signal to Playground"} aria-valuemin={0} aria-valuemax={100}>
+            <div className="neural-progress-track" aria-hidden="true"><i /></div>
           </div>
-          <span>PLAYGROUND</span>
+          <nav className="neural-chapters" aria-label={sv ? "Steg i 3D-resan" : "Stages of the 3D journey"}>
+            {ORIGINAL_BRAIN_STAGES.map((stage, index) => (
+              <button key={stage.en.title} type="button" data-neural-chapter={index} onClick={() => seek(index)}>
+                {sv ? stage.sv.title : stage.en.title}
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </section>

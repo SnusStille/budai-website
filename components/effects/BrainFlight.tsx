@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type MutableRefObject } from "react";
-import { brainCameraAt, brainFovAt, brainStageWeight, brainVisualAt, playgroundArrivalAt, type BrainMotion } from "@/lib/experience/brain";
+import { brainCameraAt, brainFovAt, brainStageWeight, brainVisualAt, playgroundArrivalAt, relayFrontAt, type BrainMotion } from "@/lib/experience/brain";
 
-import { relayVolume } from "@/lib/experience/relay-volume";
+import { relayVolume, RELAY_EXIT_Z } from "@/lib/experience/relay-volume";
 import { SIGNAL_VERTICES, writePlaygroundSignal } from "@/lib/experience/playground-signal";
 
 /**
@@ -46,6 +46,16 @@ float regionLight(float region) {
   return 1.0 - 0.58 * dot(uStageFocus, vec4(1.0)) + 1.35 * weight;
 }`;
 
+const RELAY_LIGHT = `
+uniform float uRelayFront;
+float relayPulse(float axial) {
+  float delta = axial - uRelayFront;
+  return exp(-delta * delta * 5.2);
+}
+vec3 relayColor(float axial) {
+  return mix(vec3(0.42, 0.60, 1.0), vec3(0.26, 0.87, 0.99), smoothstep(0.7, 7.5, axial));
+}`;
+
 const VS_POINTS = `#version 300 es
 precision highp float;
 in vec3 aPos;
@@ -65,6 +75,7 @@ out float vRegion;
 out float vDepth;
 out float vRim;
 out float vDistance;
+out float vAxial;
 void main() {
   float breath = aRegion > -1.5 ? 1.0 + 0.007 * sin(uTime * 1.15 + aR * 3.2) : 1.0;
   vec3 world = aPos * breath + vec3(0.0, 0.0, uOffset);
@@ -84,6 +95,7 @@ void main() {
   vRegion = aRegion;
   vDepth = clamp((5.4 - clip.w) / 3.8, 0.0, 1.0);
   vDistance = clip.w;
+  vAxial = -aPos.z;
   gl_PointSize = clamp(uSize * aSize / max(clip.w, 0.05), 1.0, aRegion < -1.5 ? 4.4 : 14.8);
 }`;
 
@@ -96,6 +108,7 @@ in float vRegion;
 in float vDepth;
 in float vRim;
 in float vDistance;
+in float vAxial;
 uniform float uGain;
 uniform float uActivity;
 uniform float uJourney;
@@ -103,6 +116,7 @@ uniform float uCortex;
 uniform float uDive;
 out vec4 outColor;
 ${REGION_LIGHT}
+${RELAY_LIGHT}
 void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
   float r2 = dot(c, c);
@@ -118,8 +132,9 @@ void main() {
   float act = 1.0 + uActivity * 0.5;
   float I = (core + halo) * vGlow * uGain * act;
   if (vRegion < -1.5) {
-    col = mix(vec3(0.30, 0.82, 0.98), vec3(0.73, 0.70, 1.0), smoothstep(0.58, 0.93, vSeed));
-    I *= smoothstep(0.04, 0.6, uJourney) * smoothstep(0.12, 0.95, vDistance) * exp(-vDistance * 0.09) * 1.8;
+    float pulse = relayPulse(vAxial);
+    col = mix(relayColor(vAxial), white, 0.62 * pulse);
+    I *= smoothstep(0.04, 0.5, uJourney) * smoothstep(0.12, 0.95, vDistance) * exp(-vDistance * 0.09) * (1.1 + 1.5 * pulse);
   } else {
     I *= regionLight(vRegion) * uCortex * mix(1.0, smoothstep(0.24, 1.65, vDistance), uDive);
   }
@@ -173,6 +188,7 @@ uniform float uPointMark;
 uniform float uDive;
 out vec4 outColor;
 ${REGION_LIGHT}
+${RELAY_LIGHT}
 void main() {
   float front = fract(uTime * 0.26) * 1.4;
   float dw = vR - front;
@@ -185,14 +201,12 @@ void main() {
   vec3 tcol = vec3(0.62, 0.48, 1.0);
   vec3 rgb = (base + wcol * wave * 0.66 + tcol * travel * 0.42) * uGain;
   if (vRegion < -1.5 && vRegion > -2.5) {
-    float waveDistance = abs(fract((vAxial - uDive * 13.0) * 0.34 + 0.5) - 0.5);
-    float relay = exp(-waveDistance * waveDistance * 76.0);
-    vec3 filament = mix(vec3(0.16, 0.53, 0.66), vec3(0.50, 0.42, 0.78), smoothstep(0.35, 0.56, vC));
-    float visibility = smoothstep(0.04, 0.62, uJourney) * smoothstep(0.16, 1.25, vDistance) * exp(-vDistance * 0.13);
+    float relay = relayPulse(vAxial);
+    vec3 filament = relayColor(vAxial);
+    float visibility = smoothstep(0.04, 0.54, uJourney) * smoothstep(0.16, 1.25, vDistance) * exp(-vDistance * 0.11);
     float fiber = step(vRegion, -2.1);
-    vec3 current = filament * (0.34 + 0.80 * relay) + vec3(0.58, 0.90, 1.0) * travel * 0.25;
-    vec3 charged = mix(vec3(0.27, 0.77, 1.0), vec3(0.69, 0.61, 1.0), smoothstep(0.0, 7.5, vAxial));
-    rgb = mix(current, charged * (0.65 + 1.25 * relay), fiber) * uGain * visibility;
+    float intensity = mix(0.28 + 0.56 * relay, 0.77 + 1.32 * relay, fiber);
+    rgb = mix(filament, vec3(0.77, 0.95, 1.0), relay * 0.65) * intensity * uGain * visibility;
   } else if (vRegion > -1.5) {
     rgb *= regionLight(vRegion) * uCortex * mix(1.0, smoothstep(0.35, 1.95, vDistance), smoothstep(0.22, 0.5, uDive));
   }
@@ -677,12 +691,12 @@ export default function BrainFlight({
       const uPoint = {
         mvp: pU("uMVP"), time: pU("uTime"), size: pU("uSize"), gain: pU("uGain"),
         focus: pU("uFocus"), activity: pU("uActivity"), journey: pU("uJourney"),cortex:pU("uCortex"), offset:pU("uOffset"),
-        stageFocus: pU("uStageFocus"), dive: pU("uDive"),
+        stageFocus: pU("uStageFocus"), dive: pU("uDive"), relay: pU("uRelayFront"),
       };
       const uLine = {
         mvp: lU("uMVP"), time: lU("uTime"), gain: lU("uGain"),
         focus: lU("uFocus"), activity: lU("uActivity"), journey: lU("uJourney"), offset:lU("uOffset"),arrival:lU("uArrival"),cortex:lU("uCortex"),signalT:lU("uSignalT"),pointMark:lU("uPointMark"),
-        stageFocus: lU("uStageFocus"), dive: lU("uDive"),
+        stageFocus: lU("uStageFocus"), dive: lU("uDive"), relay: lU("uRelayFront"),
       };
       const uBlur = { step: gl.getUniformLocation(blurProg, "uStep") };
       const uComp = {
@@ -729,6 +743,8 @@ export default function BrainFlight({
         const visual = controlled ? brainVisualAt(controlled) : { offset: 0, neural: 0, cortex: 1 };
         const journey = controlled?.kind === "journey";
         const dive = journey ? controlled.progress : 0;
+        const showRelay = journey && visual.neural > 0.002;
+        const relayFront = relayFrontAt(dive);
         const arrival = playgroundArrivalAt(dive);
         canvas.dataset.brainModel="budai-neural-43f44c9";
         canvas.dataset.anatomyCameraZ=(pose?pose.z-visual.offset:0).toFixed(4);
@@ -792,9 +808,10 @@ export default function BrainFlight({
         gl.uniform1f(uLine.gain, gain * 0.9);
         gl.uniform1f(uLine.focus, focusNow);
         gl.uniform1f(uLine.dive, dive);
+        gl.uniform1f(uLine.relay, relayFront);
         writeStageFocus(uLine.stageFocus);
         gl.uniform1f(uLine.activity, curAct);
-        gl.drawArrays(gl.LINES, 0, (journey ? E : surfaceEdges) * 2 + (signal ? SIGNAL_VERTICES : 0));
+        gl.drawArrays(gl.LINES, 0, (showRelay ? E : surfaceEdges) * 2 + (signal ? SIGNAL_VERTICES : 0));
 
         if(signal){
           gl.uniform1f(uLine.pointMark,1);
@@ -810,10 +827,11 @@ export default function BrainFlight({
         gl.uniform1f(uPoint.size, 15 * (H / 900) * Math.tan(.87 / 2) / Math.tan(fov / 2));
         gl.uniform1f(uPoint.focus, focusNow);
         gl.uniform1f(uPoint.dive, dive);
+        gl.uniform1f(uPoint.relay, relayFront);
         writeStageFocus(uPoint.stageFocus);
         gl.uniform1f(uPoint.activity, curAct);
         gl.uniform1f(uPoint.gain, gain);
-        gl.drawArrays(gl.POINTS, 0, journey ? N : N - volumeCount);
+        gl.drawArrays(gl.POINTS, 0, showRelay ? N : N - volumeCount);
         gl.bindVertexArray(null);
 
         gl.disable(gl.BLEND);
@@ -832,7 +850,7 @@ export default function BrainFlight({
         gl.bindTexture(gl.TEXTURE_2D, scene.tex);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, bB.tex);
-        const farZ = visual.offset - 7.5;
+        const farZ = visual.offset + RELAY_EXIT_Z;
         const farW = Math.max(0.1, mvp[11] * farZ + mvp[15]);
         gl.uniform1f(uComp.amt, 0.28 + visual.neural * (journey ? 0.2 : 0));
         gl.uniform1f(uComp.relay, journey ? visual.neural : 0);

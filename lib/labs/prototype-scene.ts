@@ -17,19 +17,72 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2("#0a121f", 0.045);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 65);
-  const display = new THREE.MeshBasicMaterial({ color: "#e1ecff", toneMapped: false, transparent: true, depthWrite: false });
   const image = new THREE.TextureLoader().load(SCREEN, () => {
     if (!disposed) render();
   });
   image.colorSpace = THREE.SRGBColorSpace;
-  display.map = image;
+  const display = new THREE.ShaderMaterial({
+    toneMapped: false,
+    uniforms: { screen: { value: image }, power: { value: 0 }, reflection: { value: 0 } },
+    vertexShader: `
+      varying vec2 uvOnGlass;
+      void main() {
+        uvOnGlass = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 uvOnGlass;
+      uniform sampler2D screen;
+      uniform float power;
+      uniform float reflection;
+      void main() {
+        float scan = mix(1.16, -.16, power);
+        float reveal = smoothstep(scan - .11, scan + .04, uvOnGlass.y);
+        float distanceFromScan = abs(uvOnGlass.y - scan);
+        float edge = (1.0 - smoothstep(.002, .025, distanceFromScan)) * sin(power * 3.14159);
+        float streak = 1.0 - smoothstep(.02, .38, abs(uvOnGlass.x * .8 + uvOnGlass.y * .45 - .6));
+        vec3 content = texture2D(screen, uvOnGlass).rgb;
+        vec3 darkGlass = vec3(.005, .012, .025);
+        vec3 color = mix(darkGlass, content, reveal);
+        color += vec3(.18, .46, .71) * edge * .3;
+        color += vec3(.09, .16, .34) * streak * reflection;
+        gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
 
   const wireMaterial = new THREE.LineBasicMaterial({ color: "#a7c8fa", transparent: true });
   const frameMaterial = new THREE.MeshStandardMaterial({ color: "#4b5c77", metalness: 0.54, roughness: 0.32, transparent: true });
   const boardMaterial = new THREE.MeshStandardMaterial({ color: "#1d4551", metalness: 0.34, roughness: 0.46, transparent: true });
-  const chipMaterial = new THREE.MeshStandardMaterial({ color: "#142431", metalness: 0.53, roughness: 0.33 });
+  const chipMaterial = new THREE.MeshStandardMaterial({ color: "#142431", metalness: 0.53, roughness: 0.33, emissive: "#316a99", emissiveIntensity: 0 });
   const trimMaterial = new THREE.MeshStandardMaterial({ color: "#4b8aa3", metalness: 0.4, roughness: 0.34 });
-  const traceMaterial = new THREE.LineBasicMaterial({ color: "#6dd9ce", transparent: true, opacity: 0.7 });
+  const traceMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { visibility: { value: 0 }, head: { value: -0.5 }, powered: { value: 0 } },
+    vertexShader: `
+      varying float distanceFromChip;
+      void main() {
+        distanceFromChip = (abs(position.x) - .53) / 1.86;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying float distanceFromChip;
+      uniform float visibility;
+      uniform float head;
+      uniform float powered;
+      void main() {
+        float offset = distanceFromChip - head;
+        float wave = exp(-offset * offset * 82.0);
+        float track = (1.0 - smoothstep(head - .28, head + .02, distanceFromChip)) * powered;
+        vec3 ink = mix(vec3(.18, .47, .54), vec3(.48, .94, 1.0), max(wave, track));
+        gl_FragColor = vec4(ink, visibility * mix(.43, 1.0, max(wave, track)));
+      }
+    `,
+  });
 
   function box(width: number, height: number, depth: number, radius: number, material: THREE.Material) {
     return new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, lite ? 1 : 2, radius), material);
@@ -82,34 +135,8 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(5.31, 2.51), display);
   panel.position.set(0, 0.045, 0.069);
   face.add(panel);
-  const glassMaterial = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: { intensity: { value: 0 }, sweep: { value: 0 } },
-    vertexShader: `
-      varying vec2 uvOnGlass;
-      void main() {
-        uvOnGlass = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 uvOnGlass;
-      uniform float intensity;
-      uniform float sweep;
-      void main() {
-        float distanceFromSweep = abs(uvOnGlass.x * .8 + uvOnGlass.y * .45 - sweep);
-        float reflection = 1.0 - smoothstep(.015, .24, distanceFromSweep);
-        gl_FragColor = vec4(.49, .66, 1.0, reflection * intensity);
-      }
-    `,
-  });
-  const glazing = new THREE.Mesh(panel.geometry, glassMaterial);
-  glazing.position.copy(panel.position);
-  glazing.position.z += 0.004;
-  glazing.renderOrder = 2;
-  face.add(glazing);
-  const led = box(0.42, 0.032, 0.018, 0.008, trimMaterial);
+  const statusLight = new THREE.MeshStandardMaterial({ color: "#315368", emissive: "#74dafc", emissiveIntensity: 0 });
+  const led = box(0.42, 0.032, 0.018, 0.008, statusLight);
   led.position.set(0, -1.32, 0.069);
   face.add(led);
 
@@ -211,6 +238,8 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
       const orbit = Math.sin(smooth((progress - 0.08) / 0.78) * Math.PI);
       const circuitry = smooth((progress - 0.23) / 0.16) * (1 - smooth((progress - 0.43) / 0.14));
       const glass = smooth((progress - 0.53) / 0.13) * (1 - smooth((progress - 0.70) / 0.19));
+      const current = smooth((progress - 0.34) / 0.22);
+      const power = smooth((progress - 0.56) / 0.20);
       const closeUp = (2.85 * circuitry + 2.82 * glass) * (lite ? 0.6 : 1);
       const angle = lerp(0.37, -0.24, settle) + orbit * (lite ? 0.43 : 0.63) + 0.21 * circuitry - 0.30 * glass;
       const fit = Math.max(9.15, 8.45 / (camera.aspect * (1 - opening)));
@@ -222,10 +251,10 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
       light.position.set(-5 + 7.5 * settle, 5.7 - glass, 8);
       rim.position.x = 5 * (1 - 1.7 * settle);
       fill.intensity = 0.65 + 1.12 * glass + 0.75 * settle;
-      glassMaterial.uniforms.sweep.value = lerp(-0.15, 1.55, smooth((progress - 0.47) / 0.41));
       model.rotation.z = -0.09 + 0.09 * settle;
       base.position.set(-0.88 * spread, -0.32 * spread, -0.24 - 1.56 * spread);
-      board.position.set(0, 0.16 * spread, -0.08 + 0.24 * spread);
+      const boardSeat = smooth((progress - 0.44) / 0.20);
+      board.position.set(0, 0.16 * spread, -0.08 + 0.24 * spread - 0.27 * boardSeat * (1 - settle));
       face.position.set(0.78 * spread, 0.52 * spread, 0.08 + 1.83 * spread);
       face.rotation.y = -0.35 * spread;
       mount.position.set(-0.37 * spread, -0.26 * spread, -0.68 * spread);
@@ -241,9 +270,13 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
       base.scale.setScalar(lerp(0.83, 1, build));
       board.scale.setScalar(lerp(0.86, 1, build));
       face.scale.setScalar(lerp(0.9, 1, build));
-      display.opacity = smooth((progress - 0.25) / 0.14) * lerp(0.36, 1, settle);
-      glassMaterial.uniforms.intensity.value = display.opacity * (0.06 + glass * 0.29);
-      traceMaterial.opacity = boardMaterial.opacity * lerp(0.88, 0.35, settle);
+      display.uniforms.power.value = power;
+      display.uniforms.reflection.value = 0.1 * (1 - settle) + glass * 0.33;
+      traceMaterial.uniforms.visibility.value = boardMaterial.opacity * lerp(0.91, 0.35, settle);
+      traceMaterial.uniforms.head.value = lerp(-0.36, 1.22, current);
+      traceMaterial.uniforms.powered.value = 0.52 * current;
+      chipMaterial.emissiveIntensity = current * lerp(0.67, 0.16, settle);
+      statusLight.emissiveIntensity = 1.15 * power;
       grid.material.opacity = lerp(0.43, 0.19, settle);
       floorMaterial.opacity = lerp(0.54, 0.22, settle);
       render();
@@ -264,6 +297,7 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
         material.dispose();
       });
       geometries.forEach(geometry => geometry.dispose());
+      image.dispose();
       renderer.dispose();
     },
   };

@@ -1,5 +1,6 @@
 import { clamp, lerp, smooth } from "./timeline";
 import { BRAIN_STAGE_BOUNDARIES } from "./brain-story";
+import { RELAY_ENTRY_Z, RELAY_EXIT_Z } from "./relay-volume";
 
 export type BrainMotion = { kind: "intro" | "hero" | "journey"; progress: number; entry?: number };
 export const BRAIN_STORY_ORIGIN = -6.25;
@@ -120,6 +121,11 @@ export function brainFovAt(motion: BrainMotion | undefined, height: number, mobi
 
 export function playgroundArrivalAt(progress: number) {
   return smooth((progress - 0.68) / 0.32);
+}
+
+/** Distance travelled through the relay volume when its signal reaches the console. */
+export function relayFrontAt(progress: number) {
+  return lerp(-RELAY_ENTRY_Z, -RELAY_EXIT_Z, smooth((progress - 0.48) / 0.20));
 }
 
 /** The real console's perspective comes from the SAME camera distance, not a timer. */

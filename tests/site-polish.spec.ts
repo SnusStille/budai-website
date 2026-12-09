@@ -180,8 +180,10 @@ for (const width of [1440, 390]) {
     await expect(prototype).toHaveAttribute("data-phase", "prototype");
     expect(await opening()).toBe("0%");
     const finished = await canvas.screenshot();
-    await move(0.41);
+    await prototype.getByRole("button", { name: "Bygge" }).press("Enter");
+    await expect.poll(() => prototype.evaluate(element => Number.parseFloat(element.style.getPropertyValue("--prototype-progress")))).toBeCloseTo(0.42, 2);
     await expect(prototype).toHaveAttribute("data-phase", "build");
+    await expect(prototype.getByRole("button", { name: "Bygge" })).toHaveAttribute("aria-current", "step");
     expect(await canvas.screenshot()).not.toEqual(finished);
     await move(0);
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
@@ -190,6 +192,7 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(prototype).toHaveAttribute("data-scene", "static");
     await expect(prototype.locator(".labs-prototype-still img")).toBeVisible();
+    await expect(prototype.getByRole("button", { name: "Bygge" })).toHaveCount(0);
     await expect(input).toBeEditable();
   });
 }

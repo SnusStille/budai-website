@@ -53,6 +53,13 @@ test("restored neural journey is after landing and before the REAL Playground; o
   await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "12");
   const a = await brain.getAttribute("data-camera-pose");
   await page.screenshot({ path: "test-results/neural-entry-desktop.png" });
+  const chapters = page.getByRole("navigation", { name: "Stages of the 3D journey" });
+  await chapters.getByRole("button", { name: "Decide" }).press("Enter");
+  await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "40");
+  await expect(chapters.getByRole("button", { name: "Decide" })).toHaveAttribute("aria-current", "step");
+  await chapters.getByRole("button", { name: "Write" }).click();
+  await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "15");
+  await expect(chapters.getByRole("button", { name: "Write" })).toHaveAttribute("aria-current", "step");
   await dive(page, .55);
   const b = await brain.getAttribute("data-camera-pose");
   expect(b).not.toBe(a);

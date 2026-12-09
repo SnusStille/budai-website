@@ -1,5 +1,6 @@
 import {worldAtNdc} from "./projection";
-import {PLAYGROUND_PLANE_Z} from "./brain";
+import { BRAIN_STORY_ORIGIN, PLAYGROUND_PLANE_Z } from "./brain";
+import { RELAY_EXIT_Z } from "./relay-volume";
 const SIGNAL_SEGMENTS = 24;
 export const SIGNAL_VERTICES = SIGNAL_SEGMENTS * 2;
 type Rect = { left: number; top: number; width: number; height: number };
@@ -21,9 +22,9 @@ export function writePlaygroundSignal(out: Float32Array, m: ArrayLike<number>, c
     const second = 3 * s * t * t;
     const target = t ** 3;
     out.set([
-      0.08 * start + (second + target) * end[0],
+      (second + target) * end[0],
       0.04 * start + 0.06 * first + second * (end[1] + 0.18) + target * end[1],
-      -9.7 * start - 12 * first - 18 * second + end[2] * target,
+      (BRAIN_STORY_ORIGIN + RELAY_EXIT_Z) * start - 15.8 * first - 18.4 * second + end[2] * target,
       t, 0.4, 0.4, -3,
     ], vertex * 7);
   };

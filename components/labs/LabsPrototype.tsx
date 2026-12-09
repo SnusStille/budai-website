@@ -7,10 +7,25 @@ import { clamp, smooth } from "@/lib/experience/timeline";
 
 type Scene = ReturnType<typeof import("@/lib/labs/prototype-scene").createPrototypeScene>;
 
+const SHOTS = [
+  { phase: "sketch", progress: 0.06, sv: "Skiss", en: "Sketch" },
+  { phase: "build", progress: 0.42, sv: "Bygge", en: "Build" },
+  { phase: "prototype", progress: 0.94, sv: "Prototyp", en: "Prototype" },
+] as const;
+
 export default function LabsPrototype({ sv }: { sv: boolean }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+
+  const seek = (progress: number) => {
+    const node = section.current;
+    const shot = stage.current;
+    if (!node || !shot || node.dataset.scene !== "ready") return;
+    const pinTop = Number.parseFloat(getComputedStyle(shot).top) || 0;
+    const start = node.getBoundingClientRect().top + scrollY - pinTop;
+    window.scrollTo({ top: start + (node.offsetHeight - shot.offsetHeight) * progress, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const sectionNode = section.current;
@@ -23,7 +38,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     const wide = window.matchMedia("(min-width: 901px)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const shouldShowStill = () => motion.matches || shortViewport.matches || connection?.saveData;
-    const labels = sectionNode.querySelectorAll("ol li");
+    const labels = sectionNode.querySelectorAll("[data-prototype-shot]");
     let scene: Scene | null = null;
     let version = 0;
     let raf = 0;
@@ -71,7 +86,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       sectionNode.style.setProperty("--prototype-inset", `${opening * 100}%`);
       if (phase !== lastPhase) {
         lastPhase = phase;
-        sectionNode.dataset.phase = ["sketch", "build", "prototype"][phase];
+        sectionNode.dataset.phase = SHOTS[phase].phase;
         labels.forEach((label, index) => {
           if (index === phase) label.setAttribute("aria-current", "step");
           else label.removeAttribute("aria-current");
@@ -135,6 +150,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     const resize = new ResizeObserver(measure);
     resize.observe(stageNode);
     resize.observe(sectionNode);
+    resize.observe(canvasNode);
     if (sectionNode.parentElement) resize.observe(sectionNode.parentElement);
     const preferenceChanged = () => {
       if (shouldShowStill()) fallback();
@@ -177,12 +193,16 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
         </div>
         <div className="labs-prototype-caption">
           <ol aria-label={sv ? "Prototypens steg" : "Prototype stages"}>
-            <li>{sv ? "Skiss" : "Sketch"}</li>
-            <li>{sv ? "Bygge" : "Build"}</li>
-            <li>{sv ? "Prototyp" : "Prototype"}</li>
+            {SHOTS.map(shot => (
+              <li key={shot.phase}>
+                <button type="button" data-prototype-shot={shot.phase} onClick={() => seek(shot.progress)}>
+                  {sv ? shot.sv : shot.en}
+                </button>
+              </li>
+            ))}
           </ol>
           <p data-prototype-caption="sketch">{sv ? "Konturerna till en arbetsyta för BudAI." : "The outline of a workspace for BudAI."}</p>
-          <p data-prototype-caption="build">{sv ? "Hölje, kretskort och skärm möts." : "Enclosure, circuit board and display come together."}</p>
+          <p data-prototype-caption="build">{sv ? "Kretskortet aktiveras och skärmen tänds när delarna fogas samman." : "The board powers up and the display lights as the parts come together."}</p>
           <p data-prototype-caption="prototype">{sv ? "Färdig prototyp med den riktiga BudAI Playground på skärmen." : "The assembled prototype shows the real BudAI Playground."}</p>
           <p data-prototype-caption="static">{sv ? "BudAI Playground · en digital arbetsyta byggd av Stilledev." : "BudAI Playground · a digital workspace built by Stilledev."}</p>
         </div>

@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS, INTRO_GUARD_MS, introBootstrap } from "../lib/experience/intro";
 import { cameraAt, CHAPTERS, journeyAt, worldChapterAt, worldOpacityAt } from "../lib/experience/timeline";
-import { brainCameraAt, brainFovAt, brainJourneyProgress, brainStageWeight, brainVisualAt, playgroundProjectionAt, BRAIN_STORY_ORIGIN } from "../lib/experience/brain";
+import { brainCameraAt, brainFovAt, brainJourneyProgress, brainStageWeight, brainVisualAt, playgroundProjectionAt, relayFrontAt, BRAIN_STORY_ORIGIN } from "../lib/experience/brain";
+import { RELAY_EXIT_Z, relayVolume } from "../lib/experience/relay-volume";
 import { BRAIN_STAGE_BOUNDARIES } from "../lib/experience/brain-story";
 import { SIGNAL_VERTICES, writePlaygroundSignal } from "../lib/experience/playground-signal";
 import { codeCharactersAt, CODE_LENGTH, EXAMPLE_SOURCE, tokenizeLine } from "../lib/experience/code";
@@ -157,6 +158,11 @@ test("DOM-to-world unprojection follows the actual projection matrix",async()=>{
   const endpoint = writePlaygroundSignal(data, m, canvas, toolbar, 0.502);
   expect(data[SIGNAL_VERTICES * 7 + 1]).not.toBe(y);
   writePlaygroundSignal(data, m, canvas, toolbar, 1);
+  const endOfFiber = relayVolume(false).fibers.at(-1)!.slice(3);
+  expect(data[0]).toBeCloseTo(endOfFiber[0], 6);
+  expect(data[1]).toBeCloseTo(endOfFiber[1], 6);
+  expect(data[2]).toBeCloseTo(BRAIN_STORY_ORIGIN + RELAY_EXIT_Z, 6);
+  expect(relayFrontAt(0.68)).toBe(-endOfFiber[2]);
   endpoint.forEach((value, i) => expect(data[SIGNAL_VERTICES * 7 + i]).toBeCloseTo(value, 6));
 });
 
