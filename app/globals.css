@@ -2951,7 +2951,6 @@ button[aria-label*="Feedback"] {
 /* Consent is the only temporary bottom-layer UI. It never covers a composer or utility. */
 .cookie-consent-banner { bottom: max(14px, env(safe-area-inset-bottom)); }
 body:has(.cookie-consent-banner) .feedback-launcher,
-body:has(.cookie-consent-banner) .mobile-playground-nudge,
 body:has(.cookie-consent-banner) .labs-scroll-bottom,
 body:has(.cookie-consent-banner) .back-to-top { opacity: 0 !important; pointer-events: none !important; }
 body:has(.cookie-consent-banner) .site-footer { padding-bottom: 132px; }
@@ -2959,7 +2958,14 @@ body:has(.cookie-consent-banner) .labs-footer-full { padding-bottom: 132px; }
 body:has(.labs-container) .cookie-consent-banner { bottom: calc(104px + env(safe-area-inset-bottom)); }
 @media (max-width: 640px) {
   .cookie-consent-banner { left: 10px; right: 10px; }
-  body:has(.cookie-consent-banner) .site-footer { padding-bottom: 156px; }
+  body:has(.journey-page, .labs-container) .cookie-consent-banner:not([data-cookie-requested]) {
+    position: relative;
+    inset: auto;
+    margin: 14px auto 20px;
+    width: calc(100% - 24px);
+  }
+  body:has(.journey-page, .labs-container) .cookie-consent-banner[data-cookie-requested] { bottom: max(14px, env(safe-area-inset-bottom)); }
+  body:has(.cookie-consent-banner) :is(.site-footer, .labs-footer-full) { padding-bottom: 0; }
 }
 
 /* Direct contact remains available without crowding the mobile topbar. */

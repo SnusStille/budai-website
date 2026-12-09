@@ -91,7 +91,7 @@ test("throttled fresh entry stays bounded, never mounts competing loaders, and d
   await page.goto("/",{waitUntil:"domcontentloaded"});
   await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15_000});
   await expect(page.locator("[data-global-loader]")).toHaveCount(0);
-  await expect(page.getByRole("link",{name:"Open Playground",exact:true})).toBeEnabled();
+  await expect(page.locator("#intelligence").getByRole("link",{name:"Open Playground",exact:true})).toBeEnabled();
   await expect(page.locator("#main")).not.toHaveAttribute("inert");
   await expect(page.locator("[data-world-canvas]")).toHaveCount(0);
   const samples = await page.evaluate(() => window.__throttled);

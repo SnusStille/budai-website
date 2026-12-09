@@ -11,14 +11,14 @@ async function quiet(page: Page) {
 test("the composed hero keeps one primary action and quiet supporting links", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Make room");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write, plan and build.");
   await expect(page.locator(".hero-actions .btn-primary")).toHaveCount(1);
   await expect(page.locator(".hero-contact")).toHaveText("info@stilledev.se");
   await expect(page.locator(".hero-assurance")).toContainText("No account needed");
-  await expect(page.locator(".hero-signal-card")).toBeVisible();
+  await expect(page.locator(".hero-product-preview")).toBeVisible();
   await expect(page.locator(".hero-features")).toHaveCount(0);
-  await expect(page.locator(".hero-signal-card")).toContainText("Digital craft");
-  await expect(page.locator(".hero-signal-card")).not.toContainText("LIVE SIGNAL");
+  await expect(page.locator(".hero-product-preview a[href*='labs']")).toHaveCount(0);
+  await expect(page.locator(".budai-labs-doorway")).toContainText("From idea to prototype");
   await expect(page.locator(".hero-title-accent")).toHaveCSS("background-image", /57, 167, 255/);
   await expect(page.locator(".hero-bottom .studio-clock")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -27,6 +27,7 @@ test("the composed hero keeps one primary action and quiet supporting links", as
 test("the product switcher sits beside BudAI and the obsolete studio note is gone", async ({ page }) => {
   await quiet(page);
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-budai-intro", "done");
   const wordmark = await page.locator(".platform-wordmark").boundingBox();
   const switcher = await page.locator(".platform-topbar-left .labs-switcher").boundingBox();
   expect(switcher).not.toBeNull();
@@ -72,6 +73,7 @@ test("Labs starts with its composer visible on a phone and keeps the reply conne
     body: 'Berätta vem som ska använda tjänsten.\u0000{"conversationId":"00000000-0000-0000-0000-000000000001","done":true}',
   }));
   await page.goto("/sv/labs");
+  await expect(page.locator("[data-labs-prototype]")).toHaveAttribute("data-scene", "static");
   const input = page.locator(".labs-textarea");
   await expect(input).toBeInViewport();
   await input.fill("Jag vill bygga en bokningsapp.");

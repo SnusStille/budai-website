@@ -8,6 +8,7 @@ import Signature from "@/components/ui/Signature";
 import FocusMode from "@/components/ui/FocusMode";
 import Navbar from "@/components/sections/Navbar";
 import Hero from "@/components/sections/Hero";
+import LabsDoorway from "@/components/sections/LabsDoorway";
 import Capabilities from "@/components/sections/Capabilities";
 import BrainScrollStory from "@/components/sections/BrainScrollStory";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
@@ -21,7 +22,6 @@ import WorldStage from "@/components/experience/WorldStage";
 import AmbientDepthField from "@/components/experience/AmbientDepthField";
 import ShowcaseFilm from "@/components/sections/ShowcaseFilm";
 import Faq from "@/components/sections/Faq";
-import MobilePlaygroundNudge from "@/components/ui/MobilePlaygroundNudge";
 import About from "@/components/sections/About";
 import AIPlayground from "@/components/sections/AIPlayground";
 import AnchorScrollManager from "@/components/ui/AnchorScrollManager";
@@ -97,6 +97,7 @@ export default function Home() {
           <AIPlayground />
         </ErrorBoundary>
         <ShowcaseFilm />
+        <LabsDoorway />
         <Capabilities />
         <About />
         <Faq />
@@ -105,7 +106,6 @@ export default function Home() {
       </div>
 
       <BackToTop />
-      <MobilePlaygroundNudge />
       <SurpriseToasts />
       <Signature />
       <FocusMode />

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Github, Linkedin, Mail, Share2, ArrowUpRight } from "lucide-react";
+import { Github, Linkedin, Mail, MessageSquare, Share2, ArrowUpRight } from "lucide-react";
 import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import { useLang } from "@/components/ui/LanguageContext";
 import { CONTACT_MAILTO } from "@/lib/contact";
@@ -158,6 +158,10 @@ export default function LabsFooter({ journeyStage }: { journeyStage: string }) {
                 : shareState === "error"
                   ? (isSv ? "Kunde inte dela" : "Could not share")
                   : (isSv ? "Dela Labs" : "Share Labs")}
+          </button>
+          <button type="button" className="labs-footer-share-btn" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event("budai:feedback"))}>
+            <MessageSquare className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
+            {isSv ? "Skicka feedback" : "Send feedback"}
           </button>
           <span className="sr-only" role="status" aria-live="polite">
             {shareState === "shared"

@@ -165,7 +165,7 @@ test("a slow brain bundle is allowed to finish; unrelated assets never gate the 
   await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered", "true");
   await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-sequence", "hero");
   await expect(page.locator("[data-world-canvas]")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Open Playground", exact: true })).toBeEnabled();
+  await expect(page.locator("#intelligence").getByRole("link", { name: "Open Playground", exact: true })).toBeEnabled();
 });
 
 test("reload replays the landing opening while ordinary anchors and legal pages stay loader-free", async ({ page }) => {

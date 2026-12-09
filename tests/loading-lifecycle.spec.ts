@@ -87,11 +87,16 @@ test("normal and cache-disabled hard refresh replay the opening and keep a singl
   await expect(page.locator("[data-global-loader]")).toBeVisible();await settledHero(page);await verify(page);await cdp.detach();
 });
 
-test("legacy session markers, hashes and the Swedish landing never suppress the opening",async({page})=>{
+test("direct product links open immediately while the Swedish landing keeps the opening",async({page})=>{
   await instrument(page,true);
-  for(const path of ["/#playground","/sv","/sv/#showcase"]){
+  for(const path of ["/#playground","/sv#signal","/sv","/sv/#showcase"]){
     await page.goto(path,{waitUntil:"domcontentloaded"});
+    if(path.endsWith("#playground") || path.endsWith("#signal")){
+      await expect(page.locator("[data-global-loader]")).not.toBeVisible();
+      await expect(page.locator(path.endsWith("#playground") ? "#playground" : "#signal")).toBeInViewport();
+    }else{
     await expect(page.locator("[data-global-loader]")).toBeVisible();
+    }
     await expect(page.locator("html")).toHaveAttribute("data-budai-intro","done",{timeout:15000});
     await expect(page.locator("[data-global-loader]")).toHaveCount(0);
     await expect(page.locator("#main")).not.toHaveAttribute("inert");
@@ -107,7 +112,7 @@ test("WebGL failure releases the single opening and never swaps in a different b
   await instrument(page);
   await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,kind:string,...args:unknown[]){if(kind.includes("webgl"))return null;return original.apply(this,[kind,...args] as Parameters<typeof original>);} as typeof original;});
   await page.goto("/");await settledHero(page,false);await verify(page,false);
-  await page.getByRole("link",{name:"Open Playground",exact:true}).click();await expect(page.getByRole("textbox",{name:"Message BudAI",exact:true})).toBeVisible();
+  await page.locator(".platform-topbar").getByRole("link",{name:"Open Playground",exact:true}).click();await expect(page.getByRole("textbox",{name:"Message BudAI",exact:true})).toBeVisible();
 });
 
 test("reduced motion has no opening or hero graphics; story, product and navigation remain available",async({page})=>{

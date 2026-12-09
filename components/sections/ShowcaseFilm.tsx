@@ -43,7 +43,7 @@ export default function ShowcaseFilm() {
 
   useEffect(() => {
     if (!open) {
-      if (wasOpenRef.current) openerRef.current?.focus();
+      if (wasOpenRef.current) openerRef.current?.focus({ preventScroll: true });
       wasOpenRef.current = false;
       return;
     }

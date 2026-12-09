@@ -1,37 +1,22 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 
-const references = [
-  { name: "Lusion", detail: { en: "3D storytelling", sv: "3D-berättande" } },
-  { name: "14islands", detail: { en: "Design & technology", sv: "Design & teknik" } },
-  { name: "Dennis Snellenberg", detail: { en: "Interaction & development", sv: "Interaktion & utveckling" } },
-] as const;
-
-/** A compact doorway into the Labs showcase, not another marketing panel. */
+/** Preview of the same Playground visitors can open from the primary action. */
 export default function HeroSignal({ sv = false }: { sv?: boolean }) {
   return (
-    <aside className="hero-signal-card" aria-label={sv ? "Utforska Labs" : "Explore Labs"}>
-      <div className="hero-signal-aurora" aria-hidden="true" />
-      <header className="hero-signal-card-top">
-        <span className="hero-signal-live"><i />STILLEDEV LABS</span>
-        <span className="hero-signal-locale">{sv ? "UTFORSKA" : "EXPLORE"}</span>
-      </header>
-      <div className="hero-signal-card-body">
-        <p>{sv ? "Digitalt hantverk." : "Digital craft."}<em>{sv ? "Verkliga referenser." : "Real references."}</em></p>
-      </div>
-      <div className="hero-signal-references">
-        {references.map((reference, index) => (
-          <Link key={reference.name} href={sv ? "/sv/labs#showcase" : "/labs#showcase"}>
-            <span className="hero-signal-step-index">0{index + 1}</span>
-            <span className="hero-signal-reference-copy"><strong>{reference.name}</strong><small>{reference.detail[sv ? "sv" : "en"]}</small></span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
-        ))}
-      </div>
-      <Link className="hero-signal-card-bottom" href={sv ? "/sv/labs" : "/labs"}>
-        <span>{sv ? "Se hela showroomen" : "Enter the showcase"}</span>
-        <ArrowUpRight size={13} aria-hidden="true" />
-      </Link>
+    <aside className="hero-product-preview" aria-label="BudAI Playground">
+      <figure>
+        <a href="#playground" aria-label={sv ? "Prova arbetsytan i Playground" : "Try the workspace in Playground"}>
+          <Image
+            src={sv ? "/budai-playground-plan-sv.webp" : "/budai-playground-plan-en.webp"}
+            alt={sv ? "Exempel i BudAI Playground där en bokningsidé blir en veckoplan." : "A booking idea becomes a weekly plan in this BudAI Playground example."}
+            width={1100}
+            height={550}
+            sizes="(max-width: 900px) 90vw, 50vw"
+            loading="eager"
+          />
+        </a>
+        <figcaption>{sv ? "Playground-exempel · Från idé till veckoplan" : "Playground example · From idea to weekly plan"}</figcaption>
+      </figure>
     </aside>
   );
 }

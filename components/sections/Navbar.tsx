@@ -4,13 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Bell, Mail } from "lucide-react";
+import { Menu, X, Bell, Mail, ArrowUpRight } from "lucide-react";
 import { CONTACT_MAILTO } from "@/lib/contact";
 import { useLang } from "@/components/ui/LanguageContext";
 import StilledevBrandLockup from "@/components/ui/StilledevBrandLockup";
 import LangSwitcher from "@/components/ui/LangSwitcher";
 import SlidingIndicator from "@/components/ui/SlidingIndicator";
-import MagneticButton from "@/components/ui/MagneticButton";
 
 export default function Navbar() {
   const [busy, setBusy] = useState(false);
@@ -23,11 +22,11 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState("");
-  const [scrollProgress, setScrollProgress] = useState(0);
   const { lang, t } = useLang();
   const pathname = usePathname();
   const mobileMenu = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
+  const progressBar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -35,6 +34,9 @@ export default function Navbar() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         setScrolled(window.scrollY > 40);
+        const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = documentHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / documentHeight)) : 0;
+        if (progressBar.current) progressBar.current.style.transform = `scaleX(${progress})`;
         const line = window.innerHeight * 0.38;
         const footer = document.getElementById("continuation");
         const waitlist = document.getElementById("waitlist");
@@ -62,22 +64,6 @@ export default function Navbar() {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement;
-      const total = h.scrollHeight - h.clientHeight;
-      const y = window.scrollY;
-      setScrollProgress(total > 0 ? Math.min(100, (y / total) * 100) : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -118,7 +104,6 @@ export default function Navbar() {
   // All 4 nav links — now placed TOGETHER in the center column for
   // guaranteed symmetric placement regardless of left/right contents.
   const navLinks = [
-    { label: t.nav.playground, href: "#playground", id: "playground" },
     { label: t.nav.capabilities, href: "#capabilities", id: "capabilities" },
     { label: lang === "sv" ? "Byggaren" : "Builder", href: "#about", id: "about" },
     { label: t.nav.roadmap, href: "#roadmap", id: "roadmap" },
@@ -139,8 +124,9 @@ export default function Navbar() {
       >
         <div className={`platform-topbar-inner ${scrolled ? "scrolled" : ""}`}>
           <div
+            ref={progressBar}
             className="labs-scroll-progress"
-            style={{ width: `${Math.min(100, Math.max(0, scrollProgress))}%` }}
+            style={{ width: "100%", transform: "scaleX(0)", transformOrigin: "left" }}
             aria-hidden
           />
 
@@ -219,19 +205,19 @@ export default function Navbar() {
               type="button"
               onClick={() => window.dispatchEvent(new Event("budai:whats-new"))}
               aria-label={lang === "sv" ? "Vad är nytt" : "What's new"}
-              className="platform-icon-btn hidden sm:inline-flex"
+              className="platform-icon-btn topbar-desktop-action"
             >
               <Bell size={15} />
               <span className="icon-dot" aria-hidden />
             </button>
 
-            <LangSwitcher variant="dropdown" className="hidden sm:inline-flex" />
+            <LangSwitcher variant="dropdown" className="topbar-desktop-action" />
 
-            <MagneticButton strength={5} radius={60}>
-              <a href="#waitlist" className="btn-primary hidden sm:inline-flex" onClick={closeAll}>
-                <span>{t.nav.requestAccess}</span>
-              </a>
-            </MagneticButton>
+            <a href="#playground" className="studio-primary topbar-product-action" onClick={closeAll}
+              aria-current={isLinkActive("playground") ? "location" : undefined}
+              aria-label={lang === "sv" ? "Öppna Playground" : "Open Playground"}>
+              <span className="topbar-action-verb">{lang === "sv" ? "Öppna " : "Open "}</span>Playground<ArrowUpRight size={14} aria-hidden="true" />
+            </a>
 
             {/* Mobile: hamburger */}
             <button
@@ -254,7 +240,7 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[55] sm:hidden"
+            className="budai-mobile-menu fixed inset-0 z-[55]"
           >
             <div
               className="absolute inset-0 bg-[#020205]/85 backdrop-blur-2xl"
@@ -262,6 +248,7 @@ export default function Navbar() {
             />
             <div ref={mobileMenu} id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="relative pt-24 px-6 flex flex-col gap-1 max-h-screen overflow-y-auto pb-10">
 
+              <a href="#playground" className="studio-primary self-start mb-3" onClick={closeAll}>{lang === "sv" ? "Öppna Playground" : "Open Playground"}</a>
               {navLinks.map((l, i) => (
                 <motion.a
                   key={l.href}

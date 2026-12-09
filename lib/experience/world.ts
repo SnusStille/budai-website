@@ -130,6 +130,8 @@ export function createWorld(
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
+    const corridorAccentMat = corridorRailMat.clone();
+    corridorAccentMat.color.set(LAVENDER);
     const corridorPulseMat = new THREE.MeshBasicMaterial({
       color: "#b8f3ff",
       transparent: true,
@@ -153,14 +155,14 @@ export function createWorld(
       corridor.add(
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(railCurve.getPoints(lite ? 24 : 36)),
-          corridorRailMat
+          lane % 2 === 0 ? corridorRailMat : corridorAccentMat
         )
       );
       const pulseMesh = new THREE.Mesh(corridorPulseGeo, corridorPulseMat);
       corridor.add(pulseMesh);
       corridorPulses.push(pulseMesh);
     }
-    [0.32, 0.68].forEach(u => {
+    [0.22, 0.42, 0.63, 0.82].forEach((u, index) => {
       const ringPts: THREE.Vector3[] = [];
       const r = lerp(1.45, 0.95, u);
       const segs = lite ? 32 : 48;
@@ -168,7 +170,7 @@ export function createWorld(
         const theta = (s / segs) * Math.PI * 2;
         ringPts.push(new THREE.Vector3(Math.cos(theta) * r, Math.sin(theta) * r * 0.68, 0));
       }
-      const gateLoop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), corridorRailMat);
+      const gateLoop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), index % 2 === 0 ? corridorAccentMat : corridorRailMat);
       gateLoop.position.set(lerp(0, 24, u), lerp(0.88, 0.86, u), lerp(0, -12.75, u));
       gateLoop.rotation.y = -0.58;
       corridor.add(gateLoop);
@@ -407,6 +409,8 @@ export function createWorld(
     roadmap.add(closingSignal);
     const closingAnchor = document.querySelector<HTMLElement>("[data-outro-anchor]");
     const desiredClosing = new THREE.Vector3();
+    const lookTarget = new THREE.Vector3();
+    const lightOffset = new THREE.Vector3(-3, 6, 3);
 
     let width = 0;
     let height = 0;
@@ -477,7 +481,7 @@ export function createWorld(
         const pose = cameraAt(chapter, frame.sections.about ?? 0, mobile, frame.closing ?? 0);
         camera.clearViewOffset();
         camera.position.fromArray(pose.position);
-        camera.lookAt(new THREE.Vector3(...pose.target));
+        camera.lookAt(lookTarget.fromArray(pose.target));
         camera.updateMatrixWorld();
         if (!capSystem?.isConnected) capSystem = document.querySelector<HTMLElement>("[data-capability-system]");
         if (!capViewport?.isConnected) capViewport = document.querySelector<HTMLElement>("[data-capability-viewport]");
@@ -523,14 +527,15 @@ export function createWorld(
           lerp(-0.22, mobile ? -0.08 : -0.05, morph) - (1 - arrival) * 0.18,
           lerp(3.25, 2.85, morph) - (1 - arrival) * 0.45
         );
-        engine.update(capProgress, activeModule, morph, frame.time, assemblyProgress, px, py, pathwayMode, arrival, atlasTier);
+        if (inWindow) engine.update(capProgress, activeModule, morph, frame.time, assemblyProgress, px, py, pathwayMode, arrival, atlasTier);
 
         outputField.material.uniforms.uOpacity.value = corridorAlpha;
-        corridorRailMat.opacity = corridorAlpha * 0.88;
+        corridorRailMat.opacity = corridorAlpha * 1.15;
+        corridorAccentMat.opacity = corridorAlpha * 0.76;
         corridorPulseMat.opacity = smooth(corridorAlpha * 2.5) * 0.92;
         const output = smooth((chapter - 2.04) / 0.82);
-        corridorPulses.forEach((pulse, lane) => {
-          const u = clamp(output * 0.86 + ((lane * 0.15 + frame.time * 0.14) % 0.14), 0, 1);
+        if (corridorAlpha > 0.002) corridorPulses.forEach((pulse, lane) => {
+          const u = clamp(output * 0.86 + (lane + 1) * 0.019, 0, 1);
           corridorCurves[lane].getPointAt(u, pulse.position);
         });
         outputSignal.position.set(lerp(24, 48, output), lerp(0.88, 0.85, output), lerp(-16, -28.75, output));
@@ -572,8 +577,8 @@ export function createWorld(
         renderer.domElement.dataset.chamberProgress = capProgress.toFixed(3);
         renderer.domElement.dataset.assemblyProgress = assemblyProgress.toFixed(3);
         renderer.domElement.dataset.realityProgress = (frame.sections.about ?? 0).toFixed(3);
-        key.position.copy(camera.position).add(new THREE.Vector3(-3, 6, 3));
-        key.target.position.fromArray(pose.target);
+        key.position.copy(camera.position).add(lightOffset);
+        key.target.position.copy(lookTarget);
         key.target.updateMatrixWorld();
         groups.forEach((group, i) => {
           group.visible =
@@ -610,18 +615,20 @@ export function createWorld(
         roadNodes.forEach((material, i) => { material.emissiveIntensity = i === activeRoadNode ? 1.55 : 0.52; });
         roadGlows.forEach((material, i) => { material.opacity = (i === activeRoadNode ? 0.82 : 0.36) * (1 - close); });
 
-        room.update(frame.sections.about ?? 0, frame.time);
-        room.holo.core.rotation.y = frame.time * 0.7 + px * 0.35;
-        room.holo.cage.rotation.y = -frame.time * 0.42 - px * 0.2;
-        room.holo.orbit.rotation.z = frame.time * 0.55 + py * 0.25;
+        if (builder.visible) {
+          room.update(frame.sections.about ?? 0, frame.time);
+          room.holo.core.rotation.y = frame.time * 0.7 + px * 0.35;
+          room.holo.cage.rotation.y = -frame.time * 0.42 - px * 0.2;
+          room.holo.orbit.rotation.z = frame.time * 0.55 + py * 0.25;
+        }
 
         const builderWeight = smooth(1 - Math.abs(chapter - 4));
         screen.visible = builderWeight > 0.02;
         editor.style.opacity = String(builderWeight);
-        cssRenderer!.domElement.style.visibility =
-          screen.visible || (capScreen?.visible ?? false) ? "visible" : "hidden";
+        const showScreens = screen.visible || (capScreen?.visible ?? false);
+        cssRenderer!.domElement.style.visibility = showScreens ? "visible" : "hidden";
         renderer.render(scene, camera);
-        cssRenderer?.render(cssScene, camera);
+        if (showScreens) cssRenderer?.render(cssScene, camera);
         renderer.domElement.dataset.camera = pose.position.map(v => v.toFixed(2)).join(",");
         renderer.domElement.dataset.chapter = frame.chapter.toFixed(3);
         renderer.domElement.dataset.drawCalls = String(renderer.info.render.calls);

@@ -86,10 +86,9 @@ export default function Footer() {
     <footer ref={footer} id="continuation" className="site-footer relative border-t border-white/[0.04]">
       <div className="closing-composition">
         <div className="closing-field" aria-hidden="true"><span/><i data-outro-anchor/><span/></div>
-        <span className="closing-kicker">{lang==="sv"?"STILLEDEV · BUDAI":"STILLEDEV · BUDAI"}</span>
         <h2>{lang==="sv"?"Prova BudAI.":"Try BudAI."}</h2>
         <p>{lang==="sv"?"Testa arbetsytan på svenska eller engelska. För projektförfrågningar och samarbeten, kontakta Stilledev.":"Try the workspace in Swedish or English. For project enquiries and collaborations, contact Stilledev."}</p>
-        <a href="#playground">{lang==="sv"?"Öppna Playground":"Open the Playground"}<ArrowUpRight size={15}/></a>
+        <a href="#playground" className="studio-primary">{lang==="sv"?"Öppna Playground":"Open the Playground"}<ArrowUpRight size={15}/></a>
       </div>
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/20 to-transparent" />
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14 md:py-16">

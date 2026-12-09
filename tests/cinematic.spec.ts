@@ -36,7 +36,8 @@ test("restored neural journey is after landing and before the REAL Playground; o
   await expect(page.locator(".universe-depth-field .ambient-orbit")).toHaveCount(1);
   await expect(page.locator(".hero-bottom a")).toHaveAttribute("href", "#signal");
   await expect(page.locator(".hero-bottom a")).toContainText("Explore the 3D brain");
-  await expect(page.locator(".journey-route-label")).toContainText("THINK → CREATE → MOVE FORWARD");
+  await expect(page.locator("#signal").getByRole("heading", { name: "How BudAI works." })).toBeVisible();
+  await expect(page.locator(".platform-topbar").getByRole("link", { name: "Open Playground" })).toBeInViewport();
   await expect(page.getByText("THE SPARK · INTELLIGENCE CORE", { exact: false })).toHaveCount(0);
   await expect(page.getByText("From intelligence to action", { exact: false })).toHaveCount(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
@@ -53,6 +54,14 @@ test("restored neural journey is after landing and before the REAL Playground; o
   await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "12");
   const a = await brain.getAttribute("data-camera-pose");
   await page.screenshot({ path: "test-results/neural-entry-desktop.png" });
+  const chapters = page.getByRole("navigation", { name: "Stages of the 3D journey" });
+  await chapters.getByRole("button", { name: "Decide" }).press("Enter");
+  await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "40");
+  await expect(chapters.getByRole("button", { name: "Decide" })).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("[data-original-stage='2']")).toContainText("Invite three people to the first test.");
+  await chapters.getByRole("button", { name: "Write" }).click();
+  await expect(page.locator("#signal .neural-hud-bottom")).toHaveAttribute("aria-valuenow", "15");
+  await expect(chapters.getByRole("button", { name: "Write" })).toHaveAttribute("aria-current", "step");
   await dive(page, .55);
   const b = await brain.getAttribute("data-camera-pose");
   expect(b).not.toBe(a);
@@ -122,8 +131,8 @@ test("one sparse information register organises six capabilities and three accur
   await page.screenshot({ path: "test-results/access-architecture-desktop.png" });
   const plans = page.locator("[data-plan-comparison]");
   await expect(plans.getByRole("heading", { name: "Basic", exact: true })).toHaveCount(1);
-  await expect(plans.getByText("Available now", { exact: true })).toHaveCount(1);
-  await expect(plans.getByText("Coming soon", { exact: true })).toHaveCount(2);
+  await expect(plans.locator(".plan-consumer")).toContainText("In development");
+  await expect(plans.locator(".plan-business")).toContainText("In development");
   await expect(plans.getByText("Free", { exact: false }).first()).toBeVisible();
 });
 
@@ -170,7 +179,7 @@ test("05 / THE NEXT SIGNAL standalone section remains removed while early-access
   await openLanding(page, "/#waitlist");
   await expect(page.locator(".next-signal-approach, .next-signal-beacon")).toHaveCount(0);
   await expect(page.getByText("05 / THE NEXT SIGNAL", { exact: false })).toHaveCount(0);
-  await expect(page.locator("#roadmap")).toContainText("05 / THE SYSTEM EVOLVES");
+  await expect(page.locator("#roadmap").getByRole("heading", { name: "Roadmap", exact: true })).toBeVisible();
   await move(page, "#waitlist");
   const email = page.locator("#waitlist input[type=email]");
   await expect(email).toBeVisible();

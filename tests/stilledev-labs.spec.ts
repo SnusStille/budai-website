@@ -14,7 +14,7 @@ async function quiet(page: Page) {
   }));
 }
 
-test("Labs starts with only a focused composer and Stilledev identity", async ({ page }) => {
+test("Labs starts with Stilledev above the composer and a static prototype with reduced motion", async ({ page }) => {
   await quiet(page);
   for (const [path, language, title, placeholder] of [
     ["/labs", "en", "What do you want to build?", "Describe your idea, problem, or question…"],
@@ -25,21 +25,116 @@ test("Labs starts with only a focused composer and Stilledev identity", async ({
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stilledev Labs");
-    await expect(page.locator(".labs-brief-hero, .starter-prompts-wrap")).toHaveCount(0);
+    await expect(page.locator(".labs-studio-identity [data-stilledev-wordmark]")).toHaveText("Stilledev.");
+    await expect(page.locator(".labs-studio-identity [data-budai-mark=confluence]")).toBeVisible();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     const input = page.locator(".labs-textarea");
     await expect(input).toBeVisible();
     await expect(input).toHaveAttribute("placeholder", placeholder);
+    expect((await page.locator(".labs-studio-identity").boundingBox())!.y).toBeLessThan((await input.boundingBox())!.y);
+    await expect(page.locator("[data-labs-prototype]")).toHaveAttribute("data-scene", "static");
+    await expect(page.locator(".labs-prototype-still img")).toBeVisible();
+    await expect(page.locator(".labs-prototype-view canvas")).toBeHidden();
     await expect(page.getByRole("button", { name: language === "sv" ? "Mitt projekt" : "My project" })).toBeVisible();
     await expect(page.locator(".labs-showcase-card")).toHaveCount(6);
   }
 });
 
+for (const width of [1440, 390]) {
+  test(`Labs prototype follows fast and reverse scroll at ${width}px`, async ({ page }) => {
+    await quiet(page);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/labs");
+    const prototype = page.locator("[data-labs-prototype]");
+    await expect(prototype).toHaveAttribute("data-scene", "ready");
+    await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    const input = page.locator(".labs-textarea");
+    await input.fill("A new planning tool");
+    const move = (progress: number) => prototype.evaluate((section, p) => {
+      const stage = section.querySelector<HTMLElement>(".labs-prototype-stage")!;
+      const top = Number.parseFloat(getComputedStyle(stage).top);
+      window.scrollTo({
+        top: section.getBoundingClientRect().top + scrollY - top + (section.clientHeight - stage.offsetHeight) * p,
+        behavior: "instant" as ScrollBehavior,
+      });
+    }, progress);
+    await move(0.94);
+    await expect(prototype).toHaveAttribute("data-phase", "prototype");
+    await page.evaluate(() => window.scrollBy({ top: 900, behavior: "instant" as ScrollBehavior }));
+    await expect.poll(() => page.locator("#showcase").evaluate(section => section.getBoundingClientRect().top)).toBeLessThan(844);
+    await move(0.46);
+    await expect(prototype).toHaveAttribute("data-phase", "build");
+    await move(0);
+    await expect(prototype).toHaveAttribute("data-phase", "sketch");
+    await expect(input).toHaveValue("A new planning tool");
+    await input.fill("A revised planning tool");
+    await expect(page.getByRole("button", { name: "My project" })).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(prototype).toHaveAttribute("data-scene", "static");
+    await expect(input).toHaveValue("A revised planning tool");
+  });
+}
+
+test("Labs keeps the composer and showcase when WebGL is unavailable", async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      if (type === "webgl2") return null;
+      return Reflect.apply(getContext, this, [type, ...args]);
+    } as typeof getContext;
+  });
+  await page.goto("/labs");
+  await expect(page.locator("[data-labs-prototype]")).toHaveAttribute("data-scene", "static");
+  await expect(page.locator(".labs-prototype-still img")).toBeVisible();
+  await expect(page.locator(".labs-textarea")).toBeEditable();
+  await expect(page.locator("#showcase .labs-showcase-card")).toHaveCount(6);
+});
+
+test("the project brief stays usable while the screen texture is loading on a small viewport", async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseTexture: () => void = () => {};
+  const blocked = new Promise<void>(resolve => { releaseTexture = resolve; });
+  await page.route("**/budai-playground-plan-en.webp", async route => {
+    await blocked;
+    await route.continue();
+  });
+  try {
+    await page.goto("/labs", { waitUntil: "domcontentloaded" });
+    const composer = page.locator("#labs-composer textarea");
+    const wordmark = page.locator(".labs-studio-identity [data-stilledev-wordmark]");
+    await expect(wordmark).toBeInViewport();
+    await composer.fill("A new planning tool");
+    await page.setViewportSize({ width: 390, height: 500 });
+    await expect(composer).toBeFocused();
+    await composer.press("End");
+    await composer.pressSequentially(" for our studio");
+    await expect(composer).toHaveValue("A new planning tool for our studio");
+    await expect(page.getByRole("button", { name: "My project" })).toBeInViewport();
+  } finally {
+    releaseTexture();
+  }
+  await expect(page.locator("[data-labs-prototype]")).toHaveAttribute("data-scene", "ready");
+});
+
 test("public navigation links to localized Labs and Stilledev branding", async ({ page }) => {
   await quiet(page);
-  for (const [path, href] of [["/", "/labs"], ["/sv", "/sv/labs"]]) {
+  for (const [path, href, heading, action] of [
+    ["/", "/labs", "Write, plan and build.", "Open Playground"],
+    ["/sv", "/sv/labs", "Skriv, planera och bygg.", "Öppna Playground"],
+  ]) {
     await page.goto(path);
     await expect(page.locator(`a[href="${href}"]`).first()).toHaveText("Labs");
     await expect(page.locator(".platform-wordmark [data-stilledev-wordmark]")).toHaveText("Stilledev.");
+    const hero = page.locator("#intelligence");
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(hero.getByRole("link", { name: action, exact: true })).toHaveAttribute("href", "#playground");
+    await expect(hero.locator(".hero-product-preview img")).toBeVisible();
   }
 });
 
@@ -227,7 +322,9 @@ test("showcase links to six real external websites and credits their creators", 
     await expect(card).toHaveAttribute("target", "_blank");
     await expect(card).toHaveAttribute("rel", "noopener noreferrer");
   }
-  await expect(page.locator(".labs-showcase-heading")).toContainText("not Stilledev client work");
+  await expect(page.locator("#showcase")).toHaveAccessibleName("External references");
+  await expect(page.locator(".labs-showcase-heading")).toContainText("independent studios and designers");
+  await expect(page.locator("#work")).toContainText("Stilledev’s workspace");
   await expect(page.locator(".labs-showcase-credit a")).toHaveAttribute("href", "/showcases/sources.txt");
   await expect(page.locator(".labs-work-card, .labs-case-stamp")).toHaveCount(0);
   await page.locator("#showcase").scrollIntoViewIfNeeded();

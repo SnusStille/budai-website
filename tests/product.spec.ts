@@ -727,8 +727,8 @@ test("the landing keeps gentle depth and a compact Labs doorway without a random
   await expect(page.locator("html")).not.toHaveClass(/budai-ambient-paused/);
   await expect(page.locator(".hero-universe .hero-surprise")).toHaveCount(0);
   await expect(page.locator(".hero-features")).toHaveCount(0);
-  await expect(page.locator(".hero-signal-card")).toContainText("Digital craft");
-  await page.locator(".hero-signal-card").getByRole("link", { name: /Enter the showcase/ }).click();
+  await expect(page.locator(".budai-labs-doorway")).toContainText("From idea to prototype");
+  await page.locator(".budai-labs-doorway").getByRole("link", { name: "Explore Stilledev Labs" }).click();
   await expect(page).toHaveURL(/\/labs$/);
   await expect(page.locator(".labs-textarea")).toBeVisible();
   expect(apiCalls).toBe(0);

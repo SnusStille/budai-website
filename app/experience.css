@@ -220,7 +220,7 @@ html[data-budai-intro="revealing"] .opening-surface {display:block;}
   ) scale(calc(var(--hero-scale) + (1 - var(--hero-scale)) * var(--core-entry, 0)));
   transition: transform 850ms cubic-bezier(.22, 1, .36, 1);
 }
-html[data-budai-intro="done"] .intelligence-stage[data-scene-role="journey"] .intelligence-frame {
+html[data-budai-intro="done"] .intelligence-stage[data-positioned="true"] .intelligence-frame {
   transition: none;
 }
 html[data-budai-intro="preparing"] .intelligence-stage,
@@ -662,15 +662,15 @@ html[data-budai-intro="playing"] body > a[href="#main"] { visibility: hidden; }
 /* 01 / One recovered renderer: landing → cortical surface → interior → product. */
 .brain-journey { position: relative; height: 285svh; --neural-progress: 0; z-index: 4; }
 .brain-journey-sticky { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: clip; }
-.neural-hud-top, .neural-hud-bottom { position: absolute; left: max(6vw, calc((100vw - 1200px)/2)); right: max(6vw, calc((100vw - 1200px)/2)); display: flex; align-items: center; justify-content: space-between; }
+.neural-hud-top, .neural-navigation { position: absolute; left: max(6vw, calc((100vw - 1200px)/2)); right: max(6vw, calc((100vw - 1200px)/2)); display: flex; align-items: center; justify-content: space-between; }
 .neural-hud-top { top: 110px; }
 .neural-hud-top > a { display: inline-flex; align-items: center; gap: 10px; color: #8195a3; font-size: 10px; }
 .neural-entry-title { position: absolute; left: 6vw; bottom: 14%; opacity: clamp(0, calc(1 - var(--neural-progress)*4), 1); transform: translateY(calc(var(--neural-progress)*-45px)); }
 .neural-entry-title > span, .neural-exit-title > span { font: 9px var(--font-jetbrains), monospace; color: #a1c4d3; letter-spacing: .19em; }
 .neural-entry-title h2 { font-weight: 400; letter-spacing: -.05em; font-size: clamp(36px, 4.5vw, 66px); margin: 12px 0; }
 .neural-entry-title p { display: flex; gap: 15px; align-items: center; color: #8298a6; font-size: 12px; }
-.neural-hud-bottom { bottom: 28px; font: 8px var(--font-jetbrains), monospace; color: #5a7b8c; letter-spacing: .1em; gap: 30px; }
-.neural-hud-bottom > div { height: 1px; flex: 1; background: #a8c2d21a; }
+.neural-navigation { bottom: 28px; display: block; right: auto; width: min(580px, 88%); }
+.neural-hud-bottom > div { height: 2px; background: #a8c2d226; }
 .neural-hud-bottom i { display: block; height: 100%; background: #99d5e2; transform: scaleX(var(--neural-progress)); transform-origin: left; }
 .neural-exit-title { position: absolute; inset: auto 24px 23%; text-align: center; opacity: clamp(0, calc((var(--neural-progress) - .65)*4), 1); transform: translateY(calc((1 - var(--neural-progress))*35px)); }
 .neural-exit-title p { font-size: clamp(34px, 5vw, 68px); letter-spacing: -.045em; margin: 14px 0 25px; font-weight: 400; }
@@ -688,7 +688,7 @@ html[data-budai-intro="playing"] body > a[href="#main"] { visibility: hidden; }
  .neural-hud-top>a { font-size:9px;max-width:75px; }
  .neural-entry-title { left:24px;bottom:18%; }
  .neural-entry-title h2 { font-size:36px; }
- .neural-hud-bottom { left:24px;right:24px;gap:14px;font-size:6px; }
+ .neural-navigation { left: 24px; right: 24px; width: auto; }
  .neural-crosshair { width:82%;left:9%;height:42%;top:28%; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -852,7 +852,7 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 
 /* Original tour restored; the real product overlaps the final camera flight.
    These dimensions are present in SSR, not introduced after hydration. */
-.brain-journey { height:320svh; }
+.brain-journey { height:276svh; }
 .neural-entry-title { max-width:490px;bottom:13%;opacity:clamp(0,calc(1 - (var(--neural-progress) - .04)*9),1); }
 .neural-entry-title h2 { font-size:clamp(35px,4.2vw,60px); }
 .neural-entry-title .signal-meaning { display:block;max-width:385px;font-size:13px;line-height:1.85;color:#91a7b5; }
@@ -868,8 +868,9 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 .neural-exit-title { visibility:hidden; } /* Arrival's real heading is the destination, not another interstitial. */
 .brain-journey-sticky {pointer-events:none;}
 .neural-hud-top>a {pointer-events:auto;min-height:32px;}
-.neural-hud-top,.neural-hud-bottom {opacity:clamp(0,calc((.72 - var(--neural-progress))*12),1);}
-.playground-experience {margin-top:-110svh;position:relative;z-index:7;padding-bottom:0;}
+.brain-journey[data-enhanced="true"] .neural-hud-top { opacity:clamp(0,calc((.91 - var(--neural-progress))*9),1); }
+.brain-journey[data-enhanced="true"] .neural-navigation { opacity:clamp(0,calc((.575 - var(--neural-progress))*28),1); }
+.playground-experience {margin-top:-88svh;position:relative;z-index:7;padding-bottom:0;}
 .playground-introduction {position:relative;max-width:640px;margin-left:auto;margin-right:auto;padding-top:15px;}
 .playground-introduction .section-badge {background:transparent;border:0;font:9px var(--font-jetbrains),monospace;letter-spacing:.1em;gap:8px;margin-bottom:12px;}
 .playground-introduction h2 {font-weight:450;font-size:clamp(26px,3.2vw,44px);letter-spacing:-.045em;}
@@ -900,7 +901,7 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 .product-bridge-conduit-pulse {position:absolute;left:-2px;top:0;width:5px;height:14px;border-radius:999px;background:linear-gradient(180deg,transparent,#9ef0ff,#6ee7b7);transform:translateY(calc(var(--bridge-progress, 0.25) * 32px));}
 .product-bridge-conduit-label {font-size:7px;letter-spacing:.16em;color:#7ca4b8;}
 html:not([data-brain-state="ready"]) .brain-journey-fallback {display:block;}
-.brain-journey[data-enhanced="false"] {height:320svh;}
+.brain-journey[data-enhanced="false"] {height:276svh;}
 .brain-journey[data-enhanced="false"] .brain-journey-sticky {position:sticky;height:100svh;min-height:780px;overflow:clip;}
 .brain-journey[data-enhanced="false"] .neural-entry-title {position:relative;left:auto;bottom:auto;max-width:560px;padding-top:160px;margin:0 6vw;opacity:1;transform:none;}
 .brain-journey[data-enhanced="false"] .brain-journey-fallback {inset:270px 25% auto;height:240px;}
@@ -914,7 +915,7 @@ html:not([data-brain-state="ready"]) .brain-journey-fallback {display:block;}
  .original-brain-tour {left:24px;right:24px;bottom:12%;}
  .original-brain-stage h3 {font-size:37px;}
  .original-brain-stage p {max-width:270px;font-size:12px;line-height:1.75;}
- .playground-experience {margin-top:-110svh;}
+ .playground-experience {margin-top:-88svh;}
  .playground-introduction p {font-size:11px;max-width:310px;line-height:1.7;}
  .product-output {gap:10px;font-size:6.5px;margin-top:34px;padding:12px 10px 32px;}
  .product-bridge-head {flex-direction:column;align-items:flex-start;gap:4px;}
@@ -932,7 +933,7 @@ html:not([data-brain-state="ready"]) .brain-journey-fallback {display:block;}
  .brain-journey[data-enhanced="false"] .brain-journey-sticky {position:relative;height:auto;min-height:1000px;overflow:visible;}
  .playground-experience {margin-top:0;}
  .playground-plane {transform:none!important;}
- .neural-hud-top,.neural-hud-bottom {opacity:1;}
+ .neural-hud-top,.neural-navigation {opacity:1;}
 }
 @media(scripting:none) { .playground-experience {margin-top:0;} .brain-journey {height:auto;} .original-brain-stage {position:relative;opacity:1;} }
 
@@ -1140,13 +1141,11 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
 .hero-bottom a { min-height:44px; color:#c0dce5; }
 .journey-route-label { color:#99b8c4; font:8px var(--font-jetbrains),monospace; letter-spacing:.14em; }
 .neural-hud-top > a { color:#c0dce5; text-decoration:underline; text-decoration-color:#9bd8e344; text-underline-offset:5px; }
-.neural-hud-bottom { color:#91a8b3; }
-.neural-hud-bottom > div { height:2px; }
 .neural-hud-bottom > div i { background:linear-gradient(90deg,#74d5e7,#aec6f1); }
 .brain-journey[data-enhanced="true"] .neural-entry-title { top:17%; bottom:auto; left:max(6vw,calc((100vw - 1200px)/2)); width:min(300px,26vw); opacity:clamp(0,calc(1 - (var(--neural-progress) - .16)*8),1); transform:translateY(calc(var(--neural-progress)*-20px)); }
 .brain-journey[data-enhanced="true"] .neural-entry-title h2 { max-width:300px; font-size:clamp(40px,3.6vw,50px); }
 .brain-journey[data-enhanced="true"] .neural-entry-title .signal-meaning { max-width:285px; }
-.brain-journey[data-enhanced="true"] .original-brain-tour { left:max(6vw,calc((100vw - 1200px)/2)); right:auto; bottom:12%; width:min(340px,30vw); height:150px; }
+.brain-journey[data-enhanced="true"] .original-brain-tour { left:max(6vw,calc((100vw - 1200px)/2)); right:auto; bottom:max(13%, 102px); width:min(340px,30vw); height:150px; }
 .brain-journey[data-enhanced="true"] .original-brain-stage { align-items:flex-start; text-align:left; }
 .brain-journey[data-enhanced="true"] .original-brain-stage h3 { font-size:clamp(32px,3.6vw,48px); }
 .brain-journey[data-enhanced="true"] .original-brain-stage p { max-width:310px; line-height:1.7; }
@@ -1226,10 +1225,60 @@ html[data-world-state="ready"] .closing-field>i {background:transparent;box-shad
 .hero-bottom .hero-motion-toggle { min-height: 36px; }
 .core-coordinate, .core-caption { display: none; }
 
-/* Keep the neural chapter title readable while the camera is still approaching. */
-.brain-journey[data-enhanced="true"] .neural-entry-title { opacity: clamp(0, calc(1 - (var(--neural-progress) - .26) * 7), 1); }
+.brain-journey[data-enhanced="true"] .neural-entry-title { opacity: clamp(0, calc((.18 - var(--neural-progress)) * 11), 1); }
 .neural-entry-title h2 { color: #f3f9fc; text-shadow: 0 10px 40px #020205, 0 2px 12px #020205; }
 .neural-entry-title .signal-meaning { color: #a9bdc7; }
+.neural-hud-top > a { min-height: 44px; }
+.neural-hud-top > a[aria-hidden="true"] { pointer-events: none; }
+.neural-progress-track { position: relative; }
+.neural-chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 5px;
+}
+.brain-journey:not([data-enhanced="true"]) .neural-chapters { display: none; }
+.neural-chapters[inert] { visibility: hidden; }
+.neural-chapters button {
+  min-height: 44px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #aac3d5;
+  font-size: clamp(10px, 1vw, 12px);
+  line-height: 1.2;
+  text-shadow: 0 1px 5px #020205;
+  pointer-events: auto;
+}
+.neural-chapters button:is(:hover, [aria-current]) {
+  color: #e6f8ff;
+  background: #102135e8;
+  border-color: #8dceea48;
+}
+.neural-chapters button:focus-visible { outline: 2px solid #9edcf4; outline-offset: -2px; }
+.brain-journey[data-enhanced="true"] .original-brain-stage {
+  isolation: isolate;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+.brain-journey[data-enhanced="true"] .original-brain-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18% -13%;
+  background: radial-gradient(ellipse at 34% 72%, #020509 4%, #020509d9 35%, transparent 72%);
+}
+.brain-journey[data-enhanced="true"] .original-brain-stage p { color: #c1d3de; }
+.brain-journey[data-enhanced="true"] .neural-digital-synthesis {
+  position: absolute;
+  inset: 20% auto auto max(6vw,calc((100vw - 1200px)/2));
+  width: min(335px, 30vw);
+}
+@media (max-width: 767px) {
+  .brain-journey[data-enhanced="true"] .neural-navigation { bottom: max(68px, calc(env(safe-area-inset-bottom) + 59px)); }
+  .brain-journey[data-enhanced="true"] .original-brain-tour { bottom: max(17%, 127px); }
+  .brain-journey[data-enhanced="true"] .neural-digital-synthesis { inset: 18% 24px auto; width: auto; }
+}
 
 @media (max-width: 1000px) and (min-width: 768px) {
   .hero-content { width: 62%; }
