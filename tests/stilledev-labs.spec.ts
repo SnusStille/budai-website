@@ -322,7 +322,9 @@ test("showcase links to six real external websites and credits their creators", 
     await expect(card).toHaveAttribute("target", "_blank");
     await expect(card).toHaveAttribute("rel", "noopener noreferrer");
   }
-  await expect(page.locator(".labs-showcase-heading")).toContainText("not Stilledev client work");
+  await expect(page.locator("#showcase")).toHaveAccessibleName("External references");
+  await expect(page.locator(".labs-showcase-heading")).toContainText("independent studios and designers");
+  await expect(page.locator("#work")).toContainText("Stilledev’s workspace");
   await expect(page.locator(".labs-showcase-credit a")).toHaveAttribute("href", "/showcases/sources.txt");
   await expect(page.locator(".labs-work-card, .labs-case-stamp")).toHaveCount(0);
   await page.locator("#showcase").scrollIntoViewIfNeeded();
