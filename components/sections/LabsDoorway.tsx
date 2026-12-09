@@ -22,7 +22,7 @@ export default function LabsDoorway() {
           <Link href={`${labs}#showcase`}>{sv ? "Se referenser" : "View references"}</Link>
         </div>
       </div>
-      <Image className="budai-labs-doorway-image" src="/labs-prototype-still.webp" alt="" width={1000} height={560} sizes="(max-width: 720px) 90vw, 46vw" />
+      <Image className="budai-labs-doorway-image" src={sv ? "/labs-prototype-still-sv.webp" : "/labs-prototype-still.webp"} alt="" width={1000} height={560} sizes="(max-width: 720px) 90vw, 46vw" />
     </section>
   );
 }

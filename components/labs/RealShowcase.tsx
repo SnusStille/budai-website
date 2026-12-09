@@ -58,45 +58,55 @@ export default function RealShowcase() {
   const sv = lang === "sv";
 
   return (
-    <section id="showcase" className="labs-showcase" aria-labelledby="labs-showcase-title">
-      <div className="labs-showcase-heading">
+    <>
+      <section id="work" className="labs-project-feature" aria-labelledby="labs-work-title">
         <div>
-          <p className="labs-brief-kicker">{sv ? "Verkliga referenser" : "Real references"}</p>
-          <h2 id="labs-showcase-title">{sv ? "Se vad som är möjligt." : "See what is possible."}</h2>
-        </div>
-        <p>
-          {sv
-            ? "Uppslukande webbplatser skapade av oberoende studios och designers. Det här är externa exempel — inte kundarbeten från Stilledev."
-            : "Immersive websites made by independent studios and designers. These are external references — not Stilledev client work."}
-        </p>
-      </div>
-      <div className="labs-showcase-grid">
-        {SHOWCASES.map((site, index) => (
-          <a
-            key={site.name}
-            href={site.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="labs-showcase-card"
-            aria-label={`${site.name} — ${sv ? "öppna den verkliga webbplatsen" : "visit the real website"}`}
-          >
-            <div className="labs-showcase-image">
-              <Image src={site.image} alt={`${site.name} website preview`} fill sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" />
-              <span className="labs-showcase-visit">{sv ? "Besök webbplatsen" : "Visit website"}<ArrowUpRight size={15} aria-hidden="true" /></span>
-            </div>
-            <div className="labs-showcase-caption">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{site.name}</strong>
-              <small>{site.category[lang]}</small>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </div>
+          <h2 id="labs-work-title">BudAI Playground</h2>
+          <p>{sv ? "Stilledevs arbetsyta för att skriva, undersöka och göra en första plan av en idé." : "Stilledev’s workspace for writing, exploring and turning an idea into a first plan."}</p>
+          <a className="studio-primary" href={sv ? "/sv#playground" : "/#playground"}>
+            {sv ? "Öppna Playground" : "Open Playground"}<ArrowUpRight size={16} aria-hidden="true" />
           </a>
-        ))}
-      </div>
-      <p className="labs-showcase-credit">
-        {sv ? "Alla namn och bilder tillhör respektive skapare. " : "All names and previews belong to their respective creators. "}
-        <a href="/showcases/sources.txt" target="_blank" rel="noopener noreferrer">{sv ? "Bildkällor" : "Image sources"}</a>
-      </p>
-    </section>
+        </div>
+        <Image src={`/budai-playground-plan-${lang}.webp`} width={1100} height={550}
+          alt={sv ? "Ett exempel i BudAI där en idé om en bokningsapp blir en veckoplan." : "An example in BudAI where an idea for a booking app becomes a weekly plan."}
+          sizes="(max-width: 900px) 94vw, 55vw" />
+      </section>
+      <section id="showcase" className="labs-showcase" aria-labelledby="labs-showcase-title">
+        <div className="labs-showcase-heading">
+          <h2 id="labs-showcase-title">{sv ? "Externa referenser" : "External references"}</h2>
+          <p>
+            {sv
+              ? "Lusion är en visuell referens för prototypen ovan. Här finns deras arbete och andra webbplatser skapade av oberoende studior och designers."
+              : "Lusion is a visual reference for the prototype above. Explore their work alongside websites by other independent studios and designers."}
+          </p>
+        </div>
+        <div className="labs-showcase-grid">
+          {SHOWCASES.map((site) => (
+            <a
+              key={site.name}
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="labs-showcase-card"
+              aria-label={`${site.name} — ${sv ? "öppna den verkliga webbplatsen" : "visit the real website"}`}
+            >
+              <div className="labs-showcase-image">
+                <Image src={site.image} alt={`${site.name} website preview`} fill sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" />
+                <span className="labs-showcase-visit">{sv ? "Besök webbplatsen" : "Visit website"}<ArrowUpRight size={15} aria-hidden="true" /></span>
+              </div>
+              <div className="labs-showcase-caption">
+                <strong>{site.name}</strong>
+                <small>{site.category[lang]}</small>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </div>
+            </a>
+          ))}
+        </div>
+        <p className="labs-showcase-credit">
+          {sv ? "Alla namn och bilder tillhör respektive skapare. " : "All names and previews belong to their respective creators. "}
+          <a href="/showcases/sources.txt" target="_blank" rel="noopener noreferrer">{sv ? "Bildkällor" : "Image sources"}</a>
+        </p>
+      </section>
+    </>
   );
 }

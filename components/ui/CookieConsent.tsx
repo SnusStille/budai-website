@@ -20,6 +20,7 @@ import {
  */
 export default function CookieConsent({ forceDocumentNavigation = false }: { forceDocumentNavigation?: boolean } = {}) {
   const [visible, setVisible] = useState(false);
+  const [requested, setRequested] = useState(false);
   const pathname = usePathname();
   const { t, lang } = useLang();
   const isAdminPage = pathname?.startsWith("/admin") ?? false;
@@ -34,7 +35,10 @@ export default function CookieConsent({ forceDocumentNavigation = false }: { for
 
   // The Cookie Policy page provides a durable route to change or withdraw consent.
   useEffect(() => {
-    const reopen = () => setVisible(true);
+    const reopen = () => {
+      setRequested(true);
+      setVisible(true);
+    };
     window.addEventListener(CONSENT_SETTINGS_EVENT, reopen);
     return () => window.removeEventListener(CONSENT_SETTINGS_EVENT, reopen);
   }, []);
@@ -42,6 +46,7 @@ export default function CookieConsent({ forceDocumentNavigation = false }: { for
   const save = (nextChoice: ConsentChoice) => {
     writeConsent(nextChoice);
     setVisible(false);
+    setRequested(false);
   };
 
   return (
@@ -54,6 +59,7 @@ export default function CookieConsent({ forceDocumentNavigation = false }: { for
           exit={{ y: 24, opacity: 0 }}
           transition={{ duration: 0.3 }}
           className={`cookie-consent-banner fixed bottom-4 left-3 right-3 z-[55] mx-auto w-auto max-w-md ${forceDocumentNavigation ? "phone-cookie-dialog" : ""}`}
+          data-cookie-requested={requested || undefined}
           role="dialog"
           aria-label={t.cookie.title}
         >

@@ -852,7 +852,7 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 
 /* Original tour restored; the real product overlaps the final camera flight.
    These dimensions are present in SSR, not introduced after hydration. */
-.brain-journey { height:320svh; }
+.brain-journey { height:276svh; }
 .neural-entry-title { max-width:490px;bottom:13%;opacity:clamp(0,calc(1 - (var(--neural-progress) - .04)*9),1); }
 .neural-entry-title h2 { font-size:clamp(35px,4.2vw,60px); }
 .neural-entry-title .signal-meaning { display:block;max-width:385px;font-size:13px;line-height:1.85;color:#91a7b5; }
@@ -870,7 +870,7 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 .neural-hud-top>a {pointer-events:auto;min-height:32px;}
 .brain-journey[data-enhanced="true"] .neural-hud-top { opacity:clamp(0,calc((.91 - var(--neural-progress))*9),1); }
 .brain-journey[data-enhanced="true"] .neural-navigation { opacity:clamp(0,calc((.575 - var(--neural-progress))*28),1); }
-.playground-experience {margin-top:-110svh;position:relative;z-index:7;padding-bottom:0;}
+.playground-experience {margin-top:-88svh;position:relative;z-index:7;padding-bottom:0;}
 .playground-introduction {position:relative;max-width:640px;margin-left:auto;margin-right:auto;padding-top:15px;}
 .playground-introduction .section-badge {background:transparent;border:0;font:9px var(--font-jetbrains),monospace;letter-spacing:.1em;gap:8px;margin-bottom:12px;}
 .playground-introduction h2 {font-weight:450;font-size:clamp(26px,3.2vw,44px);letter-spacing:-.045em;}
@@ -901,7 +901,7 @@ html[data-world-state="ready"] .capability-code-depth-backdrop { display:none; }
 .product-bridge-conduit-pulse {position:absolute;left:-2px;top:0;width:5px;height:14px;border-radius:999px;background:linear-gradient(180deg,transparent,#9ef0ff,#6ee7b7);transform:translateY(calc(var(--bridge-progress, 0.25) * 32px));}
 .product-bridge-conduit-label {font-size:7px;letter-spacing:.16em;color:#7ca4b8;}
 html:not([data-brain-state="ready"]) .brain-journey-fallback {display:block;}
-.brain-journey[data-enhanced="false"] {height:320svh;}
+.brain-journey[data-enhanced="false"] {height:276svh;}
 .brain-journey[data-enhanced="false"] .brain-journey-sticky {position:sticky;height:100svh;min-height:780px;overflow:clip;}
 .brain-journey[data-enhanced="false"] .neural-entry-title {position:relative;left:auto;bottom:auto;max-width:560px;padding-top:160px;margin:0 6vw;opacity:1;transform:none;}
 .brain-journey[data-enhanced="false"] .brain-journey-fallback {inset:270px 25% auto;height:240px;}
@@ -915,7 +915,7 @@ html:not([data-brain-state="ready"]) .brain-journey-fallback {display:block;}
  .original-brain-tour {left:24px;right:24px;bottom:12%;}
  .original-brain-stage h3 {font-size:37px;}
  .original-brain-stage p {max-width:270px;font-size:12px;line-height:1.75;}
- .playground-experience {margin-top:-110svh;}
+ .playground-experience {margin-top:-88svh;}
  .playground-introduction p {font-size:11px;max-width:310px;line-height:1.7;}
  .product-output {gap:10px;font-size:6.5px;margin-top:34px;padding:12px 10px 32px;}
  .product-bridge-head {flex-direction:column;align-items:flex-start;gap:4px;}

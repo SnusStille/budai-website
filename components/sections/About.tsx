@@ -60,18 +60,15 @@ export default function About() {
       <div className="builder-scroll-track" id="builder-scene">
         <div className="builder-sticky">
           <div className="builder-heading">
-            <span className="chapter-label"><i />04 / {sv ? "FRÅN TANKE TILL VERKLIGHET · BYGGAREN" : "FROM THOUGHT TO REALITY · THE BUILDER"}</span>
-            <h2 id="builder-title">{sv ? "Från en tanke." : "From a thought."}<br /><span>{sv ? "Till något verkligt." : "To something real."}</span></h2>
+            <h2 id="builder-title">{sv ? "Från idé till kod." : "From idea to code."}</h2>
             <p>{sv ? "Från en kort specifikation till typsäker kod, gränssnitt och strukturerade arbetsflöden — byggd med samma arkitektur som driver BudAI." : "From a short brief to type-safe code, interfaces, and structured workflows — built with the same architecture that powers BudAI."}</p>
             <div id="oliver-stille" className="builder-byline scroll-mt-24" aria-label={sv ? "Om Stilledev och dess grundare" : "About Stilledev and its founder"}>
-              <span>STILLEDEV <i /> {sv ? "GRUNDAT AV OLIVER STILLE" : "FOUNDED BY OLIVER STILLE"}</span>
               <p>{sv ? <><Link href="/sv/oliver-stille" className="founder-byline-link">Oliver Stille</Link> grundade Stilledev och arbetar med digital utveckling och AI.</> : <><Link href="/oliver-stille" className="founder-byline-link">Oliver Stille</Link> founded Stilledev and works in digital development and AI.</>}</p>
             </div>
             <div className="reality-creation-pills" role="group" aria-label={sv ? "Prova en idé i Playground" : "Try an idea in Playground"} data-thought-to-reality>
               <span className="builder-ideas-label" aria-hidden="true">{sv ? "PROVA EN IDÉ" : "TRY AN IDEA"} <ArrowRight size={11} /></span>
               {realityPills.map((pill) => (
-                <button key={pill.num} type="button" title={sv ? "Öppnar ett redigerbart exempel i Playground" : "Opens an editable example in Playground"} aria-label={`${pill.label} — ${sv ? "öppna som exempel i Playground" : "open as an example in Playground"}`} onClick={() => launchArchetypePrompt(pill.prompt)}>
-                  <b>{pill.num}</b>
+                <button key={pill.label} type="button" title={sv ? "Öppnar ett redigerbart exempel i Playground" : "Opens an editable example in Playground"} aria-label={`${pill.label} — ${sv ? "öppna som exempel i Playground" : "open as an example in Playground"}`} onClick={() => launchArchetypePrompt(pill.prompt)}>
                   {pill.label}
                 </button>
               ))}

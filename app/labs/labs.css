@@ -3621,20 +3621,6 @@ body:has([data-labs-root]) {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--labs-accent) 8%, transparent);
 }
 
-/* Feedback button — use main site's .feedback-launcher styles (loaded globally from feedback.css).
-   Override to show on mobile on Labs (main site hides below md) and position correctly. */
-.feedback-launcher {
-  display:flex !important;
-}
-@media (max-width:767px) {
-  .feedback-launcher {
-    bottom:16px !important;
-    right:64px !important;
-    min-height:38px !important;
-    padding:0 12px !important;
-    font-size:12px !important;
-  }
-}
 /* Feedback dialog adjustments for dark Labs theme */
 .feedback-dialog {
   background:#080c14 !important;

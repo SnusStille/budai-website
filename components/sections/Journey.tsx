@@ -4,7 +4,6 @@ import { LIMITS } from "@/lib/limits";
 import { useEffect, useState } from "react";
 import { Check, Rocket, Layers, Globe, ArrowUpRight } from "lucide-react";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import BudAILogo from "@/components/ui/BudAILogo";
 import { useLang } from "@/components/ui/LanguageContext";
 import { subscribeJourney } from "@/lib/experience/scroll";
 
@@ -64,8 +63,8 @@ export default function Journey() {
       <span id="vision" className="absolute top-0" aria-hidden="true" />
       <div className="roadmap-container">
         <ScrollReveal className="roadmap-heading">
-          <div><span className="chapter-label"><BudAILogo size="xs" animated={false} className="!h-4 !w-4" />05 / {sv ? "SYSTEMET UTVECKLAS" : "THE SYSTEM EVOLVES"}</span><h2 id="roadmap-title">{sv ? "Bara början." : "Only the beginning."}</h2></div>
-          <p>{sv ? "Från dagens öppna förhandsvisning till utökade paket för individer och team. Inga påhittade datum — bara ärliga framsteg i den ordning de byggs." : "From today's open preview to expanded plans for individuals and teams. No invented launch dates — just transparent progress in the order it is built."}</p>
+          <div><h2 id="roadmap-title">{sv ? "Färdplan" : "Roadmap"}</h2></div>
+          <p>{sv ? "Följ utvecklingen från den öppna förhandsvisningen till kommande funktioner för individer och team." : "Follow development from the open preview to upcoming features for individuals and teams."}</p>
         </ScrollReveal>
         <div className="roadmap-spatial-window">
           <span aria-hidden="true">SWEDEN <i /> NORDICS <i /> WORLD</span>

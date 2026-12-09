@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { markIntroDone } from "./introState";
 import BrainPoster from "./BrainPoster";
-import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS, INTRO_SESSION_KEY } from "@/lib/experience/intro";
+import { INTRO_MS, INTRO_REVEAL_MS, INTRO_READY_MS, INTRO_SESSION_KEY, isProductAnchor } from "@/lib/experience/intro";
 import { refreshJourney, subscribeJourney } from "@/lib/experience/scroll";
 import { clamp, smooth } from "@/lib/experience/timeline";
 import type { BrainDriver } from "./BrainFlight";
@@ -201,9 +201,7 @@ export default function LoadingScreen() {
     disabled.current = media.matches || !!nav.connection?.saveData;
     setFallbackMode(disabled.current);
 
-    // Every entry to the landing gets the same deterministic opening. A previous
-    // visit, reload, hash, or client-side return must not silently bypass it.
-    if (!disabled.current) {
+    if (!disabled.current && !isProductAnchor(location.hash)) {
       change("preparing");
       motion.current = { kind: "intro", progress: 0, entry: 0 };
       requestRole("intro");
@@ -297,7 +295,7 @@ export default function LoadingScreen() {
       },
       {
         phase: "render",
-        continuous: () => (roleRef.current === "hero" || roleRef.current === "journey") && visibleRef.current && phaseRef.current === "done",
+        continuous: () => roleRef.current === "hero" && visibleRef.current && phaseRef.current === "done",
       }
     );
   }, [pathname, isLanding]);

@@ -265,12 +265,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             so native scroll restoration always lands wrong. We reset scroll to 0
             immediately and let AnchorScrollManager drive the real scroll after
             layout has settled. */}
-        <script id="budai-scroll-policy" nonce={nonce} dangerouslySetInnerHTML={{ __html: `
+        {(path === "/" || path === "/sv") && <script id="budai-scroll-policy" nonce={nonce} dangerouslySetInnerHTML={{ __html: `
           if('scrollRestoration'in history){try{history.scrollRestoration='manual';}catch(e){}}
           window.__budaiScrollDone = false;
           (function(){
             var h=location.hash;
             if(!h || h.length<2){ window.__budaiScrollDone=true; return; }
+            if(h==='#signal' || h==='#playground'){ window.__budaiScrollDone=true; return; }
             window.__budaiPendingHash = h.slice(1);
 
             // The browser tries to jump to the anchor as soon as the element is
@@ -299,7 +300,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               window.removeEventListener('scroll', reset, {capture:true});
             }, 3000);
           })();
-        ` }} />
+        ` }} />}
       </head>
       <body className="antialiased noise-overlay bg-background text-white">
         <a

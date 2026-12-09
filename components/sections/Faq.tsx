@@ -25,9 +25,7 @@ export default function Faq() {
   return (
     <section id="faq" className="faq-section" aria-labelledby="faq-title">
       <div className="faq-intro">
-        <p className="faq-eyebrow">BUDAI / {sv ? "BRA ATT VETA" : "GOOD TO KNOW"}</p>
         <h2 id="faq-title">{sv ? "Frågor, utan krångel." : "A few good questions."}</h2>
-        <p>{sv ? "Kort och tydligt om hur du börjar, vad som ingår och hur du styr ditt minne." : "Clear answers about getting started, what is included, and how you control memory."}</p>
         <Link href={sv ? "/sv/contact" : "/contact"}>{sv ? "Har du fler frågor? Kontakta oss" : "Still have a question? Talk to us"}<span aria-hidden="true"> ↗</span></Link>
       </div>
       <div className="faq-list">

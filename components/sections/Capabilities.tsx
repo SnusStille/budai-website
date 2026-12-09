@@ -26,7 +26,6 @@ export default function Capabilities() {
       key: "basic",
       icon: SparkIcon,
       name: "Basic",
-      tag: sv ? "Tillgänglig nu" : "Available now",
       price: sv ? "Gratis" : "Free",
       sub: sv ? "under preview" : "during the preview",
       note: sv
@@ -50,7 +49,6 @@ export default function Capabilities() {
       href: "#playground",
       card: "border-accent-cyan/40 bg-accent-cyan/[0.05] shadow-[0_0_70px_-25px_rgba(0,229,255,0.55)]",
       bar: "from-accent-cyan to-accent-cyan/0",
-      chip: "border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan",
       iconTone: "border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan",
       btn: "bg-accent-cyan text-[#020205]",
       blob: "bg-accent-cyan/20",
@@ -59,8 +57,7 @@ export default function Capabilities() {
       key: "consumer",
       icon: UserIcon,
       name: sv ? "Konsument" : "Consumer",
-      tag: "Coming soon",
-      price: "Coming soon",
+      price: sv ? "Under utveckling" : "In development",
       sub: sv ? "planerat privatpaket" : "planned individual plan",
       note: sv
         ? "Använd BudAI varje dag — under utveckling för regelbundet individuellt arbete."
@@ -83,7 +80,6 @@ export default function Capabilities() {
       href: "#waitlist",
       card: "border-accent-purple/30 bg-accent-purple/[0.04]",
       bar: "from-accent-purple to-accent-purple/0",
-      chip: "border-accent-purple/30 bg-accent-purple/10 text-accent-purple",
       iconTone: "border-accent-purple/30 bg-accent-purple/10 text-accent-purple",
       btn: "border border-accent-purple/40 text-white hover:bg-accent-purple/10",
       blob: "bg-accent-purple/20",
@@ -92,8 +88,7 @@ export default function Capabilities() {
       key: "business",
       icon: BuildingIcon,
       name: sv ? "Företag" : "Business",
-      tag: "Coming soon",
-      price: "Coming soon",
+      price: sv ? "Under utveckling" : "In development",
       sub: sv ? "planerat teampaket" : "planned team plan",
       note: sv
         ? "Ta BudAI till ditt team — under utveckling för gemensamma arbetsflöden."
@@ -116,7 +111,6 @@ export default function Capabilities() {
       href: "#waitlist",
       card: "border-white/20 bg-white/[0.04]",
       bar: "from-accent-cyan via-accent-purple to-accent-purple/0",
-      chip: "border-white/20 bg-white/10 text-white",
       iconTone: "border-white/20 bg-white/10 text-white",
       btn: "border border-white/30 text-white hover:bg-white/10",
       blob: "bg-white/10",
@@ -133,37 +127,21 @@ export default function Capabilities() {
             <span className="capabilities-bridge-stem" />
             <b className="capabilities-bridge-node" />
           </div>
-          <span className="chapter-label mb-6 inline-flex"><i />03 / {t.capabilities.badge}</span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.03em] mb-5 text-white">
             {t.capabilities.title} <span className="text-gradient">{t.capabilities.titleHighlight}</span>
           </h2>
           <p className="text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
             {sv
-              ? "I Playground ovan arbetar du i ett sammanhållet samtal. Under ytan samverkar sex förmågor för att forma råa anteckningar, dokument, bilder och röst till strukturerade resultat — på svenska och engelska, med minne du själv styr."
-              : "In the Playground above, you work in a single conversation. Beneath that surface, six connected capabilities turn rough notes, documents, images, and voice into structured outcomes — in Swedish and English, with memory you control."}
+              ? "Utforska verktygen för text, dokument, bilder och röst."
+              : "Explore the tools for text, documents, images and voice."}
           </p>
         </div>
 
         <CapabilityMap />
         <div className="plans-heading">
-          <span>
-            {sv ? "Värld II: Möjligheternas Atlas" : "World II: The Atlas of Possibility"}
-          </span>
-          <p>
-            {sv
-              ? "En förmåga löser en uppgift. Tillsammans bär de hela arbetssättet — från öppen preview idag till utökad individuell kapacitet och gemensamma teamflöden under utveckling."
-              : "One capability solves a task. Combined, they support how you work — from open preview access today to extended individual capacity and shared team workflows in development."}
-          </p>
+          <h2>{sv ? "Planer och priser" : "Plans and pricing"}</h2>
         </div>
         <div className="access-architecture" data-access-architecture data-ai-assembly-line data-active-tier={activeTier >= 0 ? activeTier : undefined} aria-hidden="true">
-          <div className="access-code-header">
-            <span>
-              {sv
-                ? "VÄRLD I → VÄRLD II / VERKSTADENS STRUKTUR VIKS UT TILL MÖJLIGHETERNAS ATLAS"
-                : "WORLD I → WORLD II / WORKSHOP STRUCTURE UNFOLDS INTO THE ATLAS OF POSSIBILITY"}
-            </span>
-            <code>{`workshop.components(6) -> atlas.routes(document | decision | plan | workflow)`}</code>
-          </div>
           <div className="access-fallback">
             <svg viewBox="-5.2 -2.3 10.4 4.5" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
               {/* Outer Cartographic Horizon & Compass Vernier Ring */}
@@ -253,7 +231,6 @@ export default function Capabilities() {
                       </div>
                       <h3 className="text-lg font-semibold text-white">{pl.name}</h3>
                     </div>
-                    <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${pl.chip}`}>{pl.tag}</span>
                   </div>
                   <p className="text-3xl font-bold tracking-tight text-white">
                     {pl.price} <span className="text-sm font-normal text-muted">{pl.sub}</span>

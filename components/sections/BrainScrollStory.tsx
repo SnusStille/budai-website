@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText, Bookmark, ListChecks, Images } from "lucide-react";
 import { useLang } from "@/components/ui/LanguageContext";
 import { subscribeJourney } from "@/lib/experience/scroll";
 import { BRAIN_STAGE_BOUNDARIES, ORIGINAL_BRAIN_STAGES } from "@/lib/experience/brain-story";
 import { brainStageWeight } from "@/lib/experience/brain";
 import BrainPoster from "@/components/effects/BrainPoster";
+
+const previews = [FileText, Bookmark, ListChecks, Images];
 
 /** Original four-stage tour recovered from 43f44c9, with the shared camera owner.
  * Semantic copy only: no private renderer, opening state, scroll listener or RAF.
@@ -30,7 +32,6 @@ export default function BrainScrollStory() {
     const progress = node.querySelector<HTMLElement>(".neural-hud-bottom");
     const chapters = node.querySelectorAll<HTMLButtonElement>("[data-neural-chapter]");
     const chapterNav = node.querySelector<HTMLElement>(".neural-chapters");
-    const skip = node.querySelector<HTMLAnchorElement>(".neural-hud-top > a");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let previousProgress = -1;
     let previousEnhanced: boolean | undefined;
@@ -66,11 +67,6 @@ export default function BrainScrollStory() {
           else button.removeAttribute("aria-current");
         });
       }
-      if (skip) {
-        const hidden = enhanced && p > 0.8;
-        skip.tabIndex = hidden ? -1 : 0;
-        skip.setAttribute("aria-hidden", String(hidden));
-      }
       stages.forEach((element, index) => {
         const weight = brainStageWeight(p, index);
         element.style.setProperty("--stage-opacity", String(weight));
@@ -81,19 +77,22 @@ export default function BrainScrollStory() {
   return (
     <section ref={section} id="signal" className="brain-journey" aria-labelledby="signal-title" data-brain-journey data-original-source="43f44c9">
       <div className="brain-journey-sticky">
-        <div className="neural-hud-top"><span className="journey-route-label">{sv?"TÄNK → SKAPA → GÅ VIDARE":"THINK → CREATE → MOVE FORWARD"}</span><a href="#playground">{sv?"Gå direkt till arbetsytan":"Jump to the live workspace"}<ArrowUpRight size={12}/></a></div>
         <div className="neural-entry-title">
-          <span>{sv?"SV ↔ EN · DIN DIGITALA ARBETSYTA":"SV ↔ EN · YOUR DIGITAL WORKSPACE"}</span>
-          <h2 id="signal-title">{sv?"En arbetsyta för dina tankar.":"A workspace for your mind."}</h2>
-          <p className="signal-meaning">{sv?"Skriv, utforska och utveckla dina idéer — med AI som hjälper dig att tänka längre.":"Write, explore and develop your ideas — with AI that helps you think further."}</p>
+          <h2 id="signal-title">{sv?"Så arbetar BudAI.":"How BudAI works."}</h2>
+          <p className="signal-meaning">{sv?"Följ en idé genom fyra funktioner till Playground.":"Follow an idea through four features into Playground."}</p>
         </div>
         {poster&&<div className="brain-journey-fallback" aria-hidden="true"><BrainPoster/></div>}
         <div className="original-brain-tour" data-original-brain-tour>
           {ORIGINAL_BRAIN_STAGES.map((stage,i)=>{
             const copy=sv?stage.sv:stage.en;
+            const Icon = previews[i];
             return <div key={i} className="original-brain-stage" data-original-stage={i}>
               <h3>{copy.title}</h3>
               <p>{copy.body}</p>
+              <div className="signal-product-preview">
+                <span><Icon size={14} aria-hidden="true" />{copy.preview}</span>
+                <p>{copy.result}</p>
+              </div>
             </div>;
           })}
         </div>
@@ -113,6 +112,9 @@ export default function BrainScrollStory() {
               </button>
             ))}
           </nav>
+        </div>
+        <div className="neural-hud-top">
+          <a href="#playground">{sv ? "Gå direkt till Playground" : "Skip to Playground"}<ArrowUpRight size={13} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

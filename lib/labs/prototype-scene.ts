@@ -2,11 +2,9 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { lerp, smooth } from "@/lib/experience/timeline";
 
-const SCREEN = "/budai-playground-preview.webp";
-
 /** A physical study of the real BudAI workspace: enclosure, logic board, display. */
-export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => void) {
-  const lite = window.innerWidth < 768;
+export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => void, onTexture: () => void, sv: boolean) {
+  const lite = window.innerWidth <= 900;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !lite, powerPreference: "low-power" });
   const gl = renderer.getContext();
   const debug = gl.getExtension("WEBGL_debug_renderer_info");
@@ -15,11 +13,15 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.24;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2("#0a121f", 0.045);
+  scene.fog = new THREE.FogExp2("#112732", 0.048);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 65);
-  const image = new THREE.TextureLoader().load(SCREEN, () => {
-    if (!disposed) render();
-  });
+  const image = new THREE.TextureLoader().load(
+    `/budai-playground-plan-${sv ? "sv" : "en"}.webp`,
+    () => { if (!disposed) onTexture(); },
+    undefined,
+    () => { if (!disposed) onLost(); },
+  );
+  image.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), lite ? 2 : 8);
   image.colorSpace = THREE.SRGBColorSpace;
   const display = new THREE.ShaderMaterial({
     toneMapped: false,
@@ -42,7 +44,7 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
         float distanceFromScan = abs(uvOnGlass.y - scan);
         float edge = (1.0 - smoothstep(.002, .025, distanceFromScan)) * sin(power * 3.14159);
         float streak = 1.0 - smoothstep(.02, .38, abs(uvOnGlass.x * .8 + uvOnGlass.y * .45 - .6));
-        vec3 content = texture2D(screen, uvOnGlass).rgb;
+        vec3 content = texture2D(screen, uvOnGlass).rgb * 1.22;
         vec3 darkGlass = vec3(.005, .012, .025);
         vec3 color = mix(darkGlass, content, reveal);
         color += vec3(.18, .46, .71) * edge * .3;
@@ -53,8 +55,8 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
     `,
   });
 
-  const wireMaterial = new THREE.LineBasicMaterial({ color: "#a7c8fa", transparent: true });
-  const frameMaterial = new THREE.MeshStandardMaterial({ color: "#4b5c77", metalness: 0.54, roughness: 0.32, transparent: true });
+  const wireMaterial = new THREE.LineBasicMaterial({ color: "#c5e9f4", transparent: true });
+  const frameMaterial = new THREE.MeshStandardMaterial({ color: "#5c7483", metalness: 0.61, roughness: 0.29, transparent: true });
   const boardMaterial = new THREE.MeshStandardMaterial({ color: "#1d4551", metalness: 0.34, roughness: 0.46, transparent: true });
   const chipMaterial = new THREE.MeshStandardMaterial({ color: "#142431", metalness: 0.53, roughness: 0.33, emissive: "#316a99", emissiveIntensity: 0 });
   const trimMaterial = new THREE.MeshStandardMaterial({ color: "#4b8aa3", metalness: 0.4, roughness: 0.34 });
@@ -132,7 +134,7 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   }
   board.add(contacts);
   face.add(box(5.56, 2.94, 0.13, 0.065, frameMaterial));
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(5.31, 2.51), display);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(5.31, 2.64), display);
   panel.position.set(0, 0.045, 0.069);
   face.add(panel);
   const statusLight = new THREE.MeshStandardMaterial({ color: "#315368", emissive: "#74dafc", emissiveIntensity: 0 });
@@ -168,18 +170,45 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   deckSketch.position.copy(foot.position);
   sketch.add(deckSketch);
 
-  const grid = new THREE.GridHelper(34, 34, "#486c82", "#284558");
-  grid.position.y = -2.02;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.43;
-  scene.add(grid, new THREE.HemisphereLight("#b5d8ff", "#142437", 2.4));
-  const light = new THREE.DirectionalLight("#cce8ff", 3.1);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { sweep: { value: 0 }, glow: { value: 0 } },
+    vertexShader: `
+      varying vec2 roomPosition;
+      void main() {
+        roomPosition = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 roomPosition;
+      uniform float sweep;
+      uniform float glow;
+      void main() {
+        vec2 tile = abs(fract(roomPosition + .5) - .5);
+        vec2 derivative = max(fwidth(roomPosition), vec2(.001));
+        vec2 lines = 1.0 - smoothstep(derivative * .2, derivative * .84, tile);
+        float grid = max(lines.x, lines.y) * (1.0 - smoothstep(.16, .64, max(derivative.x, derivative.y)));
+        vec2 lamp = (roomPosition + vec2(sweep, .4)) * vec2(.16, .255);
+        float light = exp(-dot(lamp, lamp));
+        float fade = 1.0 - smoothstep(4.0, 23.0, length(roomPosition));
+        vec3 color = mix(vec3(.105, .21, .265), vec3(.38, .68, .75), light * (.14 + glow * .32) + grid * .24);
+        gl_FragColor = vec4(color, fade * (.23 + light * .38 + grid * .19));
+      }
+    `,
+  }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -2.085;
+  floor.renderOrder = -2;
+  scene.add(floor, new THREE.HemisphereLight("#d0e9fa", "#183c42", 1.34));
+  const light = new THREE.DirectionalLight("#d1efff", 3.1);
   light.position.set(-5, 6, 8);
   scene.add(light);
-  const rim = new THREE.PointLight("#a796fe", 54, 15);
+  const rim = new THREE.PointLight("#79cbff", 72, 17);
   rim.position.set(5, 0.7, -3);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight("#7de5fc", 0.7);
+  const fill = new THREE.DirectionalLight("#98fff3", 0.7);
   fill.position.set(4, -1, 4);
   scene.add(fill);
 
@@ -192,6 +221,18 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   }
   const floorMaterial = new THREE.LineBasicMaterial({ color: "#6d9fc6", transparent: true, opacity: 0.54 });
   scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(floorMarks), floorMaterial));
+
+  // Three light strips set the room’s scale. The right-hand strip passes
+  // behind the object on approach, while the near pair moves faster in frame.
+  const architecture: THREE.Vector3[] = [];
+  for (const [x, z, height] of [[-8.6, -8.7, 5.8], [7, -6.2, 4.9], [6.8, 3.8, 0.16], [-7.3, 5.2, 0.13]]) {
+    architecture.push(
+      new THREE.Vector3(x, -2.035 + height, z), new THREE.Vector3(x, -2.035, z),
+      new THREE.Vector3(x, -2.035, z), new THREE.Vector3(x * 0.64, -2.035, z),
+    );
+  }
+  const architectureInk = new THREE.LineBasicMaterial({ color: "#77aebd", transparent: true, depthWrite: false, opacity: 0.35 });
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(architecture), architectureInk));
 
   const shadowCanvas = document.createElement("canvas");
   shadowCanvas.width = shadowCanvas.height = 64;
@@ -208,55 +249,56 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
   }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = -2.01;
+  shadow.renderOrder = -1;
   scene.add(shadow);
 
   let width = 0;
   let height = 0;
-  let lastOpening = -1;
   let disposed = false;
   const render = () => { if (width && height && !document.hidden) renderer.render(scene, camera); };
   const lost = (event: Event) => { event.preventDefault(); onLost(); };
   canvas.addEventListener("webglcontextlost", lost);
 
   return {
-    update(progress: number, nextWidth: number, nextHeight: number, opening: number) {
+    update(progress: number, nextWidth: number, nextHeight: number, wide: boolean) {
       const resized = nextWidth !== width || nextHeight !== height;
       if (resized) {
         width = nextWidth;
         height = nextHeight;
-        const pixelBudget = software ? 680_000 : lite ? 950_000 : 1_500_000;
-        const density = Math.min(window.devicePixelRatio || 1, software ? 0.85 : lite ? 1.15 : 1.5, Math.sqrt(pixelBudget / (width * height)));
+        const pixelBudget = software ? 850_000 : lite ? 850_000 : 1_650_000;
+        const density = Math.min(window.devicePixelRatio || 1, software ? 1 : lite ? 1.15 : 1.48, Math.sqrt(pixelBudget / (width * height)));
         renderer.setDrawingBufferSize(width, height, density);
-      }
-      if (resized || opening !== lastOpening) {
-        camera.setViewOffset(width, height, -width * opening / 2, 0, width, height);
-        lastOpening = opening;
       }
       const build = smooth((progress - 0.14) / 0.24);
       const settle = smooth((progress - 0.50) / 0.35);
       const spread = build * (1 - settle);
-      const orbit = Math.sin(smooth((progress - 0.08) / 0.78) * Math.PI);
-      const circuitry = smooth((progress - 0.23) / 0.16) * (1 - smooth((progress - 0.43) / 0.14));
-      const glass = smooth((progress - 0.53) / 0.13) * (1 - smooth((progress - 0.70) / 0.19));
+      const approach = smooth((progress - 0.07) / 0.35);
+      const orbit = approach * (1 - smooth((progress - 0.43) / 0.48));
+      const circuitry = smooth((progress - 0.21) / 0.17) * (1 - smooth((progress - 0.46) / 0.17));
+      const glass = smooth((progress - 0.48) / 0.15) * (1 - smooth((progress - 0.68) / 0.19));
       const current = smooth((progress - 0.34) / 0.22);
-      const power = smooth((progress - 0.56) / 0.20);
-      const closeUp = (2.85 * circuitry + 2.82 * glass) * (lite ? 0.6 : 1);
-      const angle = lerp(0.37, -0.24, settle) + orbit * (lite ? 0.43 : 0.63) + 0.21 * circuitry - 0.30 * glass;
-      const fit = Math.max(9.15, 8.45 / (camera.aspect * (1 - opening)));
-      const distance = fit + spread * 1.45 - closeUp + (lite ? 0.35 : -0.85) * settle;
-      camera.position.set(Math.sin(angle) * distance, lerp(1.88, 1.07, settle) + circuitry * 2.14 - glass * 0.29, Math.cos(angle) * distance);
-      camera.lookAt(-0.48 * circuitry + 0.21 * glass, -0.21 + 0.39 * glass, 0);
-      camera.rotateZ(-0.083 * circuitry + 0.044 * glass);
-      light.intensity = 3.1 + circuitry * 1.22;
-      light.position.set(-5 + 7.5 * settle, 5.7 - glass, 8);
-      rim.position.x = 5 * (1 - 1.7 * settle);
-      fill.intensity = 0.65 + 1.12 * glass + 0.75 * settle;
-      model.rotation.z = -0.09 + 0.09 * settle;
-      base.position.set(-0.88 * spread, -0.32 * spread, -0.24 - 1.56 * spread);
+      const power = smooth((progress - 0.58) / 0.22);
+      const aspect = width / height;
+      const offsetX = wide ? lerp(0.22, 0.044, approach) - settle * 0.013 : 0.024 * circuitry;
+      camera.setViewOffset(width, height, -width * offsetX, height * (wide ? 0.074 : lerp(0.205, 0.07, approach)), width, height);
+      const distance = wide
+        ? 12.6 - 4.95 * approach + 1.75 * settle - 0.9 * glass + Math.max(0, 1.5 - aspect) * 2.7
+        : Math.max(9.7, 9.48 / aspect) + 2.0 * (1 - approach) - 0.7 * circuitry + 0.32 * settle;
+      const angle = lerp(0.38, -0.115, settle) + orbit * (wide ? 0.48 : 0.31) - 0.23 * glass;
+      camera.position.set(Math.sin(angle) * distance, lerp(1.57, 0.64, settle) + circuitry * 2.18 - glass * 0.53, Math.cos(angle) * distance);
+      camera.lookAt(-0.26 * circuitry + 0.18 * glass, -0.30 - settle * .19, 0);
+      camera.rotateZ(-0.065 * circuitry + 0.028 * glass);
+      light.intensity = 2.35 + circuitry * 2.55 + power * 0.85;
+      light.position.set(-6 + 8.3 * settle + 2.8 * glass, 4.5 + circuitry * 2.6, 6 - circuitry * 2.5);
+      rim.position.set(6 - 9 * settle, 0.7 + circuitry * 1.7, -3);
+      rim.intensity = 50 + 35 * circuitry + 22 * power;
+      fill.intensity = 0.53 + 0.85 * glass + 0.91 * settle;
+      model.rotation.z = -0.065 + 0.065 * settle;
+      base.position.set(-1.05 * spread, -0.38 * spread, -0.24 - 1.76 * spread);
       const boardSeat = smooth((progress - 0.44) / 0.20);
       board.position.set(0, 0.16 * spread, -0.08 + 0.24 * spread - 0.27 * boardSeat * (1 - settle));
-      face.position.set(0.78 * spread, 0.52 * spread, 0.08 + 1.83 * spread);
-      face.rotation.y = -0.35 * spread;
+      face.position.set(1.12 * spread, 0.66 * spread, 0.08 + 2.16 * spread);
+      face.rotation.y = -0.45 * spread;
       mount.position.set(-0.37 * spread, -0.26 * spread, -0.68 * spread);
       wireMaterial.opacity = 0.82 * (1 - smooth((progress - 0.15) / 0.31));
       sketch.visible = wireMaterial.opacity > 0.005;
@@ -277,8 +319,10 @@ export function createPrototypeScene(canvas: HTMLCanvasElement, onLost: () => vo
       traceMaterial.uniforms.powered.value = 0.52 * current;
       chipMaterial.emissiveIntensity = current * lerp(0.67, 0.16, settle);
       statusLight.emissiveIntensity = 1.15 * power;
-      grid.material.opacity = lerp(0.43, 0.19, settle);
-      floorMaterial.opacity = lerp(0.54, 0.22, settle);
+      floor.material.uniforms.sweep.value = lerp(-2.6, 0.4, approach);
+      floor.material.uniforms.glow.value = Math.max(circuitry, power);
+      architectureInk.opacity = .24 + .22 * circuitry;
+      floorMaterial.opacity = lerp(0.5, 0.24, settle);
       render();
     },
     dispose() {

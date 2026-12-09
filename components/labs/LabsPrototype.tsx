@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDown } from "lucide-react";
-import { clamp, smooth } from "@/lib/experience/timeline";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { clamp } from "@/lib/experience/timeline";
 
 type Scene = ReturnType<typeof import("@/lib/labs/prototype-scene").createPrototypeScene>;
 
@@ -34,10 +34,9 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     if (!sectionNode || !stageNode || !canvasNode) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const shortViewport = window.matchMedia("(max-height: 580px)");
     const wide = window.matchMedia("(min-width: 901px)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const shouldShowStill = () => motion.matches || shortViewport.matches || connection?.saveData;
+    const shouldShowStill = () => motion.matches || connection?.saveData;
     const labels = sectionNode.querySelectorAll("[data-prototype-shot]");
     let scene: Scene | null = null;
     let version = 0;
@@ -73,9 +72,8 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       lastWidth = width;
       lastHeight = height;
       lastWide = desktop;
-      const opening = desktop ? 0.455 * (1 - smooth((progress - 0.19) / 0.23)) : 0;
       try {
-        scene.update(progress, width, height, opening);
+        scene.update(progress, width, height, desktop);
       } catch {
         fallback();
         return;
@@ -83,7 +81,6 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
 
       const phase = progress < 0.19 ? 0 : progress < 0.79 ? 1 : 2;
       sectionNode.style.setProperty("--prototype-progress", String(progress));
-      sectionNode.style.setProperty("--prototype-inset", `${opening * 100}%`);
       if (phase !== lastPhase) {
         lastPhase = phase;
         sectionNode.dataset.phase = SHOTS[phase].phase;
@@ -106,7 +103,6 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       scene = null;
       lastProgress = -1;
       lastPhase = -1;
-      sectionNode.style.removeProperty("--prototype-inset");
       sectionNode.style.removeProperty("--prototype-progress");
       sectionNode.dataset.scene = "static";
       sectionNode.dataset.phase = "prototype";
@@ -126,7 +122,10 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
         if (request !== version) return;
         loading = false;
         try {
-          scene = createPrototypeScene(canvasNode, fallback);
+          scene = createPrototypeScene(canvasNode, fallback, () => {
+            lastProgress = -1;
+            schedule();
+          }, sv);
           schedule();
         } catch {
           fallback();
@@ -141,7 +140,7 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       measuring = true;
       if (sectionNode.dataset.scene === "pending") start();
       schedule();
-    }, { rootMargin: "200px" });
+    });
     observer.observe(stageNode);
     const measure = () => {
       measuring = true;
@@ -160,7 +159,6 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
     if (shouldShowStill()) fallback();
     else sectionNode.dataset.scene = "pending";
     motion.addEventListener("change", preferenceChanged);
-    shortViewport.addEventListener("change", preferenceChanged);
     wide.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     document.addEventListener("visibilitychange", schedule);
@@ -170,28 +168,29 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
       observer.disconnect();
       resize.disconnect();
       motion.removeEventListener("change", preferenceChanged);
-      shortViewport.removeEventListener("change", preferenceChanged);
       wide.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, []);
+  }, [sv]);
 
   return (
-    <section ref={section} className="labs-prototype" data-labs-prototype data-scene="pending" data-phase="sketch" aria-labelledby="labs-prototype-title">
+    <section ref={section} id="prototype" className="labs-prototype" data-labs-prototype data-scene="pending" data-phase="sketch" aria-labelledby="labs-prototype-title">
       <div ref={stage} className="labs-prototype-stage">
-        <header className="labs-prototype-heading">
-          <h2 id="labs-prototype-title">{sv ? "Från skiss till prototyp" : "From sketch to prototype"}</h2>
-          <a href="#showcase">{sv ? "Se showcase" : "View showcase"}<ArrowDown size={14} aria-hidden="true" /></a>
-        </header>
         <div className="labs-prototype-view" aria-hidden="true">
           <div className="labs-prototype-sketch" />
           <div className="labs-prototype-still">
-            <Image src="/labs-prototype-still.webp" alt="" width={1000} height={560} sizes="(max-width: 900px) 86vw, 42vw" />
+            <Image src={sv ? "/labs-prototype-still-sv.webp" : "/labs-prototype-still.webp"} alt="" width={1000} height={560} sizes="(max-width: 900px) 100vw, 66vw" />
           </div>
           <canvas ref={canvas} />
         </div>
-        <div className="labs-prototype-caption">
+        <div className="labs-prototype-controls">
+          <div className="labs-prototype-caption">
+            <h2 id="labs-prototype-title">{sv ? "Från skiss till prototyp" : "From sketch to prototype"}</h2>
+            <p data-prototype-caption="sketch">{sv ? "Konturerna till en arbetsyta för BudAI." : "The outline of a workspace for BudAI."}</p>
+            <p data-prototype-caption="build">{sv ? "Ram, kretskort och glas fogas samman." : "The enclosure, circuit board and glass come together."}</p>
+            <p data-prototype-caption="prototype">{sv ? "BudAI Playground, byggd av Stilledev." : "BudAI Playground, built by Stilledev."}</p>
+          </div>
           <ol aria-label={sv ? "Prototypens steg" : "Prototype stages"}>
             {SHOTS.map(shot => (
               <li key={shot.phase}>
@@ -201,10 +200,10 @@ export default function LabsPrototype({ sv }: { sv: boolean }) {
               </li>
             ))}
           </ol>
-          <p data-prototype-caption="sketch">{sv ? "Konturerna till en arbetsyta för BudAI." : "The outline of a workspace for BudAI."}</p>
-          <p data-prototype-caption="build">{sv ? "Kretskortet aktiveras och skärmen tänds när delarna fogas samman." : "The board powers up and the display lights as the parts come together."}</p>
-          <p data-prototype-caption="prototype">{sv ? "Färdig prototyp med den riktiga BudAI Playground på skärmen." : "The assembled prototype shows the real BudAI Playground."}</p>
-          <p data-prototype-caption="static">{sv ? "BudAI Playground · en digital arbetsyta byggd av Stilledev." : "BudAI Playground · a digital workspace built by Stilledev."}</p>
+          <div className="labs-prototype-actions">
+            <a className="studio-primary" href={sv ? "/sv#playground" : "/#playground"}>{sv ? "Öppna Playground" : "Open Playground"}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a className="labs-prototype-next" href="#work">{sv ? "Utvalt arbete" : "Selected work"}<ArrowDown size={14} aria-hidden="true" /></a>
+          </div>
         </div>
       </div>
     </section>

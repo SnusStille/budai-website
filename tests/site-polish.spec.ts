@@ -118,23 +118,26 @@ test("the bilingual FAQ opens natively and uses the same centrally configured li
   }
 });
 
-test("the mobile Playground shortcut only appears between the landing and Playground", async ({ page }) => {
+test("the mobile navigation keeps Playground and Labs reachable throughout the BudAI story", async ({ page }) => {
   await quiet(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const nudge = page.locator(".mobile-playground-nudge");
-  await expect(nudge).toHaveCount(0);
-  await page.locator("#signal").scrollIntoViewIfNeeded();
-  await expect(nudge).toBeVisible();
-  await nudge.click();
-  await expect(page.locator("#playground")).toBeInViewport();
-  await expect(nudge).toHaveCount(0);
-  await expect(page.locator(".showcase-film-section")).toHaveCount(0);
-  await expect(nudge).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const nav = page.locator(".platform-topbar");
+    const playground = nav.getByRole("link", { name: "Open Playground", exact: true });
+    const labs = nav.getByRole("link", { name: "Labs", exact: true });
+    await expect(playground).toBeInViewport();
+    await expect(labs).toBeInViewport();
+    expect((await labs.boundingBox())!.x + (await labs.boundingBox())!.width).toBeLessThan((await nav.locator(".platform-contact-link").boundingBox())!.x);
+    await page.locator("#signal").scrollIntoViewIfNeeded();
+    await expect(playground).toBeInViewport();
+    await playground.click();
+    await expect(page.locator("#playground")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
 });
 
-for (const width of [1440, 390]) {
+for (const width of [1440, 1024, 390]) {
   test(`site destinations and rendered Labs scroll at ${width}px`, async ({ page }) => {
     await quiet(page);
     await page.setViewportSize({ width, height: 900 });
@@ -147,6 +150,17 @@ for (const width of [1440, 390]) {
     await hero.getByRole("link", { name: "Öppna Playground", exact: true }).click();
     await expect(page.locator("#playground")).toBeInViewport();
     await expect(page.locator("#playground textarea")).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect((await page.goto("/sv#signal"))?.ok()).toBe(true);
+    await expect(page.locator("[data-global-loader]")).toHaveCount(0);
+    await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered", "true");
+    const write = page.locator("#signal").getByRole("button", { name: "Skriv", exact: true });
+    await write.press("Enter");
+    await expect(write).toHaveAttribute("aria-current", "step");
+    await expect(page.locator("[data-original-stage='0'] .signal-product-preview")).toContainText("Mejlutkast");
+    await page.locator(".platform-topbar").getByRole("link", { name: "Öppna Playground" }).click();
+    await expect(page.locator("#playground textarea")).toBeInViewport();
 
     for (const route of ["/sv/contact", "/sv/oliver-stille", "/legal/privacy", "/changelog"]) {
       expect((await page.goto(route))?.ok()).toBe(true);
@@ -163,9 +177,8 @@ for (const width of [1440, 390]) {
     await expect(input).toBeInViewport();
     await expect(prototype).toHaveAttribute("data-scene", "ready");
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
-    const opening = () => prototype.evaluate(element => getComputedStyle(element).getPropertyValue("--prototype-inset").trim());
-    const initialInset = await opening();
-    expect(initialInset).toBe(width === 1440 ? "45.5%" : "0%");
+    expect((await canvas.boundingBox())!.width).toBeCloseTo(width, 0);
+    await expect(prototype.locator(".labs-prototype-stage")).toHaveCSS("clip-path", "none");
     await input.fill("Test av en prototyp");
 
     const move = (progress: number) => prototype.evaluate((section, p) => {
@@ -178,21 +191,37 @@ for (const width of [1440, 390]) {
     }, progress);
     await move(0.94);
     await expect(prototype).toHaveAttribute("data-phase", "prototype");
-    expect(await opening()).toBe("0%");
+    const liveLink = prototype.getByRole("link", { name: "Öppna Playground", exact: true });
+    await expect(liveLink).toHaveAttribute("href", "/sv#playground");
+    await expect(page.locator(".labs-container .feedback-launcher")).toBeHidden();
     const finished = await canvas.screenshot();
     await prototype.getByRole("button", { name: "Bygge" }).press("Enter");
     await expect.poll(() => prototype.evaluate(element => Number.parseFloat(element.style.getPropertyValue("--prototype-progress")))).toBeCloseTo(0.42, 2);
     await expect(prototype).toHaveAttribute("data-phase", "build");
     await expect(prototype.getByRole("button", { name: "Bygge" })).toHaveAttribute("aria-current", "step");
-    expect(await canvas.screenshot()).not.toEqual(finished);
+    await move(0.42);
+    await expect.poll(() => prototype.evaluate(element => Number.parseFloat(element.style.getPropertyValue("--prototype-progress")))).toBeCloseTo(0.42, 3);
+    const construction = await canvas.screenshot();
+    expect(construction).not.toEqual(finished);
+    await move(0.94);
+    await expect(prototype).toHaveAttribute("data-phase", "prototype");
+    await expect(liveLink).toBeInViewport();
+    await move(0.42);
+    await expect(prototype).toHaveAttribute("data-phase", "build");
+    await expect.poll(() => prototype.evaluate(element => Number.parseFloat(element.style.getPropertyValue("--prototype-progress")))).toBeCloseTo(0.42, 3);
     await move(0);
     await expect(prototype).toHaveAttribute("data-phase", "sketch");
-    expect(await opening()).toBe(initialInset);
     await expect(input).toHaveValue("Test av en prototyp");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(prototype).toHaveAttribute("data-scene", "static");
     await expect(prototype.locator(".labs-prototype-still img")).toBeVisible();
     await expect(prototype.getByRole("button", { name: "Bygge" })).toHaveCount(0);
     await expect(input).toBeEditable();
+    await expect(page.locator(".labs-footer-full").getByRole("link", { name: "Utvalda arbeten" })).toHaveAttribute("href", "/sv/labs#work");
+    await page.goto("/sv/labs#work");
+    await expect(page.locator("#work").getByRole("heading", { name: "BudAI Playground" })).toBeInViewport();
+    await page.locator("#work").getByRole("link", { name: "Öppna Playground" }).click();
+    await expect(page).toHaveURL(/\/sv#playground$/);
+    await expect(page.locator("#playground")).toBeInViewport();
   });
 }

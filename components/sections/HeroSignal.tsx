@@ -7,15 +7,15 @@ export default function HeroSignal({ sv = false }: { sv?: boolean }) {
       <figure>
         <a href="#playground" aria-label={sv ? "Prova arbetsytan i Playground" : "Try the workspace in Playground"}>
           <Image
-            src="/budai-playground-preview.webp"
-            alt={sv ? "BudAI Playground med verktyg för att skriva, analysera och utforska idéer" : "BudAI Playground with tools for writing, analysis and exploring ideas"}
+            src={sv ? "/budai-playground-plan-sv.webp" : "/budai-playground-plan-en.webp"}
+            alt={sv ? "Exempel i BudAI Playground där en bokningsidé blir en veckoplan." : "A booking idea becomes a weekly plan in this BudAI Playground example."}
             width={1100}
-            height={518}
-            sizes="(max-width: 860px) 90vw, 42vw"
+            height={550}
+            sizes="(max-width: 900px) 90vw, 50vw"
             loading="eager"
           />
         </a>
-        <figcaption>BudAI Playground</figcaption>
+        <figcaption>{sv ? "Playground-exempel · Från idé till veckoplan" : "Playground example · From idea to weekly plan"}</figcaption>
       </figure>
     </aside>
   );

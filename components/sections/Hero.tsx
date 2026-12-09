@@ -20,17 +20,13 @@ export default function Hero() {
   return (
     <section id="intelligence" className="hero-universe" aria-labelledby="hero-title">
       <div className="hero-content">
-        <div className="hero-eyebrow">
-          <i className="signal-dot" aria-hidden="true" />
-          {t.hero.badge}
-        </div>
         <h1 id="hero-title" tabIndex={-1}>
           <span>{t.hero.title1}</span>{" "}
           <span className="hero-title-accent">{t.hero.title2}</span>
         </h1>
         <p className="hero-description">{t.hero.subtitle}</p>
         <div className="hero-actions">
-          <a href="#playground" className="btn-primary inline-flex items-center gap-3">
+          <a href="#playground" className="studio-primary">
             <span>{t.hero.ctaPrimary}</span>
             <ArrowRight size={17} />
           </a>
@@ -67,9 +63,6 @@ export default function Hero() {
       </div>
       <HeroSignal sv={sv} />
       <div className="hero-bottom">
-        <span>
-          <i /> {sv ? "FORTSÄTT NEDÅT FÖR ATT SE HUR DET FUNGERAR" : "SCROLL TO SEE HOW IT WORKS"}
-        </span>
         <a href="#signal" aria-label={sv ? "Utforska hjärnan och signalens väg till Playground" : "Explore the brain and follow the signal to Playground"}>
           {sv ? "Utforska 3D-hjärnan" : "Explore the 3D brain"}
           <ArrowDown size={14} />

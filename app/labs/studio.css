@@ -131,11 +131,10 @@
   transition: opacity .25s ease, transform .25s ease;
 }
 .labs-showcase-card:hover .labs-showcase-visit, .labs-showcase-card:focus-visible .labs-showcase-visit { opacity: 1; transform: none; }
-.labs-showcase-caption { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 10px; padding: 14px 2px 0; }
-.labs-showcase-caption > span { color: rgba(255,255,255,.28); font: 10px var(--labs-mono, monospace); }
+.labs-showcase-caption { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 10px; padding: 14px 2px 0; }
 .labs-showcase-caption strong { color: rgba(255,255,255,.9); font-size: 14px; font-weight: 600; }
-.labs-showcase-caption small { grid-column: 2; color: rgba(255,255,255,.38); font-size: 11px; }
-.labs-showcase-caption > svg { grid-column: 3; grid-row: 1 / 3; color: rgba(255,255,255,.45); }
+.labs-showcase-caption small { grid-column: 1; color: rgba(255,255,255,.38); font-size: 11px; }
+.labs-showcase-caption > svg { grid-column: 2; grid-row: 1 / 3; color: rgba(255,255,255,.45); }
 .labs-showcase-credit { margin: 34px 0 0; color: rgba(255,255,255,.28); font-size: 10px; line-height: 1.6; }
 .labs-showcase-credit a { color: rgba(255,255,255,.5); text-underline-offset: 3px; }
 

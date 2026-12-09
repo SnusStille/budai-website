@@ -94,6 +94,34 @@ test("Labs keeps the composer and showcase when WebGL is unavailable", async ({ 
   await expect(page.locator("#showcase .labs-showcase-card")).toHaveCount(6);
 });
 
+test("the project brief stays usable while the screen texture is loading on a small viewport", async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseTexture: () => void = () => {};
+  const blocked = new Promise<void>(resolve => { releaseTexture = resolve; });
+  await page.route("**/budai-playground-plan-en.webp", async route => {
+    await blocked;
+    await route.continue();
+  });
+  try {
+    await page.goto("/labs", { waitUntil: "domcontentloaded" });
+    const composer = page.locator("#labs-composer textarea");
+    const wordmark = page.locator(".labs-studio-identity [data-stilledev-wordmark]");
+    await expect(wordmark).toBeInViewport();
+    await composer.fill("A new planning tool");
+    await page.setViewportSize({ width: 390, height: 500 });
+    await expect(composer).toBeFocused();
+    await composer.press("End");
+    await composer.pressSequentially(" for our studio");
+    await expect(composer).toHaveValue("A new planning tool for our studio");
+    await expect(page.getByRole("button", { name: "My project" })).toBeInViewport();
+  } finally {
+    releaseTexture();
+  }
+  await expect(page.locator("[data-labs-prototype]")).toHaveAttribute("data-scene", "ready");
+});
+
 test("public navigation links to localized Labs and Stilledev branding", async ({ page }) => {
   await quiet(page);
   for (const [path, href, heading, action] of [
