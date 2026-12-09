@@ -152,7 +152,8 @@ for (const width of [1440, 1024, 390]) {
     await expect(page.locator("#playground textarea")).toBeVisible();
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    expect((await page.goto("/sv#signal"))?.ok()).toBe(true);
+    await page.goto("/sv#signal");
+    await expect(page).toHaveURL(/\/sv#signal$/);
     await expect(page.locator("[data-global-loader]")).toHaveCount(0);
     await expect(page.locator("[data-brain-canvas]")).toHaveAttribute("data-rendered", "true");
     const write = page.locator("#signal").getByRole("button", { name: "Skriv", exact: true });
